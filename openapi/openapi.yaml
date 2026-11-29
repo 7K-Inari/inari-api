@@ -2856,6 +2856,63 @@ components:
       required:
         - items
       type: object
+    IngestEventInputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IngestEventInputBody.json
+        action:
+          maxLength: 128
+          minLength: 1
+          type: string
+        actor:
+          maxLength: 256
+          minLength: 1
+          type: string
+        eventId:
+          maxLength: 128
+          minLength: 1
+          type: string
+        objectId:
+          maxLength: 256
+          minLength: 1
+          type: string
+        objectType:
+          maxLength: 128
+          minLength: 1
+          type: string
+        payload:
+          additionalProperties: {}
+          type: object
+      required:
+        - eventId
+        - actor
+        - action
+        - objectType
+        - objectId
+        - payload
+      type: object
+    IngestEventOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IngestEventOutputBody.json
+        event:
+          $ref: "#/components/schemas/AuditEvent"
+        replay:
+          type: boolean
+      required:
+        - event
+        - replay
+      type: object
     InstanceObservability:
       additionalProperties: false
       properties:
@@ -8998,6 +9055,36 @@ paths:
       security:
         - bearer: []
       summary: List org audit events, newest first (filterable by action and actor)
+    post:
+      operationId: ingestAuditEvent
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IngestEventInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IngestEventOutputBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - bearer: []
+      summary: Append a generic audit event for an authorized machine service
   /api/v1/tenants/{org}/audit/export:
     get:
       operationId: exportAuditLog

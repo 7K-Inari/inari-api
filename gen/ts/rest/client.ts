@@ -1885,6 +1885,46 @@ export interface InboxOutputBody {
   items: ApprovalRequest[] | null;
 }
 
+export type IngestEventInputBodyPayload = {[key: string]: unknown};
+
+export interface IngestEventInputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  action: string;
+  /**
+     * @minLength 1
+     * @maxLength 256
+     */
+  actor: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  eventId: string;
+  /**
+     * @minLength 1
+     * @maxLength 256
+     */
+  objectId: string;
+  /**
+     * @minLength 1
+     * @maxLength 128
+     */
+  objectType: string;
+  payload: IngestEventInputBodyPayload;
+}
+
+export interface IngestEventOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  event: AuditEvent;
+  replay: boolean;
+}
+
 export interface InstanceObservability {
   available: boolean;
   companion?: Companion;
@@ -5671,6 +5711,57 @@ export const listAuditEvents = async (org: string,
 
   const data: listAuditEventsResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as listAuditEventsResponse
+}
+
+
+
+export type ingestAuditEventResponse200 = {
+  data: IngestEventOutputBody
+  status: 200
+}
+
+export type ingestAuditEventResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type ingestAuditEventResponseSuccess = (ingestAuditEventResponse200) & {
+  headers: Headers;
+};
+export type ingestAuditEventResponseError = (ingestAuditEventResponseDefault) & {
+  headers: Headers;
+};
+
+export type ingestAuditEventResponse = (ingestAuditEventResponseSuccess | ingestAuditEventResponseError)
+
+export const getIngestAuditEventUrl = (org: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/audit-events`
+}
+
+/**
+ * @summary Append a generic audit event for an authorized machine service
+ */
+export const ingestAuditEvent = async (org: string,
+    ingestEventInputBody: NonReadonly<IngestEventInputBody>, options?: RequestInit): Promise<ingestAuditEventResponse> => {
+
+  const res = await fetch(getIngestAuditEventUrl(org),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(ingestEventInputBody)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ingestAuditEventResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as ingestAuditEventResponse
 }
 
 
