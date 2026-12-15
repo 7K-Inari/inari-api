@@ -29,11 +29,27 @@ type UnionToIntersection<U> =
 type DistributeReadOnlyOverUnions<T> = T extends any ? NonReadonly<T> : never;
 
 type Writable<T> = Pick<T, WritableKeys<T>>;
-type NonReadonly<T> = [T] extends [UnionToIntersection<T>] ? {
-  [P in keyof Writable<T>]: T[P] extends object
+type NonReadonly<T> = T extends string | number | boolean | bigint | symbol | null | undefined ? T
+: T extends (...args: never[]) => unknown ? T
+: T extends Blob ? T
+: T extends readonly unknown[] ? (
+  number extends T['length']
+    ? '0' extends keyof T
+      ? { [P in keyof T]: NonReadonly<T[P]> }
+      : T extends readonly [...unknown[], unknown]
+        ? { [P in keyof T]: NonReadonly<T[P]> }
+        : T extends unknown[]
+          ? Array<NonReadonly<T[number]>>
+          : ReadonlyArray<NonReadonly<T[number]>>
+    : { [P in keyof T]: NonReadonly<T[P]> }
+)
+: T extends object ? [T] extends [UnionToIntersection<T>] ? {
+  [P in keyof Writable<T>]: T[P] extends Blob
+    ? T[P]
+    : T[P] extends object
     ? NonReadonly<NonNullable<T[P]>>
     : T[P];
-} : DistributeReadOnlyOverUnions<T>;
+} : DistributeReadOnlyOverUnions<T> : T;
 
 export type HealthStatusStatus = typeof HealthStatusStatus[keyof typeof HealthStatusStatus];
 
@@ -3957,6 +3973,12 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
 export type getHealthResponse200 = {
   data: HealthStatus
   status: 200
@@ -4186,9 +4208,7 @@ export const setCatalogVisibility = async (item: string,
   const res = await fetch(getSetCatalogVisibilityUrl(item),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(visibilityInputBody)
+    ...jsonRequestOptions('PUT', visibilityInputBody, options?.headers)
   }
 )
 
@@ -4248,9 +4268,7 @@ export const setSourceCatalogVisibility = async (source: string,
   const res = await fetch(getSetSourceCatalogVisibilityUrl(source,name,params),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(sourceVisibilityInputBody)
+    ...jsonRequestOptions('PUT', sourceVisibilityInputBody, options?.headers)
   }
 )
 
@@ -4806,9 +4824,7 @@ export const setPlatformFeatureFlag = async (key: string,
   const res = await fetch(getSetPlatformFeatureFlagUrl(key),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(setFlagInputBody)
+    ...jsonRequestOptions('PUT', setFlagInputBody, options?.headers)
   }
 )
 
@@ -4906,9 +4922,7 @@ export const createTenant = async (createTenantInputBody: NonReadonly<CreateTena
   const res = await fetch(getCreateTenantUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createTenantInputBody)
+    ...jsonRequestOptions('POST', createTenantInputBody, options?.headers)
   }
 )
 
@@ -4957,9 +4971,7 @@ export const deleteTenant = async (org: string,
   const res = await fetch(getDeleteTenantUrl(org),
   {
     ...options,
-    method: 'DELETE',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(deleteTenantInputBody)
+    ...jsonRequestOptions('DELETE', deleteTenantInputBody, options?.headers)
   }
 )
 
@@ -5058,9 +5070,7 @@ export const updateTenant = async (org: string,
   const res = await fetch(getUpdateTenantUrl(org),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateTenantInputBody)
+    ...jsonRequestOptions('PATCH', updateTenantInputBody, options?.headers)
   }
 )
 
@@ -5163,9 +5173,7 @@ export const updateAddon = async (org: string,
   const res = await fetch(getUpdateAddonUrl(org,id),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateAddonInputBody)
+    ...jsonRequestOptions('PATCH', updateAddonInputBody, options?.headers)
   }
 )
 
@@ -5366,9 +5374,7 @@ export const updateApprovalConfig = async (org: string,
   const res = await fetch(getUpdateApprovalConfigUrl(org),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateConfigInputBody)
+    ...jsonRequestOptions('PUT', updateConfigInputBody, options?.headers)
   }
 )
 
@@ -5582,9 +5588,7 @@ export const decideApproval = async (org: string,
   const res = await fetch(getDecideApprovalUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(decideInputBody)
+    ...jsonRequestOptions('POST', decideInputBody, options?.headers)
   }
 )
 
@@ -5751,9 +5755,7 @@ export const ingestAuditEvent = async (org: string,
   const res = await fetch(getIngestAuditEventUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(ingestEventInputBody)
+    ...jsonRequestOptions('POST', ingestEventInputBody, options?.headers)
   }
 )
 
@@ -5911,9 +5913,7 @@ export const bulkDecideApprovals = async (org: string,
   const res = await fetch(getBulkDecideApprovalsUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(bulkDecideInputBody)
+    ...jsonRequestOptions('POST', bulkDecideInputBody, options?.headers)
   }
 )
 
@@ -5962,9 +5962,7 @@ export const bulkPinCatalog = async (org: string,
   const res = await fetch(getBulkPinCatalogUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(bulkPinCatalogInputBody)
+    ...jsonRequestOptions('POST', bulkPinCatalogInputBody, options?.headers)
   }
 )
 
@@ -6013,9 +6011,7 @@ export const bulkQueryClusters = async (org: string,
   const res = await fetch(getBulkQueryClustersUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(bulkQueryInputBody)
+    ...jsonRequestOptions('POST', bulkQueryInputBody, options?.headers)
   }
 )
 
@@ -6064,9 +6060,7 @@ export const bulkAssignPolicy = async (org: string,
   const res = await fetch(getBulkAssignPolicyUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(bulkAssignPolicyInputBody)
+    ...jsonRequestOptions('POST', bulkAssignPolicyInputBody, options?.headers)
   }
 )
 
@@ -6226,9 +6220,7 @@ export const setCatalogOrgVisibility = async (org: string,
   const res = await fetch(getSetCatalogOrgVisibilityUrl(org,item),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(orgVisibilityInputBody)
+    ...jsonRequestOptions('PUT', orgVisibilityInputBody, options?.headers)
   }
 )
 
@@ -6290,9 +6282,7 @@ export const setSourceCatalogOrgVisibility = async (org: string,
   const res = await fetch(getSetSourceCatalogOrgVisibilityUrl(org,source,name,params),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(sourceOrgVisibilityInputBody)
+    ...jsonRequestOptions('PUT', sourceOrgVisibilityInputBody, options?.headers)
   }
 )
 
@@ -6465,9 +6455,7 @@ export const pinCatalogVersion = async (org: string,
   const res = await fetch(getPinCatalogVersionUrl(org,item),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(pinInputBody)
+    ...jsonRequestOptions('PUT', pinInputBody, options?.headers)
   }
 )
 
@@ -6655,9 +6643,7 @@ export const pinSourceCatalogVersion = async (org: string,
   const res = await fetch(getPinSourceCatalogVersionUrl(org,source,name,params),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(sourcePinInputBody)
+    ...jsonRequestOptions('PUT', sourcePinInputBody, options?.headers)
   }
 )
 
@@ -6756,9 +6742,7 @@ export const registerCloudAccount = async (org: string,
   const res = await fetch(getRegisterCloudAccountUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(registerInputBody1)
+    ...jsonRequestOptions('POST', registerInputBody1, options?.headers)
   }
 )
 
@@ -7074,9 +7058,7 @@ export const createClusterSet = async (org: string,
   const res = await fetch(getCreateClusterSetUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createClusterSetInputBody)
+    ...jsonRequestOptions('POST', createClusterSetInputBody, options?.headers)
   }
 )
 
@@ -7233,9 +7215,7 @@ export const setAgentChannel = async (org: string,
   const res = await fetch(getSetAgentChannelUrl(org,id,channel),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(setChannelInputBody)
+    ...jsonRequestOptions('PUT', setChannelInputBody, options?.headers)
   }
 )
 
@@ -7386,9 +7366,7 @@ export const createCluster = async (org: string,
   const res = await fetch(getCreateClusterUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createClusterInputBody)
+    ...jsonRequestOptions('POST', createClusterInputBody, options?.headers)
   }
 )
 
@@ -7493,9 +7471,7 @@ export const adoptAddon = async (org: string,
   const res = await fetch(getAdoptAddonUrl(org,cluster,catalogItem),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(adoptInputBody)
+    ...jsonRequestOptions('POST', adoptInputBody, options?.headers)
   }
 )
 
@@ -7550,9 +7526,7 @@ export const adoptSourceAddon = async (org: string,
   const res = await fetch(getAdoptSourceAddonUrl(org,cluster,source,name),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(sourceAdoptInputBody)
+    ...jsonRequestOptions('POST', sourceAdoptInputBody, options?.headers)
   }
 )
 
@@ -7915,9 +7889,7 @@ export const decommissionCluster = async (org: string,
   const res = await fetch(getDecommissionClusterUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(decommissionInputBody)
+    ...jsonRequestOptions('POST', decommissionInputBody, options?.headers)
   }
 )
 
@@ -8076,9 +8048,7 @@ export const setClusterFeatureFlag = async (org: string,
   const res = await fetch(getSetClusterFeatureFlagUrl(org,id,key),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(setClusterFlagInputBody)
+    ...jsonRequestOptions('PUT', setClusterFlagInputBody, options?.headers)
   }
 )
 
@@ -8190,9 +8160,7 @@ export const rebindClusterBaseline = async (org: string,
   const res = await fetch(getRebindClusterBaselineUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(rebindBaselineInputBody)
+    ...jsonRequestOptions('POST', rebindBaselineInputBody, options?.headers)
   }
 )
 
@@ -8603,9 +8571,7 @@ export const submitDeploymentPlan = async (org: string,
   const res = await fetch(getSubmitDeploymentPlanUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(planRequest)
+    ...jsonRequestOptions('POST', planRequest, options?.headers)
   }
 )
 
@@ -8654,9 +8620,7 @@ export const preflightDeploymentPlan = async (org: string,
   const res = await fetch(getPreflightDeploymentPlanUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(planRequest)
+    ...jsonRequestOptions('POST', planRequest, options?.headers)
   }
 )
 
@@ -8757,9 +8721,7 @@ export const deployCatalogItem = async (org: string,
   const res = await fetch(getDeployCatalogItemUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(deployInputBody)
+    ...jsonRequestOptions('POST', deployInputBody, options?.headers)
   }
 )
 
@@ -8917,9 +8879,7 @@ export const requestExemption = async (org: string,
   const res = await fetch(getRequestExemptionUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(requestExemptionInputBody)
+    ...jsonRequestOptions('POST', requestExemptionInputBody, options?.headers)
   }
 )
 
@@ -8970,9 +8930,7 @@ export const decideExemption = async (org: string,
   const res = await fetch(getDecideExemptionUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(decideExemptionInputBody)
+    ...jsonRequestOptions('POST', decideExemptionInputBody, options?.headers)
   }
 )
 
@@ -9071,9 +9029,7 @@ export const registerExtension = async (org: string,
   const res = await fetch(getRegisterExtensionUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(registerInputBody2)
+    ...jsonRequestOptions('POST', registerInputBody2, options?.headers)
   }
 )
 
@@ -9172,9 +9128,7 @@ export const registerUiExtension = async (org: string,
   const res = await fetch(getRegisterUiExtensionUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(registerUiInputBody)
+    ...jsonRequestOptions('POST', registerUiInputBody, options?.headers)
   }
 )
 
@@ -9485,9 +9439,7 @@ export const putExtensionSession = async (org: string,
   const res = await fetch(getPutExtensionSessionUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(sessionInputBody)
+    ...jsonRequestOptions('POST', sessionInputBody, options?.headers)
   }
 )
 
@@ -9638,9 +9590,7 @@ export const setTenantGitConfig = async (org: string,
   const res = await fetch(getSetTenantGitConfigUrl(org),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(gitConfigInputBody)
+    ...jsonRequestOptions('PUT', gitConfigInputBody, options?.headers)
   }
 )
 
@@ -9845,9 +9795,7 @@ export const authorizeGitConnection = async (org: string,
   const res = await fetch(getAuthorizeGitConnectionUrl(org,provider),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(authorizeInputBody)
+    ...jsonRequestOptions('POST', authorizeInputBody, options?.headers)
   }
 )
 
@@ -10007,9 +9955,7 @@ export const registerGitRepo = async (org: string,
   const res = await fetch(getRegisterGitRepoUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(registerInputBody)
+    ...jsonRequestOptions('POST', registerInputBody, options?.headers)
   }
 )
 
@@ -10173,9 +10119,7 @@ export const updateGitRepo = async (org: string,
   const res = await fetch(getUpdateGitRepoUrl(org,id),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateInputBody)
+    ...jsonRequestOptions('PATCH', updateInputBody, options?.headers)
   }
 )
 
@@ -10326,9 +10270,7 @@ export const createIdentityClient = async (org: string,
   const res = await fetch(getCreateIdentityClientUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createIdentityClientInputBody)
+    ...jsonRequestOptions('POST', createIdentityClientInputBody, options?.headers)
   }
 )
 
@@ -10483,9 +10425,7 @@ export const updateIdentityClient = async (org: string,
   const res = await fetch(getUpdateIdentityClientUrl(org,clientId),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateIdentityClientInputBody)
+    ...jsonRequestOptions('PATCH', updateIdentityClientInputBody, options?.headers)
   }
 )
 
@@ -10536,9 +10476,7 @@ export const putIdentityClientScopes = async (org: string,
   const res = await fetch(getPutIdentityClientScopesUrl(org,clientId),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(putClientScopesInputBody)
+    ...jsonRequestOptions('PUT', putClientScopesInputBody, options?.headers)
   }
 )
 
@@ -10739,9 +10677,7 @@ export const putIdentityProviderCompat = async (org: string,
   const res = await fetch(getPutIdentityProviderCompatUrl(org),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(putProviderCompatInputBody)
+    ...jsonRequestOptions('PUT', putProviderCompatInputBody, options?.headers)
   }
 )
 
@@ -10790,9 +10726,7 @@ export const putProviderDomainsCompat = async (org: string,
   const res = await fetch(getPutProviderDomainsCompatUrl(org),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(putProviderDomainsInputBody)
+    ...jsonRequestOptions('PUT', putProviderDomainsInputBody, options?.headers)
   }
 )
 
@@ -10841,9 +10775,7 @@ export const rotateProviderSecretCompat = async (org: string,
   const res = await fetch(getRotateProviderSecretCompatUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(rotateProviderSecretInputBody)
+    ...jsonRequestOptions('POST', rotateProviderSecretInputBody, options?.headers)
   }
 )
 
@@ -10942,9 +10874,7 @@ export const createIdentityProvider = async (org: string,
   const res = await fetch(getCreateIdentityProviderUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createBrokeredIdPInputBody)
+    ...jsonRequestOptions('POST', createBrokeredIdPInputBody, options?.headers)
   }
 )
 
@@ -11099,9 +11029,7 @@ export const updateIdentityProvider = async (org: string,
   const res = await fetch(getUpdateIdentityProviderUrl(org,alias),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateBrokeredIdPInputBody)
+    ...jsonRequestOptions('PATCH', updateBrokeredIdPInputBody, options?.headers)
   }
 )
 
@@ -11365,9 +11293,7 @@ export const updateInstance = async (org: string,
   const res = await fetch(getUpdateInstanceUrl(org,id),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateInstanceInputBody)
+    ...jsonRequestOptions('PATCH', updateInstanceInputBody, options?.headers)
   }
 )
 
@@ -11531,9 +11457,7 @@ export const promoteInstance = async (org: string,
   const res = await fetch(getPromoteInstanceUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(promotionInputBody)
+    ...jsonRequestOptions('POST', promotionInputBody, options?.headers)
   }
 )
 
@@ -11636,9 +11560,7 @@ export const putInstancePromotionPolicy = async (org: string,
   const res = await fetch(getPutInstancePromotionPolicyUrl(org,id),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(promotionPolicy)
+    ...jsonRequestOptions('PUT', promotionPolicy, options?.headers)
   }
 )
 
@@ -11689,9 +11611,7 @@ export const previewInstancePromotion = async (org: string,
   const res = await fetch(getPreviewInstancePromotionUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(promotionInputBody)
+    ...jsonRequestOptions('POST', promotionInputBody, options?.headers)
   }
 )
 
@@ -11742,9 +11662,7 @@ export const rollbackInstance = async (org: string,
   const res = await fetch(getRollbackInstanceUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(rollbackInputBody)
+    ...jsonRequestOptions('POST', rollbackInputBody, options?.headers)
   }
 )
 
@@ -11795,9 +11713,7 @@ export const upgradeInstance = async (org: string,
   const res = await fetch(getUpgradeInstanceUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(upgradeInputBody)
+    ...jsonRequestOptions('POST', upgradeInputBody, options?.headers)
   }
 )
 
@@ -11952,9 +11868,7 @@ export const putInstanceVerification = async (org: string,
   const res = await fetch(getPutInstanceVerificationUrl(org,id),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(verificationPolicy)
+    ...jsonRequestOptions('PUT', verificationPolicy, options?.headers)
   }
 )
 
@@ -12005,9 +11919,7 @@ export const previewInstanceVerification = async (org: string,
   const res = await fetch(getPreviewInstanceVerificationUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(verificationPolicy)
+    ...jsonRequestOptions('POST', verificationPolicy, options?.headers)
   }
 )
 
@@ -12119,9 +12031,7 @@ export const createInstanceVerificationRun = async (org: string,
   const res = await fetch(getCreateInstanceVerificationRunUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(runInputBody)
+    ...jsonRequestOptions('POST', runInputBody, options?.headers)
   }
 )
 
@@ -12391,9 +12301,7 @@ export const setMemberRole = async (org: string,
   const res = await fetch(getSetMemberRoleUrl(org,subject),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(putMemberInputBody)
+    ...jsonRequestOptions('PUT', putMemberInputBody, options?.headers)
   }
 )
 
@@ -12492,9 +12400,7 @@ export const createNotificationEndpoint = async (org: string,
   const res = await fetch(getCreateNotificationEndpointUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createInputBody1)
+    ...jsonRequestOptions('POST', createInputBody1, options?.headers)
   }
 )
 
@@ -12649,9 +12555,7 @@ export const updateNotificationEndpoint = async (org: string,
   const res = await fetch(getUpdateNotificationEndpointUrl(org,id),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateInputBody2)
+    ...jsonRequestOptions('PUT', updateInputBody2, options?.headers)
   }
 )
 
@@ -13004,9 +12908,7 @@ export const createPolicy = async (org: string,
   const res = await fetch(getCreatePolicyUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createPolicyInputBody)
+    ...jsonRequestOptions('POST', createPolicyInputBody, options?.headers)
   }
 )
 
@@ -13055,9 +12957,7 @@ export const evaluatePolicies = async (org: string,
   const res = await fetch(getEvaluatePoliciesUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(evaluateInputBody)
+    ...jsonRequestOptions('POST', evaluateInputBody, options?.headers)
   }
 )
 
@@ -13212,9 +13112,7 @@ export const updatePolicy = async (org: string,
   const res = await fetch(getUpdatePolicyUrl(org,id),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updatePolicyInputBody)
+    ...jsonRequestOptions('PUT', updatePolicyInputBody, options?.headers)
   }
 )
 
@@ -13313,9 +13211,7 @@ export const createPolicyPack = async (org: string,
   const res = await fetch(getCreatePolicyPackUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createPackInputBody)
+    ...jsonRequestOptions('POST', createPackInputBody, options?.headers)
   }
 )
 
@@ -13479,9 +13375,7 @@ export const assignPolicyPack = async (org: string,
   const res = await fetch(getAssignPolicyPackUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(assignPackInputBody)
+    ...jsonRequestOptions('POST', assignPackInputBody, options?.headers)
   }
 )
 
@@ -13686,9 +13580,7 @@ export const putRBACMappings = async (org: string,
   const res = await fetch(getPutRBACMappingsUrl(org),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(putRBACMappingsInputBody)
+    ...jsonRequestOptions('PUT', putRBACMappingsInputBody, options?.headers)
   }
 )
 
@@ -13846,9 +13738,7 @@ export const registerResourceTarget = async (org: string,
   const res = await fetch(getRegisterResourceTargetUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createInputBody)
+    ...jsonRequestOptions('POST', createInputBody, options?.headers)
   }
 )
 
@@ -14003,9 +13893,7 @@ export const updateResourceTarget = async (org: string,
   const res = await fetch(getUpdateResourceTargetUrl(org,id),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateInputBody1)
+    ...jsonRequestOptions('PATCH', updateInputBody1, options?.headers)
   }
 )
 
@@ -14112,9 +14000,7 @@ export const setResourceTargetGrant = async (org: string,
   const res = await fetch(getSetResourceTargetGrantUrl(org,id,teamId),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(grantInputBody)
+    ...jsonRequestOptions('PUT', grantInputBody, options?.headers)
   }
 )
 
@@ -14213,9 +14099,7 @@ export const createRole = async (org: string,
   const res = await fetch(getCreateRoleUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createRoleInputBody)
+    ...jsonRequestOptions('POST', createRoleInputBody, options?.headers)
   }
 )
 
@@ -14370,9 +14254,7 @@ export const updateRole = async (org: string,
   const res = await fetch(getUpdateRoleUrl(org,role),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(rolePatch)
+    ...jsonRequestOptions('PATCH', rolePatch, options?.headers)
   }
 )
 
@@ -14471,9 +14353,7 @@ export const createRollout = async (org: string,
   const res = await fetch(getCreateRolloutUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createRolloutInputBody)
+    ...jsonRequestOptions('POST', createRolloutInputBody, options?.headers)
   }
 )
 
@@ -14628,9 +14508,7 @@ export const rollbackRollout = async (org: string,
   const res = await fetch(getRollbackRolloutUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(rollbackInputBody1)
+    ...jsonRequestOptions('POST', rollbackInputBody1, options?.headers)
   }
 )
 
@@ -15000,9 +14878,7 @@ export const createScaffold = async (org: string,
   const res = await fetch(getCreateScaffoldUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createScaffoldInputBody)
+    ...jsonRequestOptions('POST', createScaffoldInputBody, options?.headers)
   }
 )
 
@@ -15153,9 +15029,7 @@ export const createSecretStore = async (org: string,
   const res = await fetch(getCreateSecretStoreUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createInputBody2)
+    ...jsonRequestOptions('POST', createInputBody2, options?.headers)
   }
 )
 
@@ -15310,9 +15184,7 @@ export const updateSecretStore = async (org: string,
   const res = await fetch(getUpdateSecretStoreUrl(org,name),
   {
     ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateInputBody3)
+    ...jsonRequestOptions('PATCH', updateInputBody3, options?.headers)
   }
 )
 
@@ -15463,9 +15335,7 @@ export const createTeam = async (org: string,
   const res = await fetch(getCreateTeamUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createTeamInputBody)
+    ...jsonRequestOptions('POST', createTeamInputBody, options?.headers)
   }
 )
 
@@ -15568,9 +15438,7 @@ export const updateTeam = async (org: string,
   const res = await fetch(getUpdateTeamUrl(org,team),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateTeamInputBody)
+    ...jsonRequestOptions('PUT', updateTeamInputBody, options?.headers)
   }
 )
 
@@ -15682,9 +15550,7 @@ export const addMember = async (org: string,
   const res = await fetch(getAddMemberUrl(org,team),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(addMemberInputBody)
+    ...jsonRequestOptions('POST', addMemberInputBody, options?.headers)
   }
 )
 
@@ -15891,9 +15757,7 @@ export const createScaffoldRun = async (org: string,
   const res = await fetch(getCreateScaffoldRunUrl(org,name),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createRunInputBody)
+    ...jsonRequestOptions('POST', createRunInputBody, options?.headers)
   }
 )
 
@@ -16000,9 +15864,7 @@ export const createSourceScaffoldRun = async (org: string,
   const res = await fetch(getCreateSourceScaffoldRunUrl(org,source,name),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(sourceCreateRunInputBody)
+    ...jsonRequestOptions('POST', sourceCreateRunInputBody, options?.headers)
   }
 )
 
@@ -16053,9 +15915,7 @@ export const createVerificationGrant = async (org: string,
   const res = await fetch(getCreateVerificationGrantUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(suiteGrant)
+    ...jsonRequestOptions('POST', suiteGrant, options?.headers)
   }
 )
 
@@ -16106,9 +15966,7 @@ export const previewVerificationGrant = async (org: string,
   const res = await fetch(getPreviewVerificationGrantUrl(org,id),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(suiteGrant)
+    ...jsonRequestOptions('POST', suiteGrant, options?.headers)
   }
 )
 
@@ -16211,9 +16069,7 @@ export const putVerificationEnvironment = async (org: string,
   const res = await fetch(getPutVerificationEnvironmentUrl(org,targetId),
   {
     ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(environmentPolicy)
+    ...jsonRequestOptions('PUT', environmentPolicy, options?.headers)
   }
 )
 
@@ -16364,9 +16220,7 @@ export const createVerificationSuite = async (org: string,
   const res = await fetch(getCreateVerificationSuiteUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(suiteAdmissionInput)
+    ...jsonRequestOptions('POST', suiteAdmissionInput, options?.headers)
   }
 )
 
@@ -16415,9 +16269,7 @@ export const previewVerificationSuite = async (org: string,
   const res = await fetch(getPreviewVerificationSuiteUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(suiteAdmissionInput)
+    ...jsonRequestOptions('POST', suiteAdmissionInput, options?.headers)
   }
 )
 
@@ -16516,9 +16368,7 @@ export const requestTenantZone = async (org: string,
   const res = await fetch(getRequestTenantZoneUrl(org),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(requestZoneInputBody)
+    ...jsonRequestOptions('POST', requestZoneInputBody, options?.headers)
   }
 )
 
