@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/getkin/kin-openapi/openapi3"
 )
 
 func TestClientGetHealth(t *testing.T) {
@@ -272,6 +274,161 @@ func TestClusterAccessInfoNewFieldsRoundTrip(t *testing.T) {
 	if got.TunnelUnavailableReason == nil || *got.TunnelUnavailableReason != "agent not upgraded" {
 		t.Fatalf("tunnelUnavailableReason mismatch: got %v", got.TunnelUnavailableReason)
 	}
+}
+
+func generatedOpenAPI(t *testing.T) *openapi3.T {
+	t.Helper()
+	spec, err := GetSpec()
+	if err != nil {
+		t.Fatalf("GetSpec: %v", err)
+	}
+	return spec
+}
+
+func requireOpenAPISchema(t *testing.T, spec *openapi3.T, name string, properties, required []string) *openapi3.Schema {
+	t.Helper()
+	ref := spec.Components.Schemas[name]
+	if ref == nil || ref.Value == nil {
+		t.Fatalf("schema %s is missing", name)
+	}
+	schema := ref.Value
+	for _, property := range properties {
+		if schema.Properties[property] == nil {
+			t.Errorf("schema %s lacks property %s", name, property)
+		}
+	}
+	requiredSet := make(map[string]bool, len(schema.Required))
+	for _, property := range schema.Required {
+		requiredSet[property] = true
+	}
+	for _, property := range required {
+		if !requiredSet[property] {
+			t.Errorf("schema %s does not require %s", name, property)
+		}
+	}
+	return schema
+}
+
+func TestGeneratedOpenAPICanonicalRoutes(t *testing.T) {
+	spec := generatedOpenAPI(t)
+	for _, path := range []string{
+		"/api/v1/tenants/{org}/templates/{name}/runs",
+		"/api/v1/tenants/{org}/scaffold-runs/{runId}",
+		"/api/v1/tenants/{org}/scaffold-runs/{runId}/cancel",
+		"/api/v1/tenants/{org}/scaffold-runs/{runId}/retry",
+		"/api/v1/tenants/{org}/identity/providers",
+		"/api/v1/tenants/{org}/identity/providers/{alias}",
+		"/api/v1/tenants/{org}/audit-events",
+		"/api/v1/tenants/{org}/audit-events/export",
+		"/api/v1/tenants/{org}/extensions",
+		"/api/v1/tenants/{org}/extensions/ui",
+	} {
+		if spec.Paths.Value(path) == nil {
+			t.Errorf("canonical path is missing: %s", path)
+		}
+	}
+	for _, path := range []string{
+		"/api/v1/tenants/{org}/scaffolds",
+		"/api/v1/tenants/{org}/scaffolds/{runId}",
+		"/api/v1/tenants/{org}/identity/provider",
+		"/api/v1/tenants/{org}/identity/provider/domains",
+		"/api/v1/tenants/{org}/identity/provider/secret:rotate",
+		"/api/v1/tenants/{org}/audit",
+		"/api/v1/tenants/{org}/audit/export",
+	} {
+		if spec.Paths.Value(path) != nil {
+			t.Errorf("legacy path is still exported: %s", path)
+		}
+	}
+	for _, name := range []string{"CreateScaffoldInputBody", "ScaffoldView", "UiAuditEvent", "ListAuditLogOutputBody"} {
+		if spec.Components.Schemas[name] != nil {
+			t.Errorf("legacy component is still exported: %s", name)
+		}
+	}
+}
+
+func TestGeneratedOpenAPISemanticSchemas(t *testing.T) {
+	spec := generatedOpenAPI(t)
+	for _, tc := range []struct {
+		name       string
+		properties []string
+		required   []string
+	}{
+		{name: "ConfigOutputBody", properties: []string{"config", "orgId", "updatedAt"}, required: []string{"config", "orgId", "updatedAt"}},
+		{name: "UpdateConfigInputBody", properties: []string{"config"}, required: []string{"config"}},
+		{name: "ApprovalConfig", properties: []string{"defaultPolicy", "approvalTtl", "thresholds", "approverGroups", "autoApprove"}, required: []string{"defaultPolicy", "approvalTtl"}},
+		{name: "ApprovalThreshold", properties: []string{"kind", "gt", "policy"}, required: []string{"kind", "gt", "policy"}},
+		{name: "ApproverGroup", properties: []string{"name", "subjects"}, required: []string{"name", "subjects"}},
+		{name: "AutoApproveRule", properties: []string{"kind", "itemIds"}, required: []string{"kind", "itemIds"}},
+		{name: "ListOrgVisibilityOutputBody", properties: []string{"items"}, required: []string{"items"}},
+		{name: "OrgVisibilityEntry", properties: []string{"itemId", "name", "displayName", "visible", "orgHidden", "platformHidden"}, required: []string{"itemId", "name", "displayName", "visible", "orgHidden", "platformHidden"}},
+		// The request schema deliberately rejects missing sdk/hostApi with generic
+		// 422 before ContractPolicy; see docs/extension-contracts.md.
+		{name: "UIContract", properties: []string{"hostApi", "sdk"}, required: []string{"hostApi", "sdk"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			requireOpenAPISchema(t, spec, tc.name, tc.properties, tc.required)
+		})
+	}
+	approval := requireOpenAPISchema(t, spec, "ApprovalConfig", nil, nil)
+	for _, legacy := range []string{"action", "approvalsRequired", "threshold", "condition", "updatedBy"} {
+		if approval.Properties[legacy] != nil {
+			t.Errorf("ApprovalConfig retains flattened legacy field %s", legacy)
+		}
+	}
+}
+
+func TestGeneratedOpenAPIAuditContract(t *testing.T) {
+	spec := generatedOpenAPI(t)
+	list := spec.Paths.Value("/api/v1/tenants/{org}/audit-events")
+	export := spec.Paths.Value("/api/v1/tenants/{org}/audit-events/export")
+	if list == nil || list.Get == nil || export == nil || export.Get == nil {
+		t.Fatal("canonical audit list/export operations are missing")
+	}
+	parameters := make(map[string]bool)
+	for _, ref := range list.Get.Parameters {
+		if ref.Value != nil {
+			parameters[ref.Value.Name] = true
+		}
+	}
+	for _, name := range []string{"action", "actor", "objectType", "from", "to", "limit", "cursor"} {
+		if !parameters[name] {
+			t.Errorf("audit list lacks parameter %s", name)
+		}
+	}
+	exportParameters := make(map[string]bool)
+	for _, ref := range export.Get.Parameters {
+		if ref.Value != nil {
+			exportParameters[ref.Value.Name] = true
+		}
+	}
+	for _, name := range []string{"action", "actor", "objectType", "from", "to", "limit"} {
+		if !exportParameters[name] {
+			t.Errorf("audit export lacks parameter %s", name)
+		}
+	}
+	if exportParameters["cursor"] {
+		t.Error("audit export must not accept cursor")
+	}
+	response := list.Get.Responses.Value("200")
+	if response == nil || response.Value == nil || response.Value.Content == nil {
+		t.Fatal("audit list lacks 200 response")
+	}
+	content := response.Value.Content.Get("application/json")
+	if content == nil || content.Schema == nil || content.Schema.Ref != "#/components/schemas/ListEventsOutputBody" {
+		t.Fatalf("audit list response schema = %+v", content)
+	}
+	body := requireOpenAPISchema(t, spec, "ListEventsOutputBody", []string{"events", "nextCursor"}, []string{"events"})
+	events := body.Properties["events"]
+	if events == nil || events.Value == nil || events.Value.Items == nil || events.Value.Items.Ref != "#/components/schemas/AuditEvent" {
+		t.Fatalf("audit events do not reference AuditEvent: %+v", events)
+	}
+	for _, required := range body.Required {
+		if required == "nextCursor" {
+			t.Error("nextCursor must remain optional")
+		}
+	}
+	requireOpenAPISchema(t, spec, "AuditEvent", []string{"id", "orgId", "actor", "action", "objectType", "objectId", "createdAt"}, []string{"id", "orgId", "actor", "action", "objectType", "objectId", "createdAt"})
 }
 
 func strPtr(s string) *string { return &s }

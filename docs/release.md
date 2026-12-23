@@ -89,6 +89,12 @@ job keys off release-please's `chore(main): release` commit subject.
   breaking proto changes require a new proto package version (v1 → v2), never in-place edits.
 - `buf breaking` (in `ci.yaml`) stays a required check and gates every PR, including the
   Release PR.
+- **One-time ADR-0019 reset exception:** the coordinated pre-v1 reset may delete only
+  `proto/inari/tunnel/v1` under a path-scoped `breaking.ignore`. All retained packages and
+  FILE rules remain gated; an unrelated disposable retained-package deletion must still fail.
+  After the reset baseline is released, W6 removes this entry and runs both `make breaking`
+  and the direct CI command without an exception. This does not bypass or replace the normal
+  human-gated release flow.
 - Never create or push tags by hand. Never cut a GitHub Release by hand. The tag and Release
   come only from `release.yml`.
 

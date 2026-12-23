@@ -8,6 +8,8 @@ Stack: Buf, protoc (connect/gRPC), oapi-codegen; generated Go + TypeScript clien
 - This repo is the **cross-repo contract**: server, agent, cli, and plugins pin its versioned packages; CI runs contract/breaking-change tests (buf breaking) (§6, §10).
 - Agent protocol: bidirectional gRPC stream, CloudEvents-style envelope (eventid/resourceid, type, payload) (§4.3).
 - Plugin contract: versioned gRPC (hashicorp go-plugin model) (§5.8).
+- Tunnel source/generated output is v2-only; preserve ordered multi-valued headers and protocol tests. Backend/UI extension declarations are mandatory, with requested-kind `contract_required` preceding whole-object semantic validation.
+- ADR-0019 permits only the one-time `proto/inari/tunnel/v1` deletion through a path-scoped Buf `breaking.ignore`. W6 removes the exception and reruns the unmodified gate; every retained package remains protected.
 - Conventional Commits + SemVer tags; breaking proto changes require a new package version (v1 → v2), never in-place edits.
 
 ## Conventions

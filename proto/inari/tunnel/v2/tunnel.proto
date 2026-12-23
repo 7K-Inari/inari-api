@@ -13,10 +13,9 @@ import "google/protobuf/timestamp.proto";
 // compatibility window, so control-plane N/N−1 agent skew is unaffected.
 // Payload-agnostic: connection_id + bytes + lifecycle.
 //
-// v2 breaking change vs inari.tunnel.v1: headers are multi-valued
-// (map<string, StringList>) for correct HTTP semantics (Set-Cookie, repeated
-// Impersonate-Group). Frame/lifecycle fields are unchanged. kubeproxy and
-// tunnel-agent must migrate in lockstep.
+// Headers are multi-valued (map<string, StringList>) for correct HTTP
+// semantics (Set-Cookie, repeated Impersonate-Group). Value order is
+// preserved. Frame/lifecycle fields use the symmetric envelope below.
 
 // TunnelMessage is the envelope on the bidi stream; exactly one payload set.
 message TunnelMessage {

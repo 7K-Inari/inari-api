@@ -67,19 +67,43 @@ func TestContractsValidate(t *testing.T) {
 	}
 }
 
-func TestValidateDeclarationPresenceAndSkew(t *testing.T) {
-	if err := extensionv1.ValidateDeclaration(nil, true, false, false); err != nil {
-		t.Fatalf("legacy optional declaration rejected: %v", err)
+func TestValidateDeclarationRequestedPresencePrecedesShape(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		contracts *extensionv1.Contracts
+		backend   bool
+		ui        bool
+		path      string
+	}{
+		{name: "missing backend with malformed UI", contracts: &extensionv1.Contracts{UI: &extensionv1.UIContract{SDK: "bad", HostAPI: extensionv1.UIHostAPIV1}}, backend: true, path: "spec.contracts.backend"},
+		{name: "missing UI with malformed backend", contracts: &extensionv1.Contracts{Backend: []string{"not-a-contract"}}, ui: true, path: "spec.contracts.ui"},
+		{name: "empty object backend", contracts: &extensionv1.Contracts{}, backend: true, path: "spec.contracts.backend"},
+		{name: "empty object UI", contracts: &extensionv1.Contracts{}, ui: true, path: "spec.contracts.ui"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := extensionv1.ValidateDeclaration(tc.contracts, tc.backend, tc.ui)
+			var contractErr *extensionv1.ContractError
+			if !errors.As(err, &contractErr) || contractErr.Code != extensionv1.CodeContractRequired || contractErr.Path != tc.path {
+				t.Fatalf("error = %#v, want contract_required at %s", err, tc.path)
+			}
+		})
 	}
-	err := extensionv1.ValidateDeclaration(nil, true, false, true)
+}
+
+func TestValidateDeclarationPresenceAndSkew(t *testing.T) {
+	err := extensionv1.ValidateDeclaration(nil, true, false)
 	var contractErr *extensionv1.ContractError
-	if !errors.As(err, &contractErr) || contractErr.Code != extensionv1.CodeContractRequired {
+	if !errors.As(err, &contractErr) || contractErr.Code != extensionv1.CodeContractRequired || contractErr.Path != "spec.contracts.backend" {
 		t.Fatalf("required error = %#v", err)
 	}
-	if err := extensionv1.ValidateDeclaration(&extensionv1.Contracts{Backend: []string{"inari.plugin.v1", "inari.plugin.v2"}}, true, false, true); err != nil {
+	if err := extensionv1.ValidateDeclaration(&extensionv1.Contracts{Backend: []string{"inari.plugin.v1", "inari.plugin.v2"}}, true, false); err != nil {
 		t.Fatalf("future v1+v2 declaration rejected: %v", err)
 	}
-	if err := extensionv1.ValidateDeclaration(&extensionv1.Contracts{Backend: []string{extensionv1.BackendContractV1}}, false, true, true); err == nil {
-		t.Fatal("missing UI declaration accepted when UI is required")
+	if err := extensionv1.ValidateDeclaration(&extensionv1.Contracts{Backend: []string{extensionv1.BackendContractV1}}, false, true); err == nil {
+		t.Fatal("missing UI declaration accepted")
+	}
+	validUI := &extensionv1.Contracts{UI: &extensionv1.UIContract{SDK: ">=0.1.8 <2.0.0", HostAPI: extensionv1.UIHostAPIV1}}
+	if err := extensionv1.ValidateDeclaration(validUI, false, true); err != nil {
+		t.Fatalf("valid UI declaration rejected: %v", err)
 	}
 }

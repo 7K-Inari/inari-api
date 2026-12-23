@@ -11,6 +11,7 @@ Canonical architecture & development plan: [inari-docs/docs/architecture/inari-p
 
 - `proto/inari/agent/v1/` — agent EventStream protocol (bidirectional gRPC stream, CloudEvents-style envelope)
 - `proto/inari/plugin/v1/` — versioned plugin contract (hashicorp go-plugin model)
+- `proto/inari/tunnel/v2/` — kubectl tunnel protocol with ordered multi-valued headers; tunnel v1 is removed
 - `proto/inari/extensions/v1/` — extension-to-control-plane AgentGateway contract (Connect RPC; see `docs/extension-gateway.md`)
 - `proto/inari/planlimits/v1/` — generic plan-limits document with presence-safe numeric limits and feature gates
 - `proto/inari/provisioning/v1/` — machine-to-machine provisioning contract (Connect RPC; see `docs/provisioning.md`)
@@ -24,7 +25,7 @@ Prerequisites: `buf`, Go, Node.js, `oapi-codegen`, `yq` (v4, for `import-openapi
 - `make generate` — regenerate everything (`buf generate`, oapi-codegen, Orval)
 - `make import-openapi` — pull the full REST surface from inari-server's offline export (`make export-openapi`) and merge it with `openapi/meta.fragment.yaml` (health endpoints, info, servers) into `openapi/openapi.yaml`; pass `EXPORTED=/path/to/openapi.yaml` to reuse an existing export, or `INARI_SERVER_REF=<ref>` to pin a ref. Run this whenever the inari-server REST surface changes, then `make generate`.
 - `make lint` — `buf lint` + `redocly lint`
-- `make breaking` — `buf breaking` against `main`
+- `make breaking` — `buf breaking` against `main`; ADR-0019's one-time ignore is limited to `proto/inari/tunnel/v1`, and W6 removes it on the released reset baseline
 - `make build` / `make test` — compile and smoke-test both clients
 - `make ci` — the full local gate
 
@@ -48,6 +49,9 @@ committed code always matches the sources.
   changing a type, renaming a package or service, changing request/response types) requires
   a **new package version** (`v1` → `v2`) — never edit a released version in place.
   `buf breaking` runs in CI against `main` to enforce this.
+- **Extension declarations are mandatory.** Missing requested backend/UI declarations return
+  `contract_required`; malformed and unsupported declarations remain distinct. See
+  `docs/extension-contracts.md` for sequencing and the intentional HTTP transport/schema boundary.
 - **OpenAPI: additive changes only** (new endpoints, new optional fields). Breaking changes
   require a new base path (`/api/v2`) and spec version.
 - Go modules at v2+ use the `/v2` import-path suffix per Go module semantics; the release
