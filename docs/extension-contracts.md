@@ -13,11 +13,22 @@ spec:
 
 `backend` is a set, not a preference list. Registration is valid when at least one declared backend contract intersects the server-supported set. The handshake independently verifies the actual `PluginInfo.api_version`; an unsupported runtime selection fails closed with `contract_unsupported`. UI `hostApi` names the host surface and `sdk` is the npm SemVer range compiled against. The browser checks host API membership and SDK range intersection before exposing slots.
 
-Backend REST registration carries the JSON form of `spec` in `manifest`, so declarations live at `manifest.contracts`. UI registration accepts the same object as its optional `contracts` body field. Extension responses include `contracts` when explicitly declared. Missing metadata is distinct from an empty or malformed declaration.
+Backend REST registration carries the JSON form of `spec` in `manifest`, so declarations live at `manifest.contracts`. UI registration requires the same object as its `contracts` body field. Extension responses include the validated declarations.
 
-## Deprecation and skew
+Missing requested declarations fail with 422 `contract_required` at `spec.contracts.backend` or `spec.contracts.ui`. Empty objects, present-but-empty declarations, invalid IDs/ranges, and structural type failures are `contract_malformed`; a declaration with no supported intersection is `contract_unsupported`. `DecodeSpec` performs structural decoding only. Callers must then use `ValidateDeclaration`, which checks requested-kind presence before whole-object semantic validation in both raw and typed paths.
 
-During the initial optional phase, legacy manifests without contracts remain accepted and produce deprecation warnings. `INARI_EXTENSION_CONTRACTS_REQUIRED=false` is the initial default. After a published minimum window of 90 days and two stable server releases, a later server release changes the default to required. Missing declarations then fail registration with 422 `contract_required`, and UI remotes without stamped metadata become incompatible rather than mounting.
+## Strict declarations and skew
+
+Declarations are mandatory immediately. There is no optional `INARI_EXTENSION_CONTRACTS_REQUIRED` mode, legacy registration success, deprecation warning, or warning-only UI mount. Missing UI remote metadata is incompatible rather than mounting. Runtime discovery remains an independent safety check and never substitutes for registration declarations.
+
+### HTTP transport/schema boundary
+
+The machine-readable contract errors above apply to requests that reach extension declaration decoding/validation. Two base-identical Huma boundaries intentionally remain outside that result contract:
+
+- nested duplicate JSON keys are invalid HTTP input and return generic 400 before `ContractPolicy`;
+- empty/partial UI objects missing `sdk` or `hostApi` fail the OpenAPI request schema with generic 422 before `ContractPolicy` (`UIContract` requires both properties).
+
+These responses reject the request without creating or updating a registration; they are not an accepted legacy/optional declaration path. PR A final-head real HTTP/PostgreSQL QA verified both boundaries and zero mutation, while direct decoder/validator tests preserve `contract_malformed` for structural and semantic declaration failures that reach the shared contract. Changing these generic transport/schema responses would require a separately reviewed server/API contract change; PR C does not silently change them.
 
 A future `inari.plugin.v2` follows the same published overlap policy: servers advertise and accept v1+v2 during the overlap, test v1-only, v2-only, and mixed peers, and remove v1 only after the window. Actual v2 support must never be inferred from a declaration alone.
 

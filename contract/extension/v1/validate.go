@@ -88,25 +88,23 @@ func (c *Contracts) Validate() error {
 	return nil
 }
 
-// ValidateDeclaration applies kind-specific presence and shape rules.
-func ValidateDeclaration(c *Contracts, backend, ui, required bool) error {
+// ValidateDeclaration applies mandatory kind-specific presence before
+// whole-object semantic shape rules.
+func ValidateDeclaration(c *Contracts, backend, ui bool) error {
 	if c == nil {
-		if required && backend {
+		if backend {
 			return NewContractError(CodeContractRequired, "spec.contracts.backend", "declaration is required")
 		}
-		if required && ui {
+		if ui {
 			return NewContractError(CodeContractRequired, "spec.contracts.ui", "declaration is required")
 		}
 		return nil
 	}
-	if err := c.Validate(); err != nil {
-		return err
-	}
-	if required && backend && c.Backend == nil {
+	if backend && c.Backend == nil {
 		return NewContractError(CodeContractRequired, "spec.contracts.backend", "declaration is required")
 	}
-	if required && ui && c.UI == nil {
+	if ui && c.UI == nil {
 		return NewContractError(CodeContractRequired, "spec.contracts.ui", "declaration is required")
 	}
-	return nil
+	return c.Validate()
 }

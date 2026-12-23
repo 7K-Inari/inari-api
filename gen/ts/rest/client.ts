@@ -183,6 +183,7 @@ export interface AddonView {
   pruneEnabled: boolean;
   repoId?: string;
   repoPath?: string;
+  scope: string;
   source: SourceDescriptor;
   state: string;
   sync?: string;
@@ -241,6 +242,7 @@ export interface ClusterAddon {
   pruneEnabled: boolean;
   repoId?: string;
   repoPath?: string;
+  scope: string;
   source: SourceDescriptor;
   state: string;
   sync?: string;
@@ -1078,54 +1080,6 @@ export interface CreateRunOutputBody {
   run: RunView;
 }
 
-/**
- * Wizard answers, validated against the template schema
- */
-export type CreateScaffoldInputBodyParameters = {[key: string]: unknown};
-
-export interface CreateScaffoldInputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** Component name; becomes the run display name */
-  name: string;
-  /** Wizard answers, validated against the template schema */
-  parameters: CreateScaffoldInputBodyParameters;
-  /** Catalog item ID (or name) of the template */
-  templateId: string;
-}
-
-export interface ScaffoldOutputs {
-  /** @nullable */
-  catalogItemId: string | null;
-  /** @nullable */
-  pipelineUrl: string | null;
-  /** @nullable */
-  repoUrl: string | null;
-}
-
-export interface ScaffoldView {
-  artifactDigest?: string;
-  createdAt: string;
-  id: string;
-  /** @nullable */
-  message: string | null;
-  name: string;
-  outputs: ScaffoldOutputs;
-  phase: string;
-  sourceId?: string;
-  templateId: string;
-  templateName: string;
-  tenant: string;
-  trustTier?: string;
-  unsigned?: boolean;
-}
-
-export interface CreateScaffoldOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  scaffold: ScaffoldView;
-}
-
 export interface CreateTeamInputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
@@ -1721,12 +1675,6 @@ export interface GetRunOutputBody {
   run: RunView;
 }
 
-export interface GetScaffoldOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  scaffold: ScaffoldView;
-}
-
 export interface TemplateDetail {
   artifactDigest?: string;
   description: string;
@@ -2001,24 +1949,6 @@ export interface ListAddonsOutputBody {
   addons: AddonView[] | null;
 }
 
-export interface UiAuditEvent {
-  action: string;
-  actor: string;
-  at: string;
-  detail: string;
-  id: string;
-  objectName: string;
-  objectType: string;
-  tenant: string;
-}
-
-export interface ListAuditUIOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  events: UiAuditEvent[] | null;
-}
-
 export interface ListBrokeredIdPsOutputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
@@ -2089,6 +2019,7 @@ export interface ListEventsOutputBody {
   readonly $schema?: string;
   /** @nullable */
   events: AuditEvent[] | null;
+  nextCursor?: string;
 }
 
 export interface ListExemptionsOutputBody {
@@ -2633,7 +2564,6 @@ export interface SuiteGrant {
   fixtureNamespace?: string;
   grantRevision: number;
   id?: string;
-  legacyNonProductionException?: boolean;
   maxActive: number;
   maxPending: number;
   maxResultBytes: number;
@@ -2750,7 +2680,6 @@ export interface SuiteRelease {
   evidenceDigest?: string;
   evidenceFinishedAt?: string;
   id: string;
-  legacyException?: boolean;
   orgId: string;
   sourceFingerprint: string;
   sourceId: string;
@@ -2864,12 +2793,6 @@ export interface PromotionPreview {
   targetVersion: string;
 }
 
-export interface ProviderCompatOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  provider: BrokeredIdP;
-}
-
 export interface ProvidersOutputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
@@ -2889,33 +2812,6 @@ export interface PutMemberInputBody {
   readonly $schema?: string;
   /** Org role to grant (roles.id or built-in role name) */
   roleId: string;
-}
-
-export interface PutProviderCompatInputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /**
-     * @minLength 1
-     * @maxLength 63
-     * @pattern ^[a-z0-9][a-z0-9-]*$
-     */
-  alias: string;
-  claimMapping?: ClaimMappingInput;
-  /** @minLength 1 */
-  clientId: string;
-  /** Write-only: required on create, rotates on update when set */
-  clientSecret?: string;
-  /** @nullable */
-  domainHints?: string[] | null;
-  /** @minLength 1 */
-  issuerUrl: string;
-}
-
-export interface PutProviderDomainsInputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  domainHints: string[] | null;
 }
 
 export interface TeamRoleMapping {
@@ -3207,13 +3103,6 @@ export interface RotateIdentityOutputBody {
   credentials: ExtensionCredentials;
 }
 
-export interface RotateProviderSecretInputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @minLength 1 */
-  clientSecret: string;
-}
-
 export interface RotateSecretOutputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
@@ -3460,7 +3349,6 @@ export interface SuiteAdmissionInput {
   readonly $schema?: string;
   descriptor: ArtifactDescriptor;
   environment: string;
-  legacyNonProductionException?: boolean;
   profile: string;
   sourceId: string;
 }
@@ -3722,30 +3610,38 @@ export type ListApprovalsParams = {
   requester?: string;
 };
 
-export type ListAuditLogParams = {
-  actor?: string;
-  action?: string;
-  objectType?: string;
-  from?: string;
-  to?: string;
-  limit?: number;
-};
-
 export type ListAuditEventsParams = {
   /** Exact action filter, e.g. cluster.created */
   action?: string;
   /** Exact actor (subject) filter */
   actor?: string;
+  /** Exact object type filter */
+  objectType?: string;
+  /** Inclusive RFC3339 created-at lower bound */
+  from?: string;
+  /** Inclusive RFC3339 created-at upper bound */
+  to?: string;
   /** Max events to return (default 100, max 500) */
   limit?: number;
+  /**
+   * Opaque keyset continuation from nextCursor
+   * @maxLength 2048
+   */
+  cursor?: string;
 };
 
-export type ExportAuditLogParams = {
-  actor?: string;
+export type ExportAuditEventsParams = {
+  /** Exact action filter, e.g. cluster.created */
   action?: string;
+  /** Exact actor (subject) filter */
+  actor?: string;
+  /** Exact object type filter */
   objectType?: string;
+  /** Inclusive RFC3339 created-at lower bound */
   from?: string;
+  /** Inclusive RFC3339 created-at upper bound */
   to?: string;
+  /** Max events to return (default 100, max 500) */
   limit?: number;
 };
 
@@ -4177,15 +4073,35 @@ export type setCatalogVisibilityResponse204 = {
   status: 204
 }
 
-export type setCatalogVisibilityResponseDefault = {
+export type setCatalogVisibilityResponse401 = {
   data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 204>
+  status: 401
+}
+
+export type setCatalogVisibilityResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type setCatalogVisibilityResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type setCatalogVisibilityResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type setCatalogVisibilityResponse500 = {
+  data: ErrorModel
+  status: 500
 }
 
 export type setCatalogVisibilityResponseSuccess = (setCatalogVisibilityResponse204) & {
   headers: Headers;
 };
-export type setCatalogVisibilityResponseError = (setCatalogVisibilityResponseDefault) & {
+export type setCatalogVisibilityResponseError = (setCatalogVisibilityResponse401 | setCatalogVisibilityResponse403 | setCatalogVisibilityResponse404 | setCatalogVisibilityResponse422 | setCatalogVisibilityResponse500) & {
   headers: Headers;
 };
 
@@ -4226,15 +4142,35 @@ export type setSourceCatalogVisibilityResponse204 = {
   status: 204
 }
 
-export type setSourceCatalogVisibilityResponseDefault = {
+export type setSourceCatalogVisibilityResponse401 = {
   data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 204>
+  status: 401
+}
+
+export type setSourceCatalogVisibilityResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type setSourceCatalogVisibilityResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type setSourceCatalogVisibilityResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type setSourceCatalogVisibilityResponse500 = {
+  data: ErrorModel
+  status: 500
 }
 
 export type setSourceCatalogVisibilityResponseSuccess = (setSourceCatalogVisibilityResponse204) & {
   headers: Headers;
 };
-export type setSourceCatalogVisibilityResponseError = (setSourceCatalogVisibilityResponseDefault) & {
+export type setSourceCatalogVisibilityResponseError = (setSourceCatalogVisibilityResponse401 | setSourceCatalogVisibilityResponse403 | setSourceCatalogVisibilityResponse404 | setSourceCatalogVisibilityResponse422 | setSourceCatalogVisibilityResponse500) & {
   headers: Headers;
 };
 
@@ -4593,15 +4529,40 @@ export type revokePlatformAdminResponse204 = {
   status: 204
 }
 
-export type revokePlatformAdminResponseDefault = {
+export type revokePlatformAdminResponse400 = {
   data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 204>
+  status: 400
+}
+
+export type revokePlatformAdminResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type revokePlatformAdminResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type revokePlatformAdminResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type revokePlatformAdminResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type revokePlatformAdminResponse500 = {
+  data: ErrorModel
+  status: 500
 }
 
 export type revokePlatformAdminResponseSuccess = (revokePlatformAdminResponse204) & {
   headers: Headers;
 };
-export type revokePlatformAdminResponseError = (revokePlatformAdminResponseDefault) & {
+export type revokePlatformAdminResponseError = (revokePlatformAdminResponse400 | revokePlatformAdminResponse401 | revokePlatformAdminResponse403 | revokePlatformAdminResponse404 | revokePlatformAdminResponse422 | revokePlatformAdminResponse500) & {
   headers: Headers;
 };
 
@@ -4643,15 +4604,40 @@ export type grantPlatformAdminResponse204 = {
   status: 204
 }
 
-export type grantPlatformAdminResponseDefault = {
+export type grantPlatformAdminResponse400 = {
   data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 204>
+  status: 400
+}
+
+export type grantPlatformAdminResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type grantPlatformAdminResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type grantPlatformAdminResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type grantPlatformAdminResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type grantPlatformAdminResponse500 = {
+  data: ErrorModel
+  status: 500
 }
 
 export type grantPlatformAdminResponseSuccess = (grantPlatformAdminResponse204) & {
   headers: Headers;
 };
-export type grantPlatformAdminResponseError = (grantPlatformAdminResponseDefault) & {
+export type grantPlatformAdminResponseError = (grantPlatformAdminResponse400 | grantPlatformAdminResponse401 | grantPlatformAdminResponse403 | grantPlatformAdminResponse404 | grantPlatformAdminResponse422 | grantPlatformAdminResponse500) & {
   headers: Headers;
 };
 
@@ -4892,15 +4878,40 @@ export type createTenantResponse200 = {
   status: 200
 }
 
-export type createTenantResponseDefault = {
+export type createTenantResponse400 = {
   data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
+  status: 400
+}
+
+export type createTenantResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type createTenantResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type createTenantResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type createTenantResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type createTenantResponse500 = {
+  data: ErrorModel
+  status: 500
 }
 
 export type createTenantResponseSuccess = (createTenantResponse200) & {
   headers: Headers;
 };
-export type createTenantResponseError = (createTenantResponseDefault) & {
+export type createTenantResponseError = (createTenantResponse400 | createTenantResponse401 | createTenantResponse403 | createTenantResponse409 | createTenantResponse422 | createTenantResponse500) & {
   headers: Headers;
 };
 
@@ -5039,15 +5050,45 @@ export type updateTenantResponse200 = {
   status: 200
 }
 
-export type updateTenantResponseDefault = {
+export type updateTenantResponse400 = {
   data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
+  status: 400
+}
+
+export type updateTenantResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type updateTenantResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type updateTenantResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type updateTenantResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type updateTenantResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type updateTenantResponse500 = {
+  data: ErrorModel
+  status: 500
 }
 
 export type updateTenantResponseSuccess = (updateTenantResponse200) & {
   headers: Headers;
 };
-export type updateTenantResponseError = (updateTenantResponseDefault) & {
+export type updateTenantResponseError = (updateTenantResponse400 | updateTenantResponse401 | updateTenantResponse403 | updateTenantResponse404 | updateTenantResponse409 | updateTenantResponse422 | updateTenantResponse500) & {
   headers: Headers;
 };
 
@@ -5451,15 +5492,40 @@ export type getApprovalResponse200 = {
   status: 200
 }
 
-export type getApprovalResponseDefault = {
+export type getApprovalResponse400 = {
   data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
+  status: 400
+}
+
+export type getApprovalResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type getApprovalResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type getApprovalResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type getApprovalResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type getApprovalResponse500 = {
+  data: ErrorModel
+  status: 500
 }
 
 export type getApprovalResponseSuccess = (getApprovalResponse200) & {
   headers: Headers;
 };
-export type getApprovalResponseError = (getApprovalResponseDefault) & {
+export type getApprovalResponseError = (getApprovalResponse400 | getApprovalResponse401 | getApprovalResponse403 | getApprovalResponse404 | getApprovalResponse422 | getApprovalResponse500) & {
   headers: Headers;
 };
 
@@ -5503,15 +5569,45 @@ export type cancelApprovalResponse200 = {
   status: 200
 }
 
-export type cancelApprovalResponseDefault = {
+export type cancelApprovalResponse400 = {
   data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
+  status: 400
+}
+
+export type cancelApprovalResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type cancelApprovalResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type cancelApprovalResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type cancelApprovalResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type cancelApprovalResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type cancelApprovalResponse500 = {
+  data: ErrorModel
+  status: 500
 }
 
 export type cancelApprovalResponseSuccess = (cancelApprovalResponse200) & {
   headers: Headers;
 };
-export type cancelApprovalResponseError = (cancelApprovalResponseDefault) & {
+export type cancelApprovalResponseError = (cancelApprovalResponse400 | cancelApprovalResponse401 | cancelApprovalResponse403 | cancelApprovalResponse404 | cancelApprovalResponse409 | cancelApprovalResponse422 | cancelApprovalResponse500) & {
   headers: Headers;
 };
 
@@ -5555,15 +5651,45 @@ export type decideApprovalResponse200 = {
   status: 200
 }
 
-export type decideApprovalResponseDefault = {
+export type decideApprovalResponse400 = {
   data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
+  status: 400
+}
+
+export type decideApprovalResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type decideApprovalResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type decideApprovalResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type decideApprovalResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type decideApprovalResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type decideApprovalResponse500 = {
+  data: ErrorModel
+  status: 500
 }
 
 export type decideApprovalResponseSuccess = (decideApprovalResponse200) & {
   headers: Headers;
 };
-export type decideApprovalResponseError = (decideApprovalResponseDefault) & {
+export type decideApprovalResponseError = (decideApprovalResponse400 | decideApprovalResponse401 | decideApprovalResponse403 | decideApprovalResponse404 | decideApprovalResponse409 | decideApprovalResponse422 | decideApprovalResponse500) & {
   headers: Headers;
 };
 
@@ -5601,79 +5727,45 @@ export const decideApproval = async (org: string,
 
 
 
-export type listAuditLogResponse200 = {
-  data: ListAuditUIOutputBody
-  status: 200
-}
-
-export type listAuditLogResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type listAuditLogResponseSuccess = (listAuditLogResponse200) & {
-  headers: Headers;
-};
-export type listAuditLogResponseError = (listAuditLogResponseDefault) & {
-  headers: Headers;
-};
-
-export type listAuditLogResponse = (listAuditLogResponseSuccess | listAuditLogResponseError)
-
-export const getListAuditLogUrl = (org: string,
-    params?: ListAuditLogParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/audit?${stringifiedParams}` : `/api/v1/tenants/${org}/audit`
-}
-
-/**
- * @summary Org audit log in the console's shape (filterable by actor/action/objectType/from/to)
- */
-export const listAuditLog = async (org: string,
-    params?: ListAuditLogParams, options?: RequestInit): Promise<listAuditLogResponse> => {
-
-  const res = await fetch(getListAuditLogUrl(org,params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listAuditLogResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listAuditLogResponse
-}
-
-
-
 export type listAuditEventsResponse200 = {
   data: ListEventsOutputBody
   status: 200
 }
 
-export type listAuditEventsResponseDefault = {
+export type listAuditEventsResponse400 = {
   data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
+  status: 400
+}
+
+export type listAuditEventsResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type listAuditEventsResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type listAuditEventsResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type listAuditEventsResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type listAuditEventsResponse500 = {
+  data: ErrorModel
+  status: 500
 }
 
 export type listAuditEventsResponseSuccess = (listAuditEventsResponse200) & {
   headers: Headers;
 };
-export type listAuditEventsResponseError = (listAuditEventsResponseDefault) & {
+export type listAuditEventsResponseError = (listAuditEventsResponse400 | listAuditEventsResponse401 | listAuditEventsResponse403 | listAuditEventsResponse404 | listAuditEventsResponse422 | listAuditEventsResponse500) & {
   headers: Headers;
 };
 
@@ -5696,7 +5788,7 @@ export const getListAuditEventsUrl = (org: string,
 }
 
 /**
- * @summary List org audit events, newest first (filterable by action and actor)
+ * @summary List org audit events, newest first (filterable by actor, action, objectType, and time)
  */
 export const listAuditEvents = async (org: string,
     params?: ListAuditEventsParams, options?: RequestInit): Promise<listAuditEventsResponse> => {
@@ -5768,27 +5860,52 @@ export const ingestAuditEvent = async (org: string,
 
 
 
-export type exportAuditLogResponse200 = {
+export type exportAuditEventsResponse200 = {
   data: string
   status: 200
 }
 
-export type exportAuditLogResponseDefault = {
+export type exportAuditEventsResponse400 = {
   data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
+  status: 400
 }
 
-export type exportAuditLogResponseSuccess = (exportAuditLogResponse200) & {
+export type exportAuditEventsResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type exportAuditEventsResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type exportAuditEventsResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type exportAuditEventsResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type exportAuditEventsResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type exportAuditEventsResponseSuccess = (exportAuditEventsResponse200) & {
   headers: Headers;
 };
-export type exportAuditLogResponseError = (exportAuditLogResponseDefault) & {
+export type exportAuditEventsResponseError = (exportAuditEventsResponse400 | exportAuditEventsResponse401 | exportAuditEventsResponse403 | exportAuditEventsResponse404 | exportAuditEventsResponse422 | exportAuditEventsResponse500) & {
   headers: Headers;
 };
 
-export type exportAuditLogResponse = (exportAuditLogResponseSuccess | exportAuditLogResponseError)
+export type exportAuditEventsResponse = (exportAuditEventsResponseSuccess | exportAuditEventsResponseError)
 
-export const getExportAuditLogUrl = (org: string,
-    params?: ExportAuditLogParams,) => {
+export const getExportAuditEventsUrl = (org: string,
+    params?: ExportAuditEventsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -5800,16 +5917,16 @@ export const getExportAuditLogUrl = (org: string,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/audit/export?${stringifiedParams}` : `/api/v1/tenants/${org}/audit/export`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/audit-events/export?${stringifiedParams}` : `/api/v1/tenants/${org}/audit-events/export`
 }
 
 /**
- * @summary Org audit log as CSV (same filters as the list)
+ * @summary Org audit events as CSV (same filters as the canonical list)
  */
-export const exportAuditLog = async (org: string,
-    params?: ExportAuditLogParams, options?: RequestInit): Promise<exportAuditLogResponse> => {
+export const exportAuditEvents = async (org: string,
+    params?: ExportAuditEventsParams, options?: RequestInit): Promise<exportAuditEventsResponse> => {
 
-  const res = await fetch(getExportAuditLogUrl(org,params),
+  const res = await fetch(getExportAuditEventsUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -5821,8 +5938,8 @@ export const exportAuditLog = async (org: string,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: exportAuditLogResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as exportAuditLogResponse
+  const data: exportAuditEventsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as exportAuditEventsResponse
 }
 
 
@@ -7027,15 +7144,40 @@ export type createClusterSetResponse200 = {
   status: 200
 }
 
-export type createClusterSetResponseDefault = {
+export type createClusterSetResponse401 = {
   data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
+  status: 401
+}
+
+export type createClusterSetResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type createClusterSetResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type createClusterSetResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type createClusterSetResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type createClusterSetResponse500 = {
+  data: ErrorModel
+  status: 500
 }
 
 export type createClusterSetResponseSuccess = (createClusterSetResponse200) & {
   headers: Headers;
 };
-export type createClusterSetResponseError = (createClusterSetResponseDefault) & {
+export type createClusterSetResponseError = (createClusterSetResponse401 | createClusterSetResponse403 | createClusterSetResponse404 | createClusterSetResponse409 | createClusterSetResponse422 | createClusterSetResponse500) & {
   headers: Headers;
 };
 
@@ -10541,253 +10683,6 @@ export const rotateIdentityClientSecret = async (org: string,
 
 
 
-export type deleteIdentityProviderCompatResponse204 = {
-  data: void
-  status: 204
-}
-
-export type deleteIdentityProviderCompatResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 204>
-}
-
-export type deleteIdentityProviderCompatResponseSuccess = (deleteIdentityProviderCompatResponse204) & {
-  headers: Headers;
-};
-export type deleteIdentityProviderCompatResponseError = (deleteIdentityProviderCompatResponseDefault) & {
-  headers: Headers;
-};
-
-export type deleteIdentityProviderCompatResponse = (deleteIdentityProviderCompatResponseSuccess | deleteIdentityProviderCompatResponseError)
-
-export const getDeleteIdentityProviderCompatUrl = (org: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/identity/provider`
-}
-
-/**
- * @summary Delete the tenant's single identity provider (UI contract; org admin only)
- */
-export const deleteIdentityProviderCompat = async (org: string, options?: RequestInit): Promise<deleteIdentityProviderCompatResponse> => {
-
-  const res = await fetch(getDeleteIdentityProviderCompatUrl(org),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: deleteIdentityProviderCompatResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as deleteIdentityProviderCompatResponse
-}
-
-
-
-export type getIdentityProviderCompatResponse200 = {
-  data: ProviderCompatOutputBody
-  status: 200
-}
-
-export type getIdentityProviderCompatResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type getIdentityProviderCompatResponseSuccess = (getIdentityProviderCompatResponse200) & {
-  headers: Headers;
-};
-export type getIdentityProviderCompatResponseError = (getIdentityProviderCompatResponseDefault) & {
-  headers: Headers;
-};
-
-export type getIdentityProviderCompatResponse = (getIdentityProviderCompatResponseSuccess | getIdentityProviderCompatResponseError)
-
-export const getGetIdentityProviderCompatUrl = (org: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/identity/provider`
-}
-
-/**
- * @summary Get the tenant's single identity provider, or null (UI contract; org admin only)
- */
-export const getIdentityProviderCompat = async (org: string, options?: RequestInit): Promise<getIdentityProviderCompatResponse> => {
-
-  const res = await fetch(getGetIdentityProviderCompatUrl(org),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getIdentityProviderCompatResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getIdentityProviderCompatResponse
-}
-
-
-
-export type putIdentityProviderCompatResponse200 = {
-  data: ProviderCompatOutputBody
-  status: 200
-}
-
-export type putIdentityProviderCompatResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type putIdentityProviderCompatResponseSuccess = (putIdentityProviderCompatResponse200) & {
-  headers: Headers;
-};
-export type putIdentityProviderCompatResponseError = (putIdentityProviderCompatResponseDefault) & {
-  headers: Headers;
-};
-
-export type putIdentityProviderCompatResponse = (putIdentityProviderCompatResponseSuccess | putIdentityProviderCompatResponseError)
-
-export const getPutIdentityProviderCompatUrl = (org: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/identity/provider`
-}
-
-/**
- * @summary Create-or-replace the tenant's single identity provider (UI contract; org admin only)
- */
-export const putIdentityProviderCompat = async (org: string,
-    putProviderCompatInputBody: NonReadonly<PutProviderCompatInputBody>, options?: RequestInit): Promise<putIdentityProviderCompatResponse> => {
-
-  const res = await fetch(getPutIdentityProviderCompatUrl(org),
-  {
-    ...options,
-    ...jsonRequestOptions('PUT', putProviderCompatInputBody, options?.headers)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: putIdentityProviderCompatResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as putIdentityProviderCompatResponse
-}
-
-
-
-export type putProviderDomainsCompatResponse200 = {
-  data: ProviderCompatOutputBody
-  status: 200
-}
-
-export type putProviderDomainsCompatResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type putProviderDomainsCompatResponseSuccess = (putProviderDomainsCompatResponse200) & {
-  headers: Headers;
-};
-export type putProviderDomainsCompatResponseError = (putProviderDomainsCompatResponseDefault) & {
-  headers: Headers;
-};
-
-export type putProviderDomainsCompatResponse = (putProviderDomainsCompatResponseSuccess | putProviderDomainsCompatResponseError)
-
-export const getPutProviderDomainsCompatUrl = (org: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/identity/provider/domains`
-}
-
-/**
- * @summary Replace the provider's login-routing domain hints (UI contract; org admin only)
- */
-export const putProviderDomainsCompat = async (org: string,
-    putProviderDomainsInputBody: NonReadonly<PutProviderDomainsInputBody>, options?: RequestInit): Promise<putProviderDomainsCompatResponse> => {
-
-  const res = await fetch(getPutProviderDomainsCompatUrl(org),
-  {
-    ...options,
-    ...jsonRequestOptions('PUT', putProviderDomainsInputBody, options?.headers)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: putProviderDomainsCompatResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as putProviderDomainsCompatResponse
-}
-
-
-
-export type rotateProviderSecretCompatResponse204 = {
-  data: void
-  status: 204
-}
-
-export type rotateProviderSecretCompatResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 204>
-}
-
-export type rotateProviderSecretCompatResponseSuccess = (rotateProviderSecretCompatResponse204) & {
-  headers: Headers;
-};
-export type rotateProviderSecretCompatResponseError = (rotateProviderSecretCompatResponseDefault) & {
-  headers: Headers;
-};
-
-export type rotateProviderSecretCompatResponse = (rotateProviderSecretCompatResponseSuccess | rotateProviderSecretCompatResponseError)
-
-export const getRotateProviderSecretCompatUrl = (org: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/identity/provider/secret:rotate`
-}
-
-/**
- * @summary Rotate the provider's write-only client secret (UI contract; org admin only)
- */
-export const rotateProviderSecretCompat = async (org: string,
-    rotateProviderSecretInputBody: NonReadonly<RotateProviderSecretInputBody>, options?: RequestInit): Promise<rotateProviderSecretCompatResponse> => {
-
-  const res = await fetch(getRotateProviderSecretCompatUrl(org),
-  {
-    ...options,
-    ...jsonRequestOptions('POST', rotateProviderSecretInputBody, options?.headers)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: rotateProviderSecretCompatResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as rotateProviderSecretCompatResponse
-}
-
-
-
 export type listIdentityProvidersResponse200 = {
   data: ListBrokeredIdPsOutputBody
   status: 200
@@ -10843,15 +10738,45 @@ export type createIdentityProviderResponse200 = {
   status: 200
 }
 
-export type createIdentityProviderResponseDefault = {
+export type createIdentityProviderResponse400 = {
   data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
+  status: 400
+}
+
+export type createIdentityProviderResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type createIdentityProviderResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type createIdentityProviderResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type createIdentityProviderResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type createIdentityProviderResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type createIdentityProviderResponse500 = {
+  data: ErrorModel
+  status: 500
 }
 
 export type createIdentityProviderResponseSuccess = (createIdentityProviderResponse200) & {
   headers: Headers;
 };
-export type createIdentityProviderResponseError = (createIdentityProviderResponseDefault) & {
+export type createIdentityProviderResponseError = (createIdentityProviderResponse400 | createIdentityProviderResponse401 | createIdentityProviderResponse403 | createIdentityProviderResponse404 | createIdentityProviderResponse409 | createIdentityProviderResponse422 | createIdentityProviderResponse500) & {
   headers: Headers;
 };
 
@@ -10996,15 +10921,45 @@ export type updateIdentityProviderResponse200 = {
   status: 200
 }
 
-export type updateIdentityProviderResponseDefault = {
+export type updateIdentityProviderResponse400 = {
   data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
+  status: 400
+}
+
+export type updateIdentityProviderResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type updateIdentityProviderResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type updateIdentityProviderResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type updateIdentityProviderResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type updateIdentityProviderResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type updateIdentityProviderResponse500 = {
+  data: ErrorModel
+  status: 500
 }
 
 export type updateIdentityProviderResponseSuccess = (updateIdentityProviderResponse200) & {
   headers: Headers;
 };
-export type updateIdentityProviderResponseError = (updateIdentityProviderResponseDefault) & {
+export type updateIdentityProviderResponseError = (updateIdentityProviderResponse400 | updateIdentityProviderResponse401 | updateIdentityProviderResponse403 | updateIdentityProviderResponse404 | updateIdentityProviderResponse409 | updateIdentityProviderResponse422 | updateIdentityProviderResponse500) & {
   headers: Headers;
 };
 
@@ -14838,107 +14793,6 @@ export const retryScaffoldRun = async (org: string,
 
   const data: retryScaffoldRunResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as retryScaffoldRunResponse
-}
-
-
-
-export type createScaffoldResponse200 = {
-  data: CreateScaffoldOutputBody
-  status: 200
-}
-
-export type createScaffoldResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type createScaffoldResponseSuccess = (createScaffoldResponse200) & {
-  headers: Headers;
-};
-export type createScaffoldResponseError = (createScaffoldResponseDefault) & {
-  headers: Headers;
-};
-
-export type createScaffoldResponse = (createScaffoldResponseSuccess | createScaffoldResponseError)
-
-export const getCreateScaffoldUrl = (org: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/scaffolds`
-}
-
-/**
- * @summary Create a scaffold run (UI wizard contract)
- */
-export const createScaffold = async (org: string,
-    createScaffoldInputBody: NonReadonly<CreateScaffoldInputBody>, options?: RequestInit): Promise<createScaffoldResponse> => {
-
-  const res = await fetch(getCreateScaffoldUrl(org),
-  {
-    ...options,
-    ...jsonRequestOptions('POST', createScaffoldInputBody, options?.headers)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createScaffoldResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as createScaffoldResponse
-}
-
-
-
-export type getScaffoldResponse200 = {
-  data: GetScaffoldOutputBody
-  status: 200
-}
-
-export type getScaffoldResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type getScaffoldResponseSuccess = (getScaffoldResponse200) & {
-  headers: Headers;
-};
-export type getScaffoldResponseError = (getScaffoldResponseDefault) & {
-  headers: Headers;
-};
-
-export type getScaffoldResponse = (getScaffoldResponseSuccess | getScaffoldResponseError)
-
-export const getGetScaffoldUrl = (org: string,
-    runId: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/scaffolds/${runId}`
-}
-
-/**
- * @summary Get a scaffold run (UI wizard polling contract)
- */
-export const getScaffold = async (org: string,
-    runId: string, options?: RequestInit): Promise<getScaffoldResponse> => {
-
-  const res = await fetch(getGetScaffoldUrl(org,runId),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getScaffoldResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getScaffoldResponse
 }
 
 

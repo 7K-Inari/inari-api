@@ -29,12 +29,70 @@ import {
 } from "./proto/inari/agent/v1/registration_pb";
 import { EventStreamService } from "./proto/inari/agent/v1/agent_pb";
 import {
+  StringListSchema,
   TunnelCloseSchema,
   TunnelMessageSchema,
   TunnelOpenSchema,
   TunnelService,
-} from "./proto/inari/tunnel/v1/tunnel_pb";
-import { getHealth, getGetClusterKubeconfigUrl } from "./rest/client";
+} from "./proto/inari/tunnel/v2/tunnel_pb";
+import {
+  createScaffoldRun,
+  exportAuditEvents,
+  getHealth,
+  getGetClusterKubeconfigUrl,
+  listAuditEvents,
+  listIdentityProviders,
+} from "./rest/client";
+import * as restClient from "./rest/client";
+import type {
+  ApprovalConfig,
+  ApprovalThreshold,
+  ApproverGroup,
+  AutoApproveRule,
+  ConfigOutputBody,
+  ListEventsOutputBody,
+  ListOrgVisibilityOutputBody,
+  OrgVisibilityEntry,
+  UIContract,
+  UpdateConfigInputBody,
+} from "./rest/client";
+
+type HasKey<T, K extends PropertyKey> = K extends keyof T ? true : false;
+type Assert<T extends true> = T;
+type GeneratedContractAssertions = [
+  Assert<HasKey<ApprovalConfig, "defaultPolicy">>,
+  Assert<HasKey<ApprovalConfig, "approvalTtl">>,
+  Assert<HasKey<ApprovalConfig, "thresholds">>,
+  Assert<HasKey<ApprovalThreshold, "kind" | "gt" | "policy">>,
+  Assert<HasKey<ApproverGroup, "name" | "subjects">>,
+  Assert<HasKey<AutoApproveRule, "kind" | "itemIds">>,
+  Assert<HasKey<ConfigOutputBody, "config" | "orgId" | "updatedAt">>,
+  Assert<HasKey<UpdateConfigInputBody, "config">>,
+  Assert<HasKey<ListOrgVisibilityOutputBody, "items">>,
+  Assert<HasKey<OrgVisibilityEntry, "itemId" | "visible" | "orgHidden" | "platformHidden">>,
+  Assert<HasKey<UIContract, "hostApi" | "sdk">>,
+  Assert<HasKey<ListEventsOutputBody, "events" | "nextCursor">>,
+];
+
+const approvalOptionality: ApprovalConfig = { defaultPolicy: "manual", approvalTtl: "24h" };
+const configOutput: ConfigOutputBody = {
+  config: approvalOptionality,
+  orgId: "org:1",
+  updatedAt: null,
+};
+const configInput: UpdateConfigInputBody = { config: approvalOptionality };
+const visibilityEntry: OrgVisibilityEntry = {
+  itemId: "core/example",
+  name: "example",
+  displayName: "Example",
+  visible: true,
+  orgHidden: false,
+  platformHidden: false,
+};
+const visibilityOutput: ListOrgVisibilityOutputBody = { items: [visibilityEntry] };
+const auditOutput: ListEventsOutputBody = { events: [] };
+const uiContract: UIContract = { hostApi: "inari.ui.v1", sdk: ">=0.1.8 <2.0.0" };
+void [configOutput, configInput, visibilityOutput, auditOutput, uiContract];
 
 const event = create(EventSchema, {
   eventId: "evt-1",
@@ -96,12 +154,32 @@ if (EventType.CAPABILITY_UPDATE !== 1) throw new Error("enum failed");
 
 const tunnelOpen = create(TunnelMessageSchema, {
   connectionId: "conn-1",
-  payload: { case: "open", value: create(TunnelOpenSchema, { method: "GET", path: "/api/v1/pods" }) },
+  payload: {
+    case: "open",
+    value: create(TunnelOpenSchema, {
+      method: "GET",
+      path: "/api/v1/pods",
+      headers: {
+        "Impersonate-Group": create(StringListSchema, {
+          values: ["/tenant-acme/devs", "/tenant-acme/ops"],
+        }),
+      },
+    }),
+  },
 });
 const tunnelBytes = toBinary(TunnelMessageSchema, tunnelOpen);
 const tunnelDecoded = fromBinary(TunnelMessageSchema, tunnelBytes);
 if (tunnelDecoded.payload.case !== "open" || tunnelDecoded.payload.value.method !== "GET") {
   throw new Error("tunnel open round trip failed");
+}
+const impersonationGroups = tunnelDecoded.payload.value.headers["Impersonate-Group"]?.values;
+if (
+  !impersonationGroups ||
+  impersonationGroups.length !== 2 ||
+  impersonationGroups[0] !== "/tenant-acme/devs" ||
+  impersonationGroups[1] !== "/tenant-acme/ops"
+) {
+  throw new Error("tunnel repeated headers round trip failed");
 }
 
 const tunnelClose = create(TunnelMessageSchema, {
@@ -112,6 +190,16 @@ if (tunnelClose.payload.case !== "close") throw new Error("tunnel close payload 
 
 void TunnelService;
 void getGetClusterKubeconfigUrl;
+void [createScaffoldRun, exportAuditEvents, listAuditEvents, listIdentityProviders];
+
+// @ts-expect-error duplicate audit compatibility operation was removed
+void restClient.listAuditLog;
+// @ts-expect-error duplicate audit export compatibility operation was removed
+void restClient.exportAuditLog;
+// @ts-expect-error singular identity-provider compatibility operation was removed
+void restClient.getIdentityProviderCompat;
+// @ts-expect-error legacy scaffold compatibility operation was removed
+void restClient.createScaffold;
 
 void RegistrationService;
 void EventStreamService;

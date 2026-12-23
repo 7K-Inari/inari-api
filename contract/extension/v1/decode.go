@@ -8,9 +8,11 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// DecodeSpec extracts spec.contracts from a full extension document or a spec
-// object. Unknown additive fields are ignored by YAML decoding, while
-// duplicate keys and multiple documents are rejected to avoid ambiguity.
+// DecodeSpec structurally extracts spec.contracts from a full extension
+// document or a spec object. Unknown additive fields are ignored by YAML
+// decoding, while duplicate keys and multiple documents are rejected to avoid
+// ambiguity. Semantic validation is deliberately left to ValidateDeclaration
+// so requested-kind presence errors precede whole-object shape validation.
 // A missing contracts declaration returns (nil, nil).
 func DecodeSpec(data []byte) (*Contracts, error) {
 	if len(bytes.TrimSpace(data)) == 0 {
@@ -52,9 +54,6 @@ func DecodeSpec(data []byte) (*Contracts, error) {
 	var contracts Contracts
 	if err := contractsNode.Decode(&contracts); err != nil {
 		return nil, NewContractError(CodeContractMalformed, "spec.contracts", "invalid declaration: %v", err)
-	}
-	if err := contracts.Validate(); err != nil {
-		return nil, err
 	}
 	return &contracts, nil
 }
