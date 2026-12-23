@@ -74,6 +74,26 @@ type GeneratedContractAssertions = [
   Assert<HasKey<ListEventsOutputBody, "events" | "nextCursor">>,
 ];
 
+const approvalOptionality: ApprovalConfig = { defaultPolicy: "manual", approvalTtl: "24h" };
+const configOutput: ConfigOutputBody = {
+  config: approvalOptionality,
+  orgId: "org:1",
+  updatedAt: null,
+};
+const configInput: UpdateConfigInputBody = { config: approvalOptionality };
+const visibilityEntry: OrgVisibilityEntry = {
+  itemId: "core/example",
+  name: "example",
+  displayName: "Example",
+  visible: true,
+  orgHidden: false,
+  platformHidden: false,
+};
+const visibilityOutput: ListOrgVisibilityOutputBody = { items: [visibilityEntry] };
+const auditOutput: ListEventsOutputBody = { events: [] };
+const uiContract: UIContract = { hostApi: "inari.ui.v1", sdk: ">=0.1.8 <2.0.0" };
+void [configOutput, configInput, visibilityOutput, auditOutput, uiContract];
+
 const event = create(EventSchema, {
   eventId: "evt-1",
   resourceId: "res-1",

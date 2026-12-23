@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -306,7 +307,23 @@ func requireOpenAPISchema(t *testing.T, spec *openapi3.T, name string, propertie
 			t.Errorf("schema %s does not require %s", name, property)
 		}
 	}
+	if required != nil {
+		for _, property := range schema.Required {
+			if !slices.Contains(required, property) {
+				t.Errorf("schema %s unexpectedly requires %s", name, property)
+			}
+		}
+	}
 	return schema
+}
+
+func rejectOpenAPIProperties(t *testing.T, schema *openapi3.Schema, name string, properties ...string) {
+	t.Helper()
+	for _, property := range properties {
+		if schema.Properties[property] != nil {
+			t.Errorf("%s contains legacy/UI-only property %s", name, property)
+		}
+	}
 }
 
 func TestGeneratedOpenAPICanonicalRoutes(t *testing.T) {
@@ -370,12 +387,50 @@ func TestGeneratedOpenAPISemanticSchemas(t *testing.T) {
 			requireOpenAPISchema(t, spec, tc.name, tc.properties, tc.required)
 		})
 	}
+
 	approval := requireOpenAPISchema(t, spec, "ApprovalConfig", nil, nil)
-	for _, legacy := range []string{"action", "approvalsRequired", "threshold", "condition", "updatedBy"} {
-		if approval.Properties[legacy] != nil {
-			t.Errorf("ApprovalConfig retains flattened legacy field %s", legacy)
+	rejectOpenAPIProperties(t, approval, "ApprovalConfig", "action", "approvalsRequired", "autoApproveRules", "orgId", "updatedBy", "updatedAt")
+	for _, property := range []string{"thresholds", "approverGroups", "autoApprove"} {
+		if slices.Contains(approval.Required, property) {
+			t.Errorf("ApprovalConfig property %s must remain optional", property)
 		}
 	}
+	for property, want := range map[string]string{
+		"thresholds":     "#/components/schemas/ApprovalThreshold",
+		"approverGroups": "#/components/schemas/ApproverGroup",
+		"autoApprove":    "#/components/schemas/AutoApproveRule",
+	} {
+		ref := approval.Properties[property]
+		if ref == nil || ref.Value == nil || ref.Value.Items == nil || ref.Value.Items.Ref != want {
+			t.Errorf("ApprovalConfig %s items = %+v, want %s", property, ref, want)
+		}
+	}
+	threshold := requireOpenAPISchema(t, spec, "ApprovalThreshold", nil, nil)
+	rejectOpenAPIProperties(t, threshold, "ApprovalThreshold", "action", "approvalsRequired")
+	autoApprove := requireOpenAPISchema(t, spec, "AutoApproveRule", nil, nil)
+	rejectOpenAPIProperties(t, autoApprove, "AutoApproveRule", "action", "condition")
+
+	output := requireOpenAPISchema(t, spec, "ConfigOutputBody", nil, nil)
+	rejectOpenAPIProperties(t, output, "ConfigOutputBody", "updatedBy", "rules")
+	if config := output.Properties["config"]; config == nil || config.Ref != "#/components/schemas/ApprovalConfig" {
+		t.Errorf("approval GET config = %+v, want ApprovalConfig", config)
+	}
+	if updatedAt := output.Properties["updatedAt"]; updatedAt == nil || updatedAt.Value == nil || !updatedAt.Value.Nullable {
+		t.Errorf("approval updatedAt must remain nullable: %+v", updatedAt)
+	}
+	input := requireOpenAPISchema(t, spec, "UpdateConfigInputBody", nil, nil)
+	rejectOpenAPIProperties(t, input, "UpdateConfigInputBody", "defaultPolicy", "approvalTtl", "thresholds", "approverGroups", "autoApprove", "autoApproveRules", "orgId", "updatedBy", "updatedAt")
+	if config := input.Properties["config"]; config == nil || config.Ref != "#/components/schemas/ApprovalConfig" {
+		t.Errorf("approval PUT config = %+v, want nested ApprovalConfig", config)
+	}
+
+	visibility := requireOpenAPISchema(t, spec, "ListOrgVisibilityOutputBody", nil, nil)
+	rejectOpenAPIProperties(t, visibility, "ListOrgVisibilityOutputBody", "rules")
+	if items := visibility.Properties["items"]; items == nil || items.Value == nil || items.Value.Items == nil || items.Value.Items.Ref != "#/components/schemas/OrgVisibilityEntry" {
+		t.Errorf("visibility items = %+v, want OrgVisibilityEntry array", items)
+	}
+	entry := requireOpenAPISchema(t, spec, "OrgVisibilityEntry", nil, nil)
+	rejectOpenAPIProperties(t, entry, "OrgVisibilityEntry", "itemName", "updatedBy", "updatedAt")
 }
 
 func TestGeneratedOpenAPIAuditContract(t *testing.T) {
