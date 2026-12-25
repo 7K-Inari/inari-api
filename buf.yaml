@@ -7,7 +7,3 @@ lint:
 breaking:
   use:
     - FILE
-  # ADR-0019: one-time pre-v1 reset ignores only the deleted tunnel-v1 path.
-  # W6 removes this exception and runs the unmodified gate on the new baseline.
-  ignore:
-    - proto/inari/tunnel/v1
