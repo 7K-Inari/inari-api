@@ -606,7 +606,12 @@ func validateQueryExpression(query string, metrics map[string]MetricDefinition) 
 	if len(matches) == 0 {
 		return fmt.Errorf("no catalog metric name found")
 	}
+	found := 0
 	for _, match := range matches {
+		if match == "http_request_method" || match == "http_route" || match == "http_response_status_code" {
+			continue
+		}
+		found++
 		base := match
 		for _, suffix := range []string{"_bucket", "_count", "_sum"} {
 			base = strings.TrimSuffix(base, suffix)
@@ -614,6 +619,9 @@ func validateQueryExpression(query string, metrics map[string]MetricDefinition) 
 		if _, ok := metrics[base]; !ok {
 			return fmt.Errorf("unknown metric %q in query", match)
 		}
+	}
+	if found == 0 {
+		return fmt.Errorf("no catalog metric name found")
 	}
 	if strings.Contains(query, "histogram_quantile") && (!strings.Contains(query, "_bucket") || !strings.Contains(query, "by (le")) {
 		return fmt.Errorf("histogram_quantile must aggregate _bucket series by le")

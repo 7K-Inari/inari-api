@@ -2,6 +2,7 @@ package telemetry_test
 
 import (
 	"os"
+	"strings"
 	"testing"
 
 	telemetry "github.com/7K-Inari/inari-api/contract/telemetry/v1"
@@ -147,6 +148,99 @@ func TestExposureContracts(t *testing.T) {
 			if (producer.Service == telemetry.ProducerAgent || producer.Service == telemetry.ProducerTunnelAgent) && exposure.CentralExportAllowed {
 				t.Errorf("%s/%s permits central tenant export", metric.ID, producer.Service)
 			}
+		}
+	}
+}
+
+func canonicalSLOCatalog(t *testing.T) *telemetry.SLOCatalog {
+	t.Helper()
+	raw, err := os.ReadFile("catalog/slos.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog, err := telemetry.DecodeSLOCatalog(raw)
+	if err != nil {
+		t.Fatalf("DecodeSLOCatalog: %v", err)
+	}
+	return catalog
+}
+
+func sloByID(catalog *telemetry.SLOCatalog, id string) *telemetry.SLODefinition {
+	for i := range catalog.SLOs {
+		if catalog.SLOs[i].ID == id {
+			return &catalog.SLOs[i]
+		}
+	}
+	return nil
+}
+
+func TestCanonicalSLOCatalog(t *testing.T) {
+	metrics := canonicalMetricCatalog(t)
+	slos := canonicalSLOCatalog(t)
+	if err := telemetry.ValidateCatalogs(metrics, slos); err != nil {
+		t.Fatalf("ValidateCatalogs: %v", err)
+	}
+	if err := validateDocument(t, compileSchema(t, "slo-catalog-v1.schema.json"), slos); err != nil {
+		t.Fatalf("canonical SLO catalog rejected by schema: %v", err)
+	}
+	want := []string{"rest-api-availability", "agent-control-availability", "api-read-latency-load-gate", "token-path-load-gate", "agent-reconnect-cold-start-gate", "command-ack-load-gate", "capability-status-sync-gate", "event-delivery-gate", "authorization-convergence-gate", "backup-recovery-gate", "kubectl-relay-measurement"}
+	if len(slos.SLOs) != len(want) {
+		t.Fatalf("SLO count = %d, want %d", len(slos.SLOs), len(want))
+	}
+	for _, id := range want {
+		if sloByID(slos, id) == nil {
+			t.Errorf("missing SLO %s", id)
+		}
+	}
+}
+
+func TestSLOAvailabilityScopesAreSeparate(t *testing.T) {
+	catalog := canonicalSLOCatalog(t)
+	api := sloByID(catalog, "rest-api-availability")
+	agent := sloByID(catalog, "agent-control-availability")
+	if api == nil || agent == nil || api.Target.AvailabilityRatio == nil || agent.Target.AvailabilityRatio == nil {
+		t.Fatal("API and agent-control availability targets are required")
+	}
+	if *api.Target.AvailabilityRatio != 0.999 || *agent.Target.AvailabilityRatio != 0.999 || api.Target.Window != "30d" || agent.Target.Window != "30d" {
+		t.Fatalf("availability targets diverged: API %+v agent %+v", api.Target, agent.Target)
+	}
+	if len(agent.Components) != 4 {
+		t.Fatalf("agent-control components = %d, want registration/stream/command/ingestion", len(agent.Components))
+	}
+	for _, component := range agent.Components {
+		if len(component.MetricIDs) != 1 {
+			t.Errorf("component %s pools independent agent operations: %+v", component.ID, component.MetricIDs)
+		}
+	}
+}
+
+func TestSLOSampleGatesAndMissingData(t *testing.T) {
+	catalog := canonicalSLOCatalog(t)
+	for _, slo := range catalog.SLOs {
+		if slo.SampleGates.CollectionAbsent != "unknown" || slo.Synthetic.Deployed || !slo.Synthetic.Independent || slo.Synthetic.RatioSharing != "forbidden" {
+			t.Errorf("%s has invalid missing-data or synthetic semantics", slo.ID)
+		}
+		if slo.Evaluation == telemetry.EvaluationRealRequestRatio || slo.Evaluation == telemetry.EvaluationHistogramQuantile {
+			if slo.SampleGates.BelowMinimum != "insufficient_data" || slo.SampleGates.RollingWindow.MinimumValidEvents != 1000 {
+				t.Errorf("%s lost real-request sample gates", slo.ID)
+			}
+			for _, window := range slo.SampleGates.ShortWindows {
+				if window.MinimumValidEvents != 30 {
+					t.Errorf("%s short window %s has %d events", slo.ID, window.Window, window.MinimumValidEvents)
+				}
+			}
+		}
+	}
+}
+
+func TestHistogramQueriesAggregateBuckets(t *testing.T) {
+	catalog := canonicalSLOCatalog(t)
+	for _, query := range catalog.Queries {
+		if strings.Contains(strings.ToLower(query.Expression), "avg(") || strings.Contains(strings.ToLower(query.Expression), "synthetic") {
+			t.Errorf("%s averages percentiles or mixes synthetics: %s", query.ID, query.Expression)
+		}
+		if query.Source == telemetry.EvaluationHistogramQuantile && (!strings.Contains(query.Expression, "_bucket") || !strings.Contains(query.Expression, "histogram_quantile") || !strings.Contains(query.Expression, "by (le")) {
+			t.Errorf("%s does not aggregate histogram buckets: %s", query.ID, query.Expression)
 		}
 	}
 }
