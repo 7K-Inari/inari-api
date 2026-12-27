@@ -1,0 +1,113 @@
+package telemetry_test
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	telemetry "github.com/7K-Inari/inari-api/contract/telemetry/v1"
+)
+
+func TestOfflineReferencesAndQueries(t *testing.T) {
+	catalog := canonicalMetricCatalog(t)
+	if len(catalog.Consumers) != 18 {
+		t.Fatalf("consumer register has %d entries, want 18", len(catalog.Consumers))
+	}
+	queries := 0
+	planned := 0
+	for _, metric := range catalog.Metrics {
+		for _, ref := range metric.TestRefs {
+			if ref.Status == telemetry.ReferencePlanned {
+				planned++
+			}
+		}
+	}
+	if planned == 0 {
+		t.Fatal("no planned producer test expectations are registered")
+	}
+	for _, consumer := range catalog.Consumers {
+		if consumer.Query == "" {
+			continue
+		}
+		queries++
+		for _, old := range []string{"inari_db_pool_acquire_count", "inari_db_pool_acquire_duration_seconds", "inari_kubeproxy_connections_total", "inari_kubeproxy_tunnel_sessions"} {
+			if strings.Contains(consumer.Query, old) {
+				t.Errorf("%s uses legacy name %s", consumer.ID, old)
+			}
+		}
+	}
+	if queries != 7 {
+		t.Fatalf("registered query expressions = %d, want six chart alerts plus event recovery", queries)
+	}
+}
+
+func TestReferencePathsAreSafeAndResolvable(t *testing.T) {
+	catalog := canonicalMetricCatalog(t)
+	root := os.Getenv("INARI_WORKSPACE_ROOT")
+	if root == "" {
+		t.Log("offline reference validation passed; physical sibling checks were not requested")
+		return
+	}
+	seen := map[string]bool{}
+	for _, metric := range catalog.Metrics {
+		for _, ref := range append(append([]telemetry.Reference{}, metric.TestRefs...), metric.EvidenceRefs...) {
+			if ref.Status != telemetry.ReferenceExisting || seen[ref.Repository+"|"+ref.Path] {
+				continue
+			}
+			seen[ref.Repository+"|"+ref.Path] = true
+			if _, err := os.Stat(filepath.Join(root, ref.Repository, filepath.FromSlash(ref.Path))); err != nil {
+				t.Errorf("existing reference %s: %v", ref.ID, err)
+			}
+		}
+	}
+}
+
+func TestWorkspaceConsumersMatchCatalog(t *testing.T) {
+	catalog := canonicalMetricCatalog(t)
+	root := os.Getenv("INARI_WORKSPACE_ROOT")
+	if root == "" {
+		t.Log("offline consumer validation passed; physical workspace checks were not requested")
+		return
+	}
+	literalNames := map[string]bool{
+		"consumer-runtime-db-counter-expectations": true,
+		"consumer-cache-scrape-expectations":       true,
+	}
+	for _, consumer := range catalog.Consumers {
+		raw, err := os.ReadFile(filepath.Join(root, consumer.Repository, filepath.FromSlash(consumer.Path)))
+		if err != nil {
+			t.Errorf("consumer %s: %v", consumer.ID, err)
+			continue
+		}
+		content := string(raw)
+		checkNames := consumer.Kind == "prometheus_rule" || consumer.Kind == "go_query" || consumer.Kind == "markdown" || consumer.Kind == "historical_decision" || literalNames[consumer.ID]
+		if !checkNames {
+			continue
+		}
+		for _, name := range consumer.CurrentNames {
+			needle := name
+			if strings.Contains(needle, "*") {
+				needle = strings.Split(needle, "*")[0]
+			}
+			if !strings.Contains(content, needle) {
+				t.Errorf("consumer %s does not contain current name/prefix %s", consumer.ID, needle)
+			}
+		}
+	}
+	raw, err := os.ReadFile(filepath.Join(root, "inari-docs", "docs", "ops", "metrics-assessment.md"))
+	if err != nil {
+		t.Fatalf("metrics assessment: %v", err)
+	}
+	document := string(raw)
+	for _, consumer := range catalog.Consumers {
+		if !strings.Contains(document, consumer.ID) {
+			t.Errorf("assessment is missing consumer %s", consumer.ID)
+		}
+	}
+	for _, metric := range catalog.Metrics {
+		if !strings.Contains(document, metric.ID) {
+			t.Errorf("assessment implementation/evidence index is missing metric ID %s", metric.ID)
+		}
+	}
+}
