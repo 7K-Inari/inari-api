@@ -135,14 +135,21 @@ func TestWorkspaceConsumersMatchCatalog(t *testing.T) {
 		t.Fatalf("metrics assessment: %v", err)
 	}
 	document := string(raw)
+	normalizedDocument := strings.ReplaceAll(document, `\|`, `|`)
 	for _, consumer := range catalog.Consumers {
 		if !strings.Contains(document, consumer.ID) {
 			t.Errorf("assessment is missing consumer %s", consumer.ID)
+		}
+		if consumer.Query != "" && !strings.Contains(normalizedDocument, consumer.Query) {
+			t.Errorf("assessment consumer %s query diverges from the catalog", consumer.ID)
 		}
 	}
 	for _, metric := range catalog.Metrics {
 		if !strings.Contains(document, metric.ID) {
 			t.Errorf("assessment implementation/evidence index is missing metric ID %s", metric.ID)
+		}
+		if !strings.Contains(document, metric.OTelName) || !strings.Contains(document, metric.PrometheusName) {
+			t.Errorf("assessment implementation/evidence index is missing names for %s", metric.ID)
 		}
 	}
 	for i := 1; i <= 51; i++ {
@@ -160,6 +167,9 @@ func TestWorkspaceConsumersMatchCatalog(t *testing.T) {
 	for _, query := range slos.Queries {
 		if !strings.Contains(document, query.ID) {
 			t.Errorf("assessment is missing query %s", query.ID)
+		}
+		if !strings.Contains(normalizedDocument, query.Expression) {
+			t.Errorf("assessment query %s expression diverges from the catalog", query.ID)
 		}
 	}
 }

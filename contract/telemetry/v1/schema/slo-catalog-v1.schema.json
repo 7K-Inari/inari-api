@@ -43,7 +43,7 @@
       "required": ["window"],
       "properties": {
         "window": {"type": "string", "minLength": 1},
-        "availabilityRatio": {"type": "number", "minimum": 0, "maximum": 1},
+        "availabilityRatio": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
         "failureRatioMax": {"type": "number", "minimum": 0, "maximum": 1},
         "latency": {"type": "array", "items": {"$ref": "#/$defs/latency"}},
         "rpoSeconds": {"type": "integer", "minimum": 1},

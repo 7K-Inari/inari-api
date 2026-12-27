@@ -239,8 +239,44 @@ func TestHistogramQueriesAggregateBuckets(t *testing.T) {
 		if strings.Contains(strings.ToLower(query.Expression), "avg(") || strings.Contains(strings.ToLower(query.Expression), "synthetic") {
 			t.Errorf("%s averages percentiles or mixes synthetics: %s", query.ID, query.Expression)
 		}
+		if strings.Contains(query.Expression, "histogram_quantile(1.0") {
+			t.Errorf("%s derives an exact maximum from a histogram quantile: %s", query.ID, query.Expression)
+		}
 		if query.Source == telemetry.EvaluationHistogramQuantile && (!strings.Contains(query.Expression, "_bucket") || !strings.Contains(query.Expression, "histogram_quantile") || !strings.Contains(query.Expression, "by (le")) {
 			t.Errorf("%s does not aggregate histogram buckets: %s", query.ID, query.Expression)
+		}
+	}
+}
+
+func TestSLOQueriesPreserveScopeAndThresholdSemantics(t *testing.T) {
+	catalog := canonicalSLOCatalog(t)
+	wantParts := map[string][]string{
+		"query-api-availability":           {`http_route!~"/healthz|/readyz|/metrics"`},
+		"query-api-read-p95":               {`http_route=~"/api/v1/.*"`},
+		"query-api-read-p99":               {`http_route=~"/api/v1/.*"`},
+		"query-agent-command-availability": {`stage="total"`, "by (operation)"},
+		"query-command-ack-p95":            {`stage="total"`, "by (le, operation)"},
+		"query-command-ack-p99":            {`stage="total"`, "by (le, operation)"},
+		"query-event-delivery-p95":         {"by (le, handler)"},
+		"query-outbox-oldest-max":          {"by (handler)"},
+		"query-outbox-drain-max":           {"by (handler)"},
+	}
+	thresholds := map[string]string{
+		"query-agent-reconnect-max":        "30",
+		"query-agent-stream-establish-max": "120",
+		"query-fleet-resync-max":           "300",
+		"query-capability-sync-max":        "120",
+	}
+	for _, query := range catalog.Queries {
+		for _, part := range wantParts[query.ID] {
+			if !strings.Contains(query.Expression, part) {
+				t.Errorf("%s lost scoped selector %q: %s", query.ID, part, query.Expression)
+			}
+		}
+		if threshold, ok := thresholds[query.ID]; ok {
+			if query.Source != telemetry.EvaluationMeasurementOnly || !strings.Contains(query.Expression, `le="`+threshold+`"`) || !strings.Contains(query.Expression, "_count") || !strings.Contains(query.Expression, "== 1") {
+				t.Errorf("%s does not prove the exact %s second bucket threshold: %+v", query.ID, threshold, query)
+			}
 		}
 	}
 }

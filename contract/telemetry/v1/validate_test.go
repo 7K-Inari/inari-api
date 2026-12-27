@@ -1,6 +1,7 @@
 package telemetry_test
 
 import (
+	"math"
 	"strings"
 	"testing"
 
@@ -61,12 +62,20 @@ func TestMetricCatalogValidation(t *testing.T) {
 		{name: "unknown bucket set", mutate: func(c *telemetry.MetricCatalog) { c.Metrics[0].BucketSet = "missing" }, want: "unknown bucketSet"},
 		{name: "bucket unit", mutate: func(c *telemetry.MetricCatalog) { c.BucketSets[0].Unit = telemetry.UnitBytes }, want: "unit"},
 		{name: "bucket ordering", mutate: func(c *telemetry.MetricCatalog) { c.BucketSets[0].Boundaries[1] = 0.001 }, want: "strictly increasing"},
+		{name: "nan bucket", mutate: func(c *telemetry.MetricCatalog) { c.BucketSets[0].Boundaries[1] = math.NaN() }, want: "finite"},
+		{name: "infinite bucket", mutate: func(c *telemetry.MetricCatalog) { c.BucketSets[0].Boundaries[1] = math.Inf(1) }, want: "finite"},
 		{name: "empty attributes", mutate: func(c *telemetry.MetricCatalog) { c.Metrics[0].Attributes[0].Values = nil }, want: "finite"},
 		{name: "duplicate attribute values", mutate: func(c *telemetry.MetricCatalog) {
 			c.Metrics[0].Attributes[0].Values = []string{"success", "success"}
 		}, want: "duplicate"},
 		{name: "forbidden identity", mutate: func(c *telemetry.MetricCatalog) {
 			c.Metrics[0].Attributes[0].Name = "tenant_id"
+		}, want: "forbidden"},
+		{name: "forbidden bare identity", mutate: func(c *telemetry.MetricCatalog) {
+			c.Metrics[0].Attributes[0].Name = "tenant"
+		}, want: "forbidden"},
+		{name: "forbidden identity name", mutate: func(c *telemetry.MetricCatalog) {
+			c.Metrics[0].Attributes[0].Name = "cluster_name"
 		}, want: "forbidden"},
 		{name: "raw url value", mutate: func(c *telemetry.MetricCatalog) {
 			c.Metrics[0].Attributes[0].Values = []string{"https://example.test"}
@@ -77,6 +86,9 @@ func TestMetricCatalogValidation(t *testing.T) {
 		{name: "payload", mutate: func(c *telemetry.MetricCatalog) {
 			c.Metrics[0].Attributes[0].Name = "payload"
 		}, want: "forbidden"},
+		{name: "payload excerpt", mutate: func(c *telemetry.MetricCatalog) {
+			c.Metrics[0].Attributes[0].Values = []string{`{"username":"alice"}`}
+		}, want: "payload"},
 		{name: "token", mutate: func(c *telemetry.MetricCatalog) {
 			c.Metrics[0].Attributes[0].Name = "token"
 		}, want: "forbidden"},
@@ -87,9 +99,16 @@ func TestMetricCatalogValidation(t *testing.T) {
 			c.Metrics[0].Attributes[0].Name = "http.route"
 			c.Metrics[0].Attributes[0].Values = []string{"/api/v1/tenants/acme/clusters/cluster-1"}
 		}, want: "route"},
+		{name: "raw route query", mutate: func(c *telemetry.MetricCatalog) {
+			c.Metrics[0].Attributes[0].Name = "http.route"
+			c.Metrics[0].Attributes[0].Values = []string{"/api/v1/tenants/{org}?token=abc"}
+		}, want: "query"},
 		{name: "resource attribute", mutate: func(c *telemetry.MetricCatalog) {
 			c.Metrics[0].ResourceAttributes[0].Name = "k8s.pod.name"
 		}, want: "resourceAttributes"},
+		{name: "producer service identity", mutate: func(c *telemetry.MetricCatalog) {
+			c.Metrics[0].ResourceAttributes[0].Values = []string{"inari-agent"}
+		}, want: "service.name"},
 		{name: "owner", mutate: func(c *telemetry.MetricCatalog) { c.Metrics[0].Producers[0].Owner = "" }, want: "owner"},
 		{name: "test expectation", mutate: func(c *telemetry.MetricCatalog) { c.Metrics[0].TestRefs = nil }, want: "testRefs"},
 		{name: "producer test expectation", mutate: func(c *telemetry.MetricCatalog) {
@@ -176,6 +195,13 @@ func TestSLOCatalogValidation(t *testing.T) {
 		{name: "synthetic sharing", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].Synthetic.RatioSharing = "allowed" }, want: "forbidden"},
 		{name: "deployed synthetic", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].Synthetic.Deployed = true }, want: "deployed"},
 		{name: "availability target", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].Target.AvailabilityRatio = nil }, want: "availabilityRatio"},
+		{name: "nan availability target", mutate: func(c *telemetry.SLOCatalog) {
+			value := math.NaN()
+			c.SLOs[0].Target.AvailabilityRatio = &value
+		}, want: "finite"},
+		{name: "infinite latency target", mutate: func(c *telemetry.SLOCatalog) {
+			c.SLOs[0].Target.Latency = []telemetry.LatencyObjective{{Percentile: "p95", ThresholdSeconds: math.Inf(1), Scenario: "S1"}}
+		}, want: "finite"},
 		{name: "components", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].Components = nil }, want: "components"},
 		{name: "query reference", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].QueryRefs = []string{"missing"} }, want: "unknown query"},
 	} {
@@ -187,6 +213,26 @@ func TestSLOCatalogValidation(t *testing.T) {
 				t.Fatalf("error = %v, want substring %q", err, tc.want)
 			}
 		})
+	}
+}
+
+func TestQueryExpressionMustMatchDeclaredMetrics(t *testing.T) {
+	metrics := canonicalMetricCatalog(t)
+	slos := canonicalSLOCatalog(t)
+	slos.Queries[0].Expression = `sum(rate(inari_agent_registration_events_total{service_name="inari-server"}[5m]))`
+	err := telemetry.ValidateCatalogs(metrics, slos)
+	if err == nil || !strings.Contains(err.Error(), "undeclared metric") {
+		t.Fatalf("error = %v, want undeclared metric", err)
+	}
+}
+
+func TestSharedQueryMustSelectDeclaredProducer(t *testing.T) {
+	metrics := canonicalMetricCatalog(t)
+	slos := canonicalSLOCatalog(t)
+	slos.Queries[1].Expression = strings.ReplaceAll(slos.Queries[1].Expression, `service_name="inari-server"`, `service_name="inari-agent"`)
+	err := telemetry.ValidateCatalogs(metrics, slos)
+	if err == nil || !strings.Contains(err.Error(), `service_name="inari-server"`) {
+		t.Fatalf("error = %v, want exact producer selector", err)
 	}
 }
 

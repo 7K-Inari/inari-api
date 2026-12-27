@@ -2,6 +2,7 @@ package telemetry
 
 import (
 	"fmt"
+	"math"
 	"path"
 	"reflect"
 	"regexp"
@@ -9,17 +10,29 @@ import (
 )
 
 var (
-	idPattern      = regexp.MustCompile(`^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$`)
-	snakeIDPattern = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
-	otelPattern    = regexp.MustCompile(`^[a-z][a-z0-9]*(?:[._][a-z0-9]+)*$`)
-	promPattern    = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
-	wavePattern    = regexp.MustCompile(`^W[1-5]$`)
-	queryNameRE    = regexp.MustCompile(`(?:inari|http)_[a-z0-9_]+`)
-	forbiddenAttr  = []string{
-		"tenantid", "orgid", "organizationid", "teamid", "clusterid", "agentid", "userid", "subjectid",
-		"commandid", "requestid", "resourceid", "rawurl", "urlpath", "httpurl", "httptarget", "querystring",
-		"payload", "token", "authorization", "secret", "errormessage", "repositoryname", "remotentryurl",
-		"k8spodname", "k8snamespacename", "kubernetesname", "kubernetesresourcename",
+	idPattern          = regexp.MustCompile(`^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$`)
+	snakeIDPattern     = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
+	otelPattern        = regexp.MustCompile(`^[a-z][a-z0-9]*(?:[._][a-z0-9]+)*$`)
+	promPattern        = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
+	wavePattern        = regexp.MustCompile(`^W[1-5]$`)
+	queryNameRE        = regexp.MustCompile(`(?:inari|http)_[a-z0-9_]+`)
+	forbiddenAttrExact = map[string]bool{
+		"tenant": true, "tenantname": true, "tenantslug": true,
+		"org": true, "orgname": true, "orgslug": true, "organization": true, "organizationname": true, "organizationslug": true,
+		"team": true, "teamname": true, "teamslug": true,
+		"cluster": true, "clustername": true, "agent": true, "agentname": true,
+		"user": true, "username": true, "subject": true, "subjectname": true,
+		"command": true, "commandname": true, "request": true, "resource": true, "resourcename": true,
+		"url": true, "uri": true, "path": true, "rawpath": true, "query": true,
+		"repository": true, "repositoryurl": true, "remoteentry": true,
+		"k8snamespace": true, "kubernetesnamespace": true,
+	}
+	forbiddenAttr = []string{
+		"tenantid", "tenantuuid", "orgid", "orguuid", "organizationid", "organizationuuid", "teamid", "teamuuid",
+		"clusterid", "clusteruuid", "agentid", "agentuuid", "userid", "useruuid", "subjectid", "subjectuuid",
+		"commandid", "commanduuid", "requestid", "requestuuid", "resourceid", "resourceuuid", "rawurl", "urlpath",
+		"httpurl", "httptarget", "querystring", "payload", "token", "authorization", "secret", "errormessage",
+		"repositoryname", "remotentryurl", "k8spodname", "k8snamespacename", "kubernetesname", "kubernetesresourcename",
 	}
 )
 
@@ -58,8 +71,8 @@ func (c *MetricCatalog) Validate() error {
 		}
 		previous := 0.0
 		for _, boundary := range set.Boundaries {
-			if boundary <= previous {
-				return field(prefix+".boundaries", "values must be positive and strictly increasing")
+			if math.IsNaN(boundary) || math.IsInf(boundary, 0) || boundary <= previous {
+				return field(prefix+".boundaries", "values must be finite, positive, and strictly increasing")
 			}
 			previous = boundary
 		}
@@ -85,6 +98,7 @@ func (c *MetricCatalog) Validate() error {
 	otelNames := map[string]bool{}
 	promNames := map[string]bool{}
 	metricByProm := map[string]MetricDefinition{}
+	metricByID := map[string]MetricDefinition{}
 	for _, metric := range c.Metrics {
 		if metricIDs[metric.ID] {
 			return field("metrics", "duplicate id %q", metric.ID)
@@ -99,6 +113,7 @@ func (c *MetricCatalog) Validate() error {
 		otelNames[metric.OTelName] = true
 		promNames[metric.PrometheusName] = true
 		metricByProm[metric.PrometheusName] = metric
+		metricByID[metric.ID] = metric
 	}
 	if len(c.Metrics) == 0 {
 		return field("metrics", "at least one metric is required")
@@ -136,6 +151,9 @@ func (c *MetricCatalog) Validate() error {
 		}
 		if consumer.Query != "" {
 			if err := validateQueryExpression(consumer.Query, metricByProm); err != nil {
+				return field(fmt.Sprintf("consumers[%d].query", i), "%v", err)
+			}
+			if err := validateQueryMetricSet(consumer.Query, consumer.RequiredMetricIDs, metricByID, metricByProm); err != nil {
 				return field(fmt.Sprintf("consumers[%d].query", i), "%v", err)
 			}
 		}
@@ -256,6 +274,9 @@ func validateMetric(metric *MetricDefinition, index int, buckets map[string]Buck
 		if err := validateProducer(metric, producer, i, prefix, buckets, references); err != nil {
 			return err
 		}
+	}
+	if err := validateProducerResourceIdentity(metric, prefix); err != nil {
+		return err
 	}
 	return validateApprovedMetricSemantics(metric, prefix)
 }
@@ -422,6 +443,12 @@ func validateAttributes(attributes []AttributeDefinition, prefix string) error {
 	for i, attribute := range attributes {
 		p := fmt.Sprintf("%s[%d]", prefix, i)
 		normalized := normalizeAttributeName(attribute.Name)
+		if !otelPattern.MatchString(attribute.Name) {
+			return field(p+".name", "invalid attribute name %q", attribute.Name)
+		}
+		if forbiddenAttrExact[normalized] {
+			return field(p+".name", "forbidden attribute %q", attribute.Name)
+		}
 		for _, forbidden := range forbiddenAttr {
 			if normalized == forbidden || strings.Contains(normalized, forbidden) {
 				return field(p+".name", "forbidden attribute %q", attribute.Name)
@@ -471,7 +498,10 @@ func validateAttributeValue(name, value string) error {
 	if value == "other" {
 		return nil
 	}
-	if !strings.HasPrefix(value, "/") {
+	if strings.ContainsAny(value, "?#\\") {
+		return fmt.Errorf("raw query, fragment, or path separator in route %q is forbidden", value)
+	}
+	if !strings.HasPrefix(value, "/") || strings.HasPrefix(value, "//") {
 		return fmt.Errorf("route %q must be a normalized route template or other", value)
 	}
 	if strings.Contains(value, "/tenants/") && !strings.Contains(value, "{org}") {
@@ -514,6 +544,57 @@ func validateResourceAttributes(attributes []ResourceAttributeDefinition, prefix
 		}
 	}
 	return nil
+}
+
+func producerServiceName(service ProducerService) string {
+	switch service {
+	case ProducerServer:
+		return "inari-server"
+	case ProducerAgent:
+		return "inari-agent"
+	case ProducerTunnelAgent:
+		return "inari-tunnel-agent"
+	case ProducerKubeproxy:
+		return "inari-kubeproxy"
+	case ProducerExtensionSDK, ProducerReferenceExtension:
+		return "inari-ext-argocd"
+	}
+	return ""
+}
+
+func validateProducerResourceIdentity(metric *MetricDefinition, prefix string) error {
+	expected := map[string]bool{}
+	var ordered []string
+	for _, producer := range metric.Producers {
+		name := producerServiceName(producer.Service)
+		if name == "" {
+			return field(prefix+".producers", "unsupported producer %q", producer.Service)
+		}
+		if !expected[name] {
+			ordered = append(ordered, name)
+		}
+		expected[name] = true
+	}
+	for _, attribute := range metric.ResourceAttributes {
+		if attribute.Name != "service.name" {
+			continue
+		}
+		actual := map[string]bool{}
+		for _, value := range attribute.Values {
+			if actual[value] {
+				return field(prefix+".resourceAttributes", "duplicate service.name value %q", value)
+			}
+			actual[value] = true
+			if !expected[value] {
+				return field(prefix+".resourceAttributes", "service.name %q is not emitted by a declared producer", value)
+			}
+		}
+		if len(actual) != len(expected) {
+			return field(prefix+".resourceAttributes", "service.name values must exactly match producer identities %v", ordered)
+		}
+		return nil
+	}
+	return field(prefix+".resourceAttributes", "service.name is required")
 }
 
 func effectiveAttributeBound(base, overrides []AttributeDefinition, prefix string) (float64, error) {
@@ -625,6 +706,43 @@ func validateQueryExpression(query string, metrics map[string]MetricDefinition) 
 	}
 	if strings.Contains(query, "histogram_quantile") && (!strings.Contains(query, "_bucket") || !strings.Contains(query, "by (le")) {
 		return fmt.Errorf("histogram_quantile must aggregate _bucket series by le")
+	}
+	return nil
+}
+
+func validateQueryMetricSet(query string, declaredIDs []string, metricByID, metricByProm map[string]MetricDefinition) error {
+	declared := map[string]bool{}
+	for _, id := range declaredIDs {
+		if declared[id] {
+			return fmt.Errorf("duplicate declared metric %q", id)
+		}
+		if _, ok := metricByID[id]; !ok {
+			return fmt.Errorf("unknown metric %q", id)
+		}
+		declared[id] = true
+	}
+	actual := map[string]bool{}
+	for _, match := range queryNameRE.FindAllString(query, -1) {
+		if match == "http_request_method" || match == "http_route" || match == "http_response_status_code" {
+			continue
+		}
+		base := match
+		for _, suffix := range []string{"_bucket", "_count", "_sum"} {
+			base = strings.TrimSuffix(base, suffix)
+		}
+		metric, ok := metricByProm[base]
+		if !ok {
+			return fmt.Errorf("unknown metric %q in query", match)
+		}
+		actual[metric.ID] = true
+		if !declared[metric.ID] {
+			return fmt.Errorf("expression uses undeclared metric %q", metric.ID)
+		}
+	}
+	for id := range declared {
+		if !actual[id] {
+			return fmt.Errorf("declared metric %q is not used by the expression", id)
+		}
 	}
 	return nil
 }
@@ -790,17 +908,23 @@ func validateSLOTarget(slo *SLODefinition, prefix string) error {
 	if slo.Status == "existing_target_new_sli" && !slo.RollingSLOApproved {
 		return field(prefix+".rollingSloApproved", "existing 30-day availability targets must be explicitly approved")
 	}
-	if target.AvailabilityRatio != nil && (*target.AvailabilityRatio <= 0 || *target.AvailabilityRatio > 1) {
-		return field(prefix+".target.availabilityRatio", "must be in (0,1]")
+	if target.AvailabilityRatio != nil && (math.IsNaN(*target.AvailabilityRatio) || math.IsInf(*target.AvailabilityRatio, 0) || *target.AvailabilityRatio <= 0 || *target.AvailabilityRatio > 1) {
+		return field(prefix+".target.availabilityRatio", "must be finite and in (0,1]")
 	}
-	if target.FailureRatioMax != nil && (*target.FailureRatioMax < 0 || *target.FailureRatioMax > 1) {
-		return field(prefix+".target.failureRatioMax", "must be in [0,1]")
+	if target.FailureRatioMax != nil && (math.IsNaN(*target.FailureRatioMax) || math.IsInf(*target.FailureRatioMax, 0) || *target.FailureRatioMax < 0 || *target.FailureRatioMax > 1) {
+		return field(prefix+".target.failureRatioMax", "must be finite and in [0,1]")
 	}
 	for i, latency := range target.Latency {
 		validPercentile := map[string]bool{"p50": true, "p95": true, "p99": true, "max": true, "per_event": true, "fleet": true}
-		if !validPercentile[latency.Percentile] || latency.ThresholdSeconds <= 0 || strings.TrimSpace(latency.Scenario) == "" {
-			return field(fmt.Sprintf("%s.target.latency[%d]", prefix, i), "invalid percentile, threshold, or scenario")
+		if !validPercentile[latency.Percentile] || math.IsNaN(latency.ThresholdSeconds) || math.IsInf(latency.ThresholdSeconds, 0) || latency.ThresholdSeconds <= 0 || strings.TrimSpace(latency.Scenario) == "" {
+			return field(fmt.Sprintf("%s.target.latency[%d]", prefix, i), "invalid percentile, finite threshold, or scenario")
 		}
+	}
+	if target.RPOSeconds != nil && *target.RPOSeconds <= 0 {
+		return field(prefix+".target.rpoSeconds", "must be positive")
+	}
+	if target.RTOSeconds != nil && *target.RTOSeconds <= 0 {
+		return field(prefix+".target.rtoSeconds", "must be positive")
 	}
 	if slo.Evaluation == EvaluationRealRequestRatio && target.AvailabilityRatio == nil {
 		return field(prefix+".target.availabilityRatio", "is required for real_request_ratio")
@@ -933,6 +1057,9 @@ func ValidateCatalogs(metrics *MetricCatalog, slos *SLOCatalog) error {
 			if err := validateQueryExpression(query.Expression, metricByProm); err != nil {
 				return field(prefix+".expression", "%v", err)
 			}
+			if err := validateQueryMetricSet(query.Expression, query.MetricIDs, metricByID, metricByProm); err != nil {
+				return field(prefix+".expression", "%v", err)
+			}
 		}
 		for _, id := range query.MetricIDs {
 			metric, ok := metricByID[id]
@@ -951,8 +1078,11 @@ func ValidateCatalogs(metrics *MetricCatalog, slos *SLOCatalog) error {
 			if !producerOK {
 				return field(prefix+".producerService", "producer %s does not emit metric %q", query.ProducerService, id)
 			}
-			if len(metric.Producers) > 1 && !strings.Contains(query.Expression, "service_name=") {
-				return field(prefix+".expression", "shared metric %q requires a service_name filter", id)
+			if len(metric.Producers) > 1 {
+				selector := fmt.Sprintf("service_name=%q", producerServiceName(query.ProducerService))
+				if !strings.Contains(query.Expression, selector) {
+					return field(prefix+".expression", "shared metric %q requires producer selector %s", id, selector)
+				}
 			}
 		}
 	}

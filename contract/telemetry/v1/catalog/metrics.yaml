@@ -358,10 +358,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -629,10 +625,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -735,10 +727,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -826,10 +814,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -922,10 +906,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -1019,10 +999,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -1127,10 +1103,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -1236,10 +1208,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -1334,10 +1302,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -1432,10 +1396,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -1531,10 +1491,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -1635,10 +1591,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -1725,10 +1677,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -1829,10 +1777,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -1918,10 +1862,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -2017,10 +1957,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -2126,9 +2062,6 @@ metrics:
           values:
             - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -2270,9 +2203,6 @@ metrics:
           values:
             - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -2409,9 +2339,6 @@ metrics:
           values:
             - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -2547,9 +2474,6 @@ metrics:
           values:
             - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -2677,10 +2601,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -2760,10 +2680,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -2843,10 +2759,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -2930,10 +2842,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -3018,10 +2926,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -3106,10 +3010,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -3194,10 +3094,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -3298,9 +3194,6 @@ metrics:
           values:
             - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -3434,9 +3327,6 @@ metrics:
           values:
             - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -3579,10 +3469,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -3662,10 +3548,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -3765,9 +3647,6 @@ metrics:
           values:
             - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -3899,10 +3778,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -3991,10 +3866,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -4084,10 +3955,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -4176,10 +4043,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -4269,10 +4132,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -4370,10 +4229,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -4463,10 +4318,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -4557,10 +4408,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -4639,10 +4486,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -4732,10 +4575,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -4826,10 +4665,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -4914,10 +4749,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -5004,10 +4835,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -5094,10 +4921,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -5183,10 +5006,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -5273,10 +5092,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -5362,10 +5177,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -5451,10 +5262,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -5543,10 +5350,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -5634,10 +5437,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -5725,10 +5524,6 @@ metrics:
           cardinality: 1
           values:
             - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -5817,11 +5612,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -5900,11 +5691,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -5982,11 +5769,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -6064,11 +5847,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -6146,11 +5925,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -6243,11 +6018,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -6339,11 +6110,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -6425,11 +6192,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -6518,11 +6281,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -6613,11 +6372,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -6707,11 +6462,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -6788,11 +6539,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -6884,11 +6631,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -6970,11 +6713,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -7053,11 +6792,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -7136,11 +6871,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
             - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -7250,11 +6981,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
-            - inari-tunnel-agent
             - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -7355,11 +7082,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
-            - inari-tunnel-agent
             - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -7438,11 +7161,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
-            - inari-tunnel-agent
             - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -7537,11 +7256,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
-            - inari-tunnel-agent
             - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -7624,11 +7339,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
-            - inari-tunnel-agent
             - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -7706,11 +7417,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
-            - inari-tunnel-agent
             - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -7799,11 +7506,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
-            - inari-tunnel-agent
             - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -7888,11 +7591,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
-            - inari-tunnel-agent
             - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -7970,11 +7669,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
             - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -8052,11 +7747,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
             - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -8151,11 +7842,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
             - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -8243,11 +7930,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
             - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -8330,11 +8013,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
             - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -8434,11 +8113,7 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
             - inari-tunnel-agent
-            - inari-kubeproxy
-            - inari-ext-argocd
         - name: service.version
           source: build
           cardinality: 1
@@ -8546,10 +8221,6 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
             - inari-ext-argocd
         - name: service.version
           source: build
@@ -8695,10 +8366,6 @@ metrics:
           source: constant
           cardinality: 1
           values:
-            - inari-server
-            - inari-agent
-            - inari-tunnel-agent
-            - inari-kubeproxy
             - inari-ext-argocd
         - name: service.version
           source: build
