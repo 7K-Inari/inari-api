@@ -184,7 +184,7 @@
         "path": {"type": "string", "minLength": 1},
         "kind": {"enum": ["prometheus_rule", "go_query", "go_test", "markdown", "historical_decision", "producer", "dependency_excluded"]},
         "currentNames": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
-        "requiredMetricIds": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "requiredMetricIds": {"type": "array", "items": {"type": "string", "minLength": 1}},
         "action": {"enum": ["verify", "update_expectations", "replace_query", "exclude_dependency", "producer_evidence"]},
         "owningWave": {"pattern": "^W[1-5]$"},
         "query": {"type": "string", "minLength": 1}

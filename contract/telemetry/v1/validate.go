@@ -456,7 +456,7 @@ func validateAttributeValue(name, value string) error {
 		return fmt.Errorf("raw URL value %q is forbidden", value)
 	}
 	lower := strings.ToLower(value)
-	if strings.Contains(lower, "bearer ") || strings.Contains(lower, "secret") || strings.Contains(lower, "token") {
+	if name != "http.route" && lower != "token_rotation" && (strings.Contains(lower, "bearer ") || strings.Contains(lower, "secret") || strings.Contains(lower, "token")) {
 		return fmt.Errorf("token/secret value %q is forbidden", value)
 	}
 	if name != "http.route" {
@@ -477,8 +477,8 @@ func validateAttributeValue(name, value string) error {
 	if strings.Contains(value, "/tenants/") && !strings.Contains(value, "{org}") {
 		return fmt.Errorf("route %q contains a concrete tenant instead of {org}", value)
 	}
-	if strings.Contains(value, "/clusters/") && !strings.Contains(value, "{id}") {
-		return fmt.Errorf("route %q contains a concrete cluster instead of {id}", value)
+	if strings.Contains(value, "/clusters/") && !strings.Contains(value, "{id}") && !strings.Contains(value, "{cluster}") {
+		return fmt.Errorf("route %q contains a concrete cluster instead of an approved placeholder", value)
 	}
 	return nil
 }
@@ -592,7 +592,7 @@ func validateConsumer(consumer ConsumerReference, index int) error {
 	if !validKinds[consumer.Kind] || !validActions[consumer.Action] || !wavePattern.MatchString(consumer.OwningWave) {
 		return field(prefix, "invalid kind/action/owningWave")
 	}
-	if len(consumer.CurrentNames) == 0 || len(consumer.RequiredMetricIDs) == 0 {
+	if len(consumer.CurrentNames) == 0 || (len(consumer.RequiredMetricIDs) == 0 && consumer.Action != "exclude_dependency") {
 		return field(prefix, "currentNames and requiredMetricIds are required")
 	}
 	return nil
