@@ -128,12 +128,38 @@ func TestDecodeMetricCatalog(t *testing.T) {
 	}
 }
 
+func TestDecodeSLOCatalogRejectsMalformedDocuments(t *testing.T) {
+	raw, err := yaml.Marshal(validSLOCatalog())
+	if err != nil {
+		t.Fatal(err)
+	}
+	valid := string(raw)
+	for _, tc := range []struct{ name, input, want string }{
+		{name: "empty", input: "", want: "empty"},
+		{name: "non mapping", input: "- item\n", want: "mapping"},
+		{name: "unknown", input: valid + "unknown: true\n", want: "unknown"},
+		{name: "duplicate", input: strings.Replace(valid, "version: v1", "version: v1\nversion: v2", 1), want: "duplicate"},
+		{name: "multiple documents", input: valid + "---\n{}\n", want: "multiple"},
+		{name: "non finite target", input: strings.Replace(valid, "0.999", ".nan", 1), want: "finite"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := telemetry.DecodeSLOCatalog([]byte(tc.input))
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("error = %v, want substring %q", err, tc.want)
+			}
+		})
+	}
+}
+
 func TestDecodeRejectsEmptyUnknownDuplicateAndMultiDocument(t *testing.T) {
 	for _, tc := range []struct{ name, input, want string }{
 		{name: "empty", input: "", want: "empty"},
 		{name: "non mapping", input: "- item\n", want: "mapping"},
 		{name: "unknown", input: validMetricYAML + "unknown: true\n", want: "unknown"},
-		{name: "nested duplicate", input: strings.Replace(validMetricYAML, "version: v1", "version: v1\nversion: v2", 1), want: "duplicate"},
+		{name: "malformed", input: "apiVersion: [\n", want: "invalid YAML"},
+		{name: "root duplicate", input: strings.Replace(validMetricYAML, "version: v1", "version: v1\nversion: v2", 1), want: "duplicate"},
+		{name: "nested duplicate", input: strings.Replace(validMetricYAML, "    unit: s\n", "    unit: s\n    unit: By\n", 1), want: "duplicate"},
+		{name: "non finite bucket", input: strings.Replace(validMetricYAML, "0.01", ".nan", 1), want: "finite"},
 		{name: "multiple documents", input: validMetricYAML + "---\n{}\n", want: "multiple"},
 		{name: "invalid header", input: strings.Replace(validMetricYAML, telemetry.APIVersion, "inari.dev/v2", 1), want: "apiVersion"},
 	} {

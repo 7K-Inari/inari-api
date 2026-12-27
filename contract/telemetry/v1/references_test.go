@@ -75,7 +75,12 @@ func TestReferencePathsAreSafeAndResolvable(t *testing.T) {
 	}
 	seen := map[string]bool{}
 	for _, metric := range catalog.Metrics {
-		for _, ref := range append(append([]telemetry.Reference{}, metric.TestRefs...), metric.EvidenceRefs...) {
+		refs := append(append([]telemetry.Reference{}, metric.TestRefs...), metric.EvidenceRefs...)
+		for _, producer := range metric.Producers {
+			refs = append(refs, producer.TestRefs...)
+			refs = append(refs, producer.EvidenceRefs...)
+		}
+		for _, ref := range refs {
 			if ref.Status != telemetry.ReferenceExisting || seen[ref.Repository+"|"+ref.Path] {
 				continue
 			}

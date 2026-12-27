@@ -55,6 +55,24 @@ func TestMetricCatalogValidation(t *testing.T) {
 			c.Metrics = append(c.Metrics, m)
 		}, want: "duplicate prometheusName"},
 		{name: "semantic type", mutate: func(c *telemetry.MetricCatalog) { c.Metrics[0].SemanticType = "summary" }, want: "semanticType"},
+		{name: "counter suffix", mutate: func(c *telemetry.MetricCatalog) {
+			c.Metrics[0].SemanticType = telemetry.SemanticCounter
+			c.Metrics[0].Unit = telemetry.UnitDimensionless
+			c.Metrics[0].PrometheusName = "http_server_requests"
+			c.Metrics[0].BucketSet = ""
+		}, want: "_total"},
+		{name: "seconds suffix", mutate: func(c *telemetry.MetricCatalog) {
+			c.Metrics[0].SemanticType = telemetry.SemanticGauge
+			c.Metrics[0].Unit = telemetry.UnitSeconds
+			c.Metrics[0].PrometheusName = "http_server_active"
+			c.Metrics[0].BucketSet = ""
+		}, want: "_seconds"},
+		{name: "byte counter suffix", mutate: func(c *telemetry.MetricCatalog) {
+			c.Metrics[0].SemanticType = telemetry.SemanticCounter
+			c.Metrics[0].Unit = telemetry.UnitBytes
+			c.Metrics[0].PrometheusName = "http_server_requests_bytes"
+			c.Metrics[0].BucketSet = ""
+		}, want: "_bytes_total"},
 		{name: "histogram bucket required", mutate: func(c *telemetry.MetricCatalog) { c.Metrics[0].BucketSet = "" }, want: "bucketSet"},
 		{name: "non histogram buckets", mutate: func(c *telemetry.MetricCatalog) {
 			c.Metrics[0].SemanticType = telemetry.SemanticGauge
@@ -62,6 +80,8 @@ func TestMetricCatalogValidation(t *testing.T) {
 		{name: "unknown bucket set", mutate: func(c *telemetry.MetricCatalog) { c.Metrics[0].BucketSet = "missing" }, want: "unknown bucketSet"},
 		{name: "bucket unit", mutate: func(c *telemetry.MetricCatalog) { c.BucketSets[0].Unit = telemetry.UnitBytes }, want: "unit"},
 		{name: "bucket ordering", mutate: func(c *telemetry.MetricCatalog) { c.BucketSets[0].Boundaries[1] = 0.001 }, want: "strictly increasing"},
+		{name: "zero bucket", mutate: func(c *telemetry.MetricCatalog) { c.BucketSets[0].Boundaries[0] = 0 }, want: "strictly increasing"},
+		{name: "negative bucket", mutate: func(c *telemetry.MetricCatalog) { c.BucketSets[0].Boundaries[0] = -1 }, want: "strictly increasing"},
 		{name: "nan bucket", mutate: func(c *telemetry.MetricCatalog) { c.BucketSets[0].Boundaries[1] = math.NaN() }, want: "finite"},
 		{name: "infinite bucket", mutate: func(c *telemetry.MetricCatalog) { c.BucketSets[0].Boundaries[1] = math.Inf(1) }, want: "finite"},
 		{name: "empty attributes", mutate: func(c *telemetry.MetricCatalog) { c.Metrics[0].Attributes[0].Values = nil }, want: "finite"},
@@ -94,6 +114,12 @@ func TestMetricCatalogValidation(t *testing.T) {
 		}, want: "forbidden"},
 		{name: "kubernetes name", mutate: func(c *telemetry.MetricCatalog) {
 			c.Metrics[0].Attributes[0].Name = "k8s.pod.name"
+		}, want: "forbidden"},
+		{name: "kubernetes deployment name", mutate: func(c *telemetry.MetricCatalog) {
+			c.Metrics[0].Attributes[0].Name = "k8s.deployment.name"
+		}, want: "forbidden"},
+		{name: "raw HTTP path attribute", mutate: func(c *telemetry.MetricCatalog) {
+			c.Metrics[0].Attributes[0].Name = "http.path"
 		}, want: "forbidden"},
 		{name: "concrete route identity", mutate: func(c *telemetry.MetricCatalog) {
 			c.Metrics[0].Attributes[0].Name = "http.route"
@@ -131,8 +157,19 @@ func TestMetricCatalogValidation(t *testing.T) {
 			c.Metrics[0].Producers[0].EstimatedActiveSeries = 42
 		}, want: "labelCardinality"},
 		{name: "budget", mutate: func(c *telemetry.MetricCatalog) { c.SeriesBudgets[0].ReservedSeries = 5000 }, want: "budget"},
+		{name: "budget overflow", mutate: func(c *telemetry.MetricCatalog) {
+			c.SeriesBudgets[0].ReservedSeries = int(^uint(0) >> 1)
+		}, want: "budget"},
 		{name: "reference traversal", mutate: func(c *telemetry.MetricCatalog) {
 			c.Metrics[0].TestRefs[0].Path = "../secret"
+		}, want: "path"},
+		{name: "repository traversal", mutate: func(c *telemetry.MetricCatalog) {
+			c.Metrics[0].TestRefs[0].Repository = ".."
+			c.Metrics[0].Producers[0].TestRefs[0].Repository = ".."
+		}, want: "repository"},
+		{name: "reference repository root", mutate: func(c *telemetry.MetricCatalog) {
+			c.Metrics[0].TestRefs[0].Path = "."
+			c.Metrics[0].Producers[0].TestRefs[0].Path = "."
 		}, want: "path"},
 		{name: "unknown consumer metric", mutate: func(c *telemetry.MetricCatalog) {
 			c.Consumers = []telemetry.ConsumerReference{{
@@ -154,6 +191,33 @@ func TestMetricCatalogValidation(t *testing.T) {
 			err := catalog.Validate()
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("error = %v, want substring %q", err, tc.want)
+			}
+		})
+	}
+}
+
+func TestSeriesBudgetBoundary(t *testing.T) {
+	catalog := validMetricCatalog(t)
+	catalog.SeriesBudgets[0].ReservedSeries = 5000 - catalog.Metrics[0].Producers[0].EstimatedActiveSeries
+	if err := catalog.Validate(); err != nil {
+		t.Fatalf("exact series budget rejected: %v", err)
+	}
+	catalog.SeriesBudgets[0].ReservedSeries++
+	if err := catalog.Validate(); err == nil || !strings.Contains(err.Error(), "budget") {
+		t.Fatalf("error = %v, want over-budget rejection", err)
+	}
+}
+
+func TestForbiddenAttributeAliases(t *testing.T) {
+	for _, name := range []string{
+		"org_id", "team_id", "user_id", "subject_id", "agent_id", "command_id", "request_id", "resource_id",
+		"raw_url", "query_string", "authorization", "error.message", "repository_name", "remote_entry_url", "k8s.namespace.name",
+	} {
+		t.Run(name, func(t *testing.T) {
+			catalog := validMetricCatalog(t)
+			catalog.Metrics[0].Attributes[0].Name = name
+			if err := catalog.Validate(); err == nil || !strings.Contains(err.Error(), "forbidden") {
+				t.Fatalf("error = %v, want forbidden attribute rejection", err)
 			}
 		})
 	}
@@ -236,6 +300,16 @@ func TestSharedQueryMustSelectDeclaredProducer(t *testing.T) {
 	}
 }
 
+func TestSharedQueryRejectsMixedProducers(t *testing.T) {
+	metrics := canonicalMetricCatalog(t)
+	slos := canonicalSLOCatalog(t)
+	slos.Queries[1].Expression += ` or sum(rate(inari_agent_registration_events_total{service_name="inari-agent"}[5m]))`
+	err := telemetry.ValidateCatalogs(metrics, slos)
+	if err == nil || !strings.Contains(err.Error(), "shared metric") {
+		t.Fatalf("error = %v, want mixed-producer rejection", err)
+	}
+}
+
 func TestCrossCatalogValidation(t *testing.T) {
 	if err := telemetry.ValidateCatalogs(validMetricCatalog(t), validSLOCatalog()); err != nil {
 		t.Fatalf("valid catalogs rejected: %v", err)
@@ -257,6 +331,10 @@ func TestCrossCatalogValidation(t *testing.T) {
 		}, want: "unknown metric"},
 		{name: "percentile average", mutate: func(_ *telemetry.MetricCatalog, c *telemetry.SLOCatalog) {
 			c.Queries[0].Expression = "avg(http_server_request_duration_seconds)"
+		}, want: "average"},
+		{name: "grouped percentile average", mutate: func(_ *telemetry.MetricCatalog, c *telemetry.SLOCatalog) {
+			c.Queries[0].Source = telemetry.EvaluationHistogramQuantile
+			c.Queries[0].Expression = "avg by (operation) (histogram_quantile(0.95, sum(rate(http_server_request_duration_seconds_bucket[5m])) by (le, operation)))"
 		}, want: "average"},
 		{name: "missing bucket aggregation", mutate: func(_ *telemetry.MetricCatalog, c *telemetry.SLOCatalog) {
 			c.Queries[0].Source = telemetry.EvaluationHistogramQuantile

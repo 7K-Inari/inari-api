@@ -16,6 +16,9 @@ var (
 	promPattern        = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 	wavePattern        = regexp.MustCompile(`^W[1-5]$`)
 	queryNameRE        = regexp.MustCompile(`(?:inari|http)_[a-z0-9_]+`)
+	averageQueryRE     = regexp.MustCompile(`(?i)\bavg(?:_over_time)?\s*(?:\(|by\s|without\s)`)
+	repositoryPattern  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
+	serviceSelectorRE  = regexp.MustCompile(`service_name\s*(=~|!~|!=|=)\s*"([^"]*)"`)
 	forbiddenAttrExact = map[string]bool{
 		"tenant": true, "tenantname": true, "tenantslug": true,
 		"org": true, "orgname": true, "orgslug": true, "organization": true, "organizationname": true, "organizationslug": true,
@@ -31,8 +34,9 @@ var (
 		"tenantid", "tenantuuid", "orgid", "orguuid", "organizationid", "organizationuuid", "teamid", "teamuuid",
 		"clusterid", "clusteruuid", "agentid", "agentuuid", "userid", "useruuid", "subjectid", "subjectuuid",
 		"commandid", "commanduuid", "requestid", "requestuuid", "resourceid", "resourceuuid", "rawurl", "urlpath",
-		"httpurl", "httptarget", "querystring", "payload", "token", "authorization", "secret", "errormessage",
-		"repositoryname", "remotentryurl", "k8spodname", "k8snamespacename", "kubernetesname", "kubernetesresourcename",
+		"httpurl", "httppath", "httptarget", "httpquery", "requestpath", "requesturi", "requesturl", "rawquery",
+		"querystring", "payload", "token", "authorization", "secret", "errormessage",
+		"repositoryname", "remoteentryurl", "k8spodname", "k8snamespacename", "kubernetesname", "kubernetesresourcename",
 	}
 )
 
@@ -131,16 +135,11 @@ func (c *MetricCatalog) Validate() error {
 		}
 	}
 	for service, budget := range budgets {
-		total := totals[service] + budget.ReservedSeries
-		if service == ProducerAgent {
-			total = totals[ProducerAgent] + budget.ReservedSeries
-			tunnelTotal := totals[ProducerTunnelAgent] + budget.ReservedSeries
-			if tunnelTotal > budget.Limit {
-				return field("seriesBudgets", "tunnel-agent active-series budget exceeded: %d > %d", tunnelTotal, budget.Limit)
-			}
+		if service == ProducerAgent && exceedsSeriesBudget(totals[ProducerTunnelAgent], budget.ReservedSeries, budget.Limit) {
+			return field("seriesBudgets", "tunnel-agent active-series budget exceeded: custom=%d reserved=%d limit=%d", totals[ProducerTunnelAgent], budget.ReservedSeries, budget.Limit)
 		}
-		if total > budget.Limit {
-			return field("seriesBudgets", "%s active-series budget exceeded: %d > %d", service, total, budget.Limit)
+		if exceedsSeriesBudget(totals[service], budget.ReservedSeries, budget.Limit) {
+			return field("seriesBudgets", "%s active-series budget exceeded: custom=%d reserved=%d limit=%d", service, totals[service], budget.ReservedSeries, budget.Limit)
 		}
 	}
 	for i, consumer := range c.Consumers {
@@ -186,6 +185,10 @@ func (c *MetricCatalog) validateBudgets() (map[ProducerService]SeriesBudget, err
 		}
 	}
 	return out, nil
+}
+
+func exceedsSeriesBudget(custom, reserved, limit int) bool {
+	return custom < 0 || reserved < 0 || reserved > limit || custom > limit-reserved
 }
 
 func validateMetric(metric *MetricDefinition, index int, buckets map[string]BucketSet, consumerIDs map[string]bool, references map[string]Reference) error {
@@ -449,6 +452,9 @@ func validateAttributes(attributes []AttributeDefinition, prefix string) error {
 		if forbiddenAttrExact[normalized] {
 			return field(p+".name", "forbidden attribute %q", attribute.Name)
 		}
+		if (strings.HasPrefix(normalized, "k8s") || strings.HasPrefix(normalized, "kubernetes")) && strings.HasSuffix(normalized, "name") {
+			return field(p+".name", "forbidden unbounded Kubernetes name %q", attribute.Name)
+		}
 		for _, forbidden := range forbiddenAttr {
 			if normalized == forbidden || strings.Contains(normalized, forbidden) {
 				return field(p+".name", "forbidden attribute %q", attribute.Name)
@@ -645,7 +651,7 @@ func validateRefs(refs []Reference, prefix string, registry map[string]Reference
 	}
 	for i, ref := range refs {
 		p := fmt.Sprintf("%s[%d]", prefix, i)
-		if !idPattern.MatchString(ref.ID) || strings.TrimSpace(ref.Repository) == "" || !validRelativePath(ref.Path) {
+		if !idPattern.MatchString(ref.ID) || !validRepository(ref.Repository) || !validRelativePath(ref.Path) {
 			return field(p+".path", "valid ID, repository, and safe relative path are required")
 		}
 		if ref.Status != ReferenceExisting && ref.Status != ReferencePlanned {
@@ -659,13 +665,17 @@ func validateRefs(refs []Reference, prefix string, registry map[string]Reference
 	return nil
 }
 
+func validRepository(value string) bool {
+	return value != "." && value != ".." && repositoryPattern.MatchString(value)
+}
+
 func validRelativePath(value string) bool {
-	return value != "" && value == path.Clean(value) && !strings.HasPrefix(value, "/") && !strings.Contains(value, "\\") && value != ".." && !strings.HasPrefix(value, "../")
+	return value != "" && value != "." && value == path.Clean(value) && !strings.HasPrefix(value, "/") && !strings.Contains(value, "\\") && value != ".." && !strings.HasPrefix(value, "../")
 }
 
 func validateConsumer(consumer ConsumerReference, index int) error {
 	prefix := fmt.Sprintf("consumers[%d]", index)
-	if !idPattern.MatchString(consumer.ID) || strings.TrimSpace(consumer.Repository) == "" || !validRelativePath(consumer.Path) {
+	if !idPattern.MatchString(consumer.ID) || !validRepository(consumer.Repository) || !validRelativePath(consumer.Path) {
 		return field(prefix+".path", "valid ID, repository, and safe path are required")
 	}
 	validKinds := map[string]bool{"prometheus_rule": true, "go_query": true, "go_test": true, "markdown": true, "historical_decision": true, "producer": true, "dependency_excluded": true}
@@ -680,7 +690,7 @@ func validateConsumer(consumer ConsumerReference, index int) error {
 }
 
 func validateQueryExpression(query string, metrics map[string]MetricDefinition) error {
-	if strings.Contains(strings.ToLower(query), "avg(") {
+	if averageQueryRE.MatchString(query) {
 		return fmt.Errorf("percentile averages are forbidden")
 	}
 	matches := queryNameRE.FindAllString(query, -1)
@@ -994,6 +1004,23 @@ func validateSynthetic(synthetic SyntheticRecommendation, prefix string) error {
 	return nil
 }
 
+func validateSharedQueryProducer(expression string, metric MetricDefinition, producer ProducerService) error {
+	expectedName := producerServiceName(producer)
+	selector := fmt.Sprintf("service_name=%q", expectedName)
+	occurrenceRE := regexp.MustCompile(`\b` + regexp.QuoteMeta(metric.PrometheusName) + `(?:_bucket|_count|_sum)?\b(?:\{([^}]*)\})?`)
+	matches := occurrenceRE.FindAllStringSubmatch(expression, -1)
+	if len(matches) == 0 {
+		return fmt.Errorf("shared metric %q requires producer selector %s", metric.ID, selector)
+	}
+	for _, match := range matches {
+		selectors := serviceSelectorRE.FindAllStringSubmatch(match[1], -1)
+		if len(selectors) != 1 || selectors[0][1] != "=" || selectors[0][2] != expectedName {
+			return fmt.Errorf("shared metric %q requires exactly producer selector %s on every occurrence", metric.ID, selector)
+		}
+	}
+	return nil
+}
+
 func ValidateCatalogs(metrics *MetricCatalog, slos *SLOCatalog) error {
 	if err := metrics.Validate(); err != nil {
 		return err
@@ -1079,9 +1106,8 @@ func ValidateCatalogs(metrics *MetricCatalog, slos *SLOCatalog) error {
 				return field(prefix+".producerService", "producer %s does not emit metric %q", query.ProducerService, id)
 			}
 			if len(metric.Producers) > 1 {
-				selector := fmt.Sprintf("service_name=%q", producerServiceName(query.ProducerService))
-				if !strings.Contains(query.Expression, selector) {
-					return field(prefix+".expression", "shared metric %q requires producer selector %s", id, selector)
+				if err := validateSharedQueryProducer(query.Expression, metric, query.ProducerService); err != nil {
+					return field(prefix+".expression", "%v", err)
 				}
 			}
 		}
