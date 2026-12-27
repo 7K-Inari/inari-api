@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inari.dev/schemas/telemetry/slo-catalog-v1.schema.json",
+  "title": "Inari SLO catalog v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "version", "slos", "queries"],
+  "properties": {
+    "apiVersion": {"const": "inari.dev/telemetry/v1"},
+    "kind": {"const": "SLOCatalog"},
+    "version": {"const": "v1"},
+    "slos": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/slo"}},
+    "queries": {"type": "array", "items": {"$ref": "#/$defs/query"}}
+  },
+  "$defs": {
+    "producerService": {"enum": ["server", "agent", "tunnel-agent", "kubeproxy", "extension-sdk", "reference-extension"]},
+    "evaluation": {"enum": ["real_request_ratio", "histogram_quantile", "external_synthetic", "external_evidence", "measurement_only"]},
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "repository", "path", "status"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "repository": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "status": {"enum": ["existing", "planned"]},
+        "symbol": {"type": "string", "minLength": 1}
+      }
+    },
+    "latency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["percentile", "thresholdSeconds", "scenario"],
+      "properties": {
+        "percentile": {"enum": ["p50", "p95", "p99", "max", "per_event", "fleet"]},
+        "thresholdSeconds": {"type": "number", "exclusiveMinimum": 0},
+        "scenario": {"type": "string", "minLength": 1}
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["window"],
+      "properties": {
+        "window": {"type": "string", "minLength": 1},
+        "availabilityRatio": {"type": "number", "minimum": 0, "maximum": 1},
+        "failureRatioMax": {"type": "number", "minimum": 0, "maximum": 1},
+        "latency": {"type": "array", "items": {"$ref": "#/$defs/latency"}},
+        "rpoSeconds": {"type": "integer", "minimum": 1},
+        "rtoSeconds": {"type": "integer", "minimum": 1}
+      }
+    },
+    "sampleWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["window", "minimumValidEvents"],
+      "properties": {
+        "window": {"type": "string", "minLength": 1},
+        "minimumValidEvents": {"type": "integer", "minimum": 0}
+      }
+    },
+    "sampleGates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shortWindows", "rollingWindow", "belowMinimum", "collectionAbsent"],
+      "properties": {
+        "shortWindows": {"type": "array", "items": {"$ref": "#/$defs/sampleWindow"}},
+        "rollingWindow": {"$ref": "#/$defs/sampleWindow"},
+        "belowMinimum": {"enum": ["insufficient_data", "not_applicable"]},
+        "collectionAbsent": {"const": "unknown"}
+      }
+    },
+    "synthetic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recommended", "independent", "intervalSeconds", "journeys", "ratioSharing", "deployed"],
+      "properties": {
+        "recommended": {"type": "boolean"},
+        "independent": {"const": true},
+        "intervalSeconds": {"type": "integer", "minimum": 0},
+        "journeys": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "ratioSharing": {"const": "forbidden"},
+        "deployed": {"const": false}
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "goodEvents", "totalEvents", "metricIds", "queryRefs"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "goodEvents": {"type": "string", "minLength": 1},
+        "totalEvents": {"type": "string", "minLength": 1},
+        "metricIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "queryRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "slo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "journey", "scope", "exclusions", "components", "metricIds", "evaluation", "target", "status", "rollingSloApproved", "sampleGates", "synthetic", "evidenceRefs", "queryRefs"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "journey": {"type": "string", "minLength": 1},
+        "scope": {"type": "string", "minLength": 1},
+        "exclusions": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "components": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/component"}},
+        "metricIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "evaluation": {"$ref": "#/$defs/evaluation"},
+        "target": {"$ref": "#/$defs/target"},
+        "status": {"enum": ["existing_target_new_sli", "existing_load_gate", "existing_evidence_gate", "measurement_only"]},
+        "rollingSloApproved": {"type": "boolean"},
+        "sampleGates": {"$ref": "#/$defs/sampleGates"},
+        "synthetic": {"$ref": "#/$defs/synthetic"},
+        "evidenceRefs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/reference"}},
+        "queryRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "expression", "source", "producerService", "metricIds"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "expression": {"type": "string", "minLength": 1},
+        "source": {"$ref": "#/$defs/evaluation"},
+        "producerService": {"$ref": "#/$defs/producerService"},
+        "metricIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    }
+  }
+}

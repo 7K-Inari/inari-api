@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inari.dev/schemas/telemetry/metric-catalog-v1.schema.json",
+  "title": "Inari metric catalog v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "version", "bucketSets", "seriesBudgets", "metrics", "consumers"],
+  "properties": {
+    "apiVersion": {"const": "inari.dev/telemetry/v1"},
+    "kind": {"const": "MetricCatalog"},
+    "version": {"const": "v1"},
+    "bucketSets": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/bucketSet"}},
+    "seriesBudgets": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/$defs/seriesBudget"}},
+    "metrics": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/metric"}},
+    "consumers": {"type": "array", "items": {"$ref": "#/$defs/consumer"}}
+  },
+  "$defs": {
+    "bucketSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "unit", "boundaries"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "unit": {"$ref": "#/$defs/unit"},
+        "boundaries": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "number", "exclusiveMinimum": 0}
+        }
+      }
+    },
+    "seriesBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["producer", "limit", "reservedSeries", "formula"],
+      "properties": {
+        "producer": {"enum": ["server", "kubeproxy", "agent"]},
+        "limit": {"type": "integer", "minimum": 1},
+        "reservedSeries": {"type": "integer", "minimum": 0},
+        "formula": {"type": "string", "minLength": 1}
+      }
+    },
+    "unit": {"enum": ["1", "s", "By"]},
+    "semanticType": {"enum": ["counter", "gauge", "updown_counter", "histogram"]},
+    "implementationStatus": {"enum": ["existing", "renamed", "retyped", "planned"]},
+    "producerService": {"enum": ["server", "agent", "tunnel-agent", "kubeproxy", "extension-sdk", "reference-extension"]},
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "repository", "path", "status"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "repository": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "status": {"enum": ["existing", "planned"]},
+        "symbol": {"type": "string", "minLength": 1}
+      }
+    },
+    "references": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/reference"}
+    },
+    "attribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "required", "values"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "required": {"type": "boolean"},
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "normalization": {"type": "string", "minLength": 1}
+      }
+    },
+    "resourceAttribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "source", "cardinality"],
+      "properties": {
+        "name": {"enum": ["service.name", "service.version", "service.instance.id", "deployment.environment.name"]},
+        "source": {"type": "string", "minLength": 1},
+        "cardinality": {"const": 1},
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "aggregation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["crossPod", "rate", "currentState", "quantile"],
+      "properties": {
+        "crossPod": {"enum": ["sum", "max", "last_value", "diagnostic_only"]},
+        "rate": {"enum": ["sum", "not_applicable"]},
+        "currentState": {"enum": ["sum", "max", "last_value", "diagnostic_only", "not_applicable"]},
+        "quantile": {"enum": ["histogram_buckets", "not_applicable"]}
+      }
+    },
+    "exposure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocols", "visibility", "listener", "path", "disabledByDefault", "centralExportAllowed", "runtimeCatalogDownload", "publicExposureAllowed"],
+      "properties": {
+        "protocols": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"enum": ["prometheus", "otlp"]}
+        },
+        "visibility": {"enum": ["central_private", "tenant_local", "extension_local"]},
+        "listener": {"type": "string", "minLength": 1},
+        "path": {"const": "/metrics"},
+        "healthListener": {"type": "string", "minLength": 1},
+        "disabledByDefault": {"type": "boolean"},
+        "centralExportAllowed": {"type": "boolean"},
+        "runtimeCatalogDownload": {"const": false},
+        "publicExposureAllowed": {"const": false}
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["service", "owner", "package", "implementationStatus", "observation", "exposure", "labelCardinality", "estimatedActiveSeries", "testRefs", "evidenceRefs"],
+      "properties": {
+        "service": {"$ref": "#/$defs/producerService"},
+        "owner": {"type": "string", "minLength": 1},
+        "package": {"type": "string", "minLength": 1},
+        "implementationStatus": {"$ref": "#/$defs/implementationStatus"},
+        "observation": {"type": "string", "minLength": 1},
+        "attributeOverrides": {"type": "array", "items": {"$ref": "#/$defs/attribute"}},
+        "exposure": {"$ref": "#/$defs/exposure"},
+        "labelCardinality": {"type": "integer", "minimum": 1},
+        "estimatedActiveSeries": {"type": "integer", "minimum": 1},
+        "testRefs": {"$ref": "#/$defs/references"},
+        "evidenceRefs": {"$ref": "#/$defs/references"}
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "description", "otelName", "prometheusName", "semanticType", "unit", "attributes", "resourceAttributes", "aggregation", "lifecycle", "implementationStatus", "privacyClass", "producers", "testRefs", "evidenceRefs", "queryRefs"],
+      "allOf": [
+        {
+          "if": {"properties": {"semanticType": {"const": "histogram"}}},
+          "then": {"required": ["bucketSet"]}
+        }
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "description": {"type": "string", "minLength": 1},
+        "otelName": {"type": "string", "minLength": 1},
+        "prometheusName": {"type": "string", "minLength": 1},
+        "semanticType": {"$ref": "#/$defs/semanticType"},
+        "unit": {"$ref": "#/$defs/unit"},
+        "bucketSet": {"type": "string", "minLength": 1},
+        "attributes": {"type": "array", "items": {"$ref": "#/$defs/attribute"}},
+        "resourceAttributes": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/resourceAttribute"}},
+        "aggregation": {"$ref": "#/$defs/aggregation"},
+        "lifecycle": {"enum": ["stable", "deprecated"]},
+        "implementationStatus": {"$ref": "#/$defs/implementationStatus"},
+        "privacyClass": {"const": "operational_nonidentifying"},
+        "producers": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/producer"}},
+        "testRefs": {"$ref": "#/$defs/references"},
+        "evidenceRefs": {"$ref": "#/$defs/references"},
+        "queryRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "consumer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "repository", "path", "kind", "currentNames", "requiredMetricIds", "action", "owningWave"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "repository": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["prometheus_rule", "go_query", "go_test", "markdown", "historical_decision", "producer", "dependency_excluded"]},
+        "currentNames": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "requiredMetricIds": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "action": {"enum": ["verify", "update_expectations", "replace_query", "exclude_dependency", "producer_evidence"]},
+        "owningWave": {"pattern": "^W[1-5]$"},
+        "query": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}
