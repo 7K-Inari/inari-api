@@ -133,6 +133,7 @@ metrics:
             - DELETE
             - OPTIONS
             - HEAD
+            - _OTHER
         - name: http.route
           required: true
           values:
@@ -440,6 +441,7 @@ metrics:
             - DELETE
             - OPTIONS
             - HEAD
+            - _OTHER
         - name: http.route
           required: true
           values:
@@ -6955,6 +6957,7 @@ metrics:
             - DELETE
             - OPTIONS
             - HEAD
+            - _OTHER
         - name: http.route
           required: true
           values:

@@ -103,6 +103,41 @@ func TestInitialMetricCoverage(t *testing.T) {
 	}
 }
 
+func TestHTTPMethodFallbackContract(t *testing.T) {
+	catalog := canonicalMetricCatalog(t)
+	want := map[string]bool{
+		"http.server.request.duration":     true,
+		"http.server.active_requests":      true,
+		"inari.kubeproxy.request.duration": true,
+	}
+	seen := 0
+	for _, metric := range catalog.Metrics {
+		for _, attr := range metric.Attributes {
+			if attr.Name != "http.request.method" {
+				continue
+			}
+			hasFallback := false
+			for _, value := range attr.Values {
+				if value == "_OTHER" {
+					hasFallback = true
+				}
+			}
+			if want[metric.OTelName] && !hasFallback {
+				t.Errorf("%s http.request.method values = %v, want bounded _OTHER fallback", metric.OTelName, attr.Values)
+			}
+			if hasFallback {
+				seen++
+				if !want[metric.OTelName] {
+					t.Errorf("%s unexpectedly permits _OTHER", metric.OTelName)
+				}
+			}
+		}
+	}
+	if seen != len(want) {
+		t.Fatalf("_OTHER method allowlists = %d, want %d", seen, len(want))
+	}
+}
+
 func TestCanonicalMetricCatalogMatchesJSONSchema(t *testing.T) {
 	if err := validateDocument(t, compileSchema(t, "metric-catalog-v1.schema.json"), canonicalMetricCatalog(t)); err != nil {
 		t.Fatalf("canonical metric catalog rejected by schema: %v", err)
