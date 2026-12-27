@@ -20,6 +20,14 @@ seriesBudgets:
     limit: 5000
     reservedSeries: 0
     formula: sum(estimatedActiveSeries) + reservedSeries <= limit
+  - producer: kubeproxy
+    limit: 5000
+    reservedSeries: 0
+    formula: sum(estimatedActiveSeries) + reservedSeries <= limit
+  - producer: agent
+    limit: 2000
+    reservedSeries: 0
+    formula: sum(estimatedActiveSeries) + reservedSeries <= limit
 metrics:
   - id: server.http.request.duration
     description: Bounded HTTP request duration.
