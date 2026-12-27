@@ -673,6 +673,192 @@ func (c *SLOCatalog) Validate() error {
 	if c.Kind != SLOCatalogKind {
 		return field("kind", "must be %q", SLOCatalogKind)
 	}
+	if c.Version != "v1" {
+		return field("version", "must be v1")
+	}
+	queries := map[string]bool{}
+	for i, query := range c.Queries {
+		prefix := fmt.Sprintf("queries[%d]", i)
+		if queries[query.ID] {
+			return field(prefix+".id", "duplicate query %q", query.ID)
+		}
+		queries[query.ID] = true
+		if !idPattern.MatchString(query.ID) || strings.TrimSpace(query.Expression) == "" || !validProducer(query.ProducerService) {
+			return field(prefix, "valid id, expression, and producerService are required")
+		}
+		if !validEvaluation(query.Source) {
+			return field(prefix+".source", "unsupported evaluation source %q", query.Source)
+		}
+		if (query.Source == EvaluationRealRequestRatio || query.Source == EvaluationHistogramQuantile) && len(query.MetricIDs) == 0 {
+			return field(prefix+".metricIds", "real-request queries require metric IDs")
+		}
+		if err := validateStringSet(query.MetricIDs, prefix+".metricIds"); err != nil {
+			return err
+		}
+	}
+	sloIDs := map[string]bool{}
+	references := map[string]Reference{}
+	for i := range c.SLOs {
+		slo := &c.SLOs[i]
+		prefix := fmt.Sprintf("slos[%d]", i)
+		if sloIDs[slo.ID] {
+			return field(prefix+".id", "duplicate SLO %q", slo.ID)
+		}
+		sloIDs[slo.ID] = true
+		if err := validateSLO(slo, prefix, queries, references); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func validateSLO(slo *SLODefinition, prefix string, queries map[string]bool, references map[string]Reference) error {
+	if !idPattern.MatchString(slo.ID) || strings.TrimSpace(slo.Journey) == "" || strings.TrimSpace(slo.Scope) == "" {
+		return field(prefix, "valid id, journey, and scope are required")
+	}
+	if !validEvaluation(slo.Evaluation) {
+		return field(prefix+".evaluation", "unsupported evaluation %q", slo.Evaluation)
+	}
+	if slo.Exclusions == nil {
+		return field(prefix+".exclusions", "must be explicit")
+	}
+	if err := validateStringSet(slo.MetricIDs, prefix+".metricIds"); err != nil {
+		return err
+	}
+	if len(slo.Components) == 0 {
+		return field(prefix+".components", "at least one component is required")
+	}
+	components := map[string]bool{}
+	for i, component := range slo.Components {
+		p := fmt.Sprintf("%s.components[%d]", prefix, i)
+		if components[component.ID] || !idPattern.MatchString(component.ID) {
+			return field(p+".id", "duplicate or invalid component %q", component.ID)
+		}
+		components[component.ID] = true
+		if strings.TrimSpace(component.GoodEvents) == "" || strings.TrimSpace(component.TotalEvents) == "" {
+			return field(p, "goodEvents and totalEvents are required")
+		}
+		if len(component.MetricIDs) == 0 && slo.Evaluation != EvaluationExternalEvidence {
+			return field(p+".metricIds", "at least one metric is required")
+		}
+		if err := validateStringSet(component.MetricIDs, p+".metricIds"); err != nil {
+			return err
+		}
+		for _, id := range component.QueryRefs {
+			if !queries[id] {
+				return field(p+".queryRefs", "unknown query %q", id)
+			}
+		}
+	}
+	for _, id := range slo.QueryRefs {
+		if !queries[id] {
+			return field(prefix+".queryRefs", "unknown query %q", id)
+		}
+	}
+	if err := validateSLOTarget(slo, prefix); err != nil {
+		return err
+	}
+	if err := validateSampleGates(slo, prefix); err != nil {
+		return err
+	}
+	if err := validateSynthetic(slo.Synthetic, prefix); err != nil {
+		return err
+	}
+	return validateRefs(slo.EvidenceRefs, prefix+".evidenceRefs", references)
+}
+
+func validateSLOTarget(slo *SLODefinition, prefix string) error {
+	target := slo.Target
+	if strings.TrimSpace(target.Window) == "" {
+		return field(prefix+".target.window", "is required")
+	}
+	validStatus := map[string]bool{"existing_target_new_sli": true, "existing_load_gate": true, "existing_evidence_gate": true, "measurement_only": true}
+	if !validStatus[slo.Status] {
+		return field(prefix+".status", "unsupported status %q", slo.Status)
+	}
+	if slo.Status != "existing_target_new_sli" && slo.RollingSLOApproved {
+		return field(prefix+".rollingSloApproved", "load/evidence/measurement gates are not rolling SLO approvals")
+	}
+	if slo.Status == "existing_target_new_sli" && !slo.RollingSLOApproved {
+		return field(prefix+".rollingSloApproved", "existing 30-day availability targets must be explicitly approved")
+	}
+	if target.AvailabilityRatio != nil && (*target.AvailabilityRatio <= 0 || *target.AvailabilityRatio > 1) {
+		return field(prefix+".target.availabilityRatio", "must be in (0,1]")
+	}
+	if target.FailureRatioMax != nil && (*target.FailureRatioMax < 0 || *target.FailureRatioMax > 1) {
+		return field(prefix+".target.failureRatioMax", "must be in [0,1]")
+	}
+	for i, latency := range target.Latency {
+		validPercentile := map[string]bool{"p50": true, "p95": true, "p99": true, "max": true, "per_event": true, "fleet": true}
+		if !validPercentile[latency.Percentile] || latency.ThresholdSeconds <= 0 || strings.TrimSpace(latency.Scenario) == "" {
+			return field(fmt.Sprintf("%s.target.latency[%d]", prefix, i), "invalid percentile, threshold, or scenario")
+		}
+	}
+	if slo.Evaluation == EvaluationRealRequestRatio && target.AvailabilityRatio == nil {
+		return field(prefix+".target.availabilityRatio", "is required for real_request_ratio")
+	}
+	if slo.Evaluation == EvaluationHistogramQuantile && len(target.Latency) == 0 {
+		return field(prefix+".target.latency", "is required for histogram_quantile")
+	}
+	if slo.Evaluation == EvaluationExternalEvidence && len(target.Latency) == 0 && (target.RPOSeconds == nil || target.RTOSeconds == nil) {
+		return field(prefix+".target", "external evidence requires latency or RPO/RTO objectives")
+	}
+	if slo.Evaluation == EvaluationMeasurementOnly {
+		if target.AvailabilityRatio != nil || target.FailureRatioMax != nil || len(target.Latency) != 0 || target.RPOSeconds != nil || target.RTOSeconds != nil {
+			return field(prefix+".target", "measurement_only cannot invent a numeric availability SLO")
+		}
+	}
+	return nil
+}
+
+func validateSampleGates(slo *SLODefinition, prefix string) error {
+	gates := slo.SampleGates
+	if gates.CollectionAbsent != "unknown" {
+		return field(prefix+".sampleGates.collectionAbsent", "collection absence must be unknown")
+	}
+	if slo.Evaluation == EvaluationRealRequestRatio || slo.Evaluation == EvaluationHistogramQuantile {
+		want := []string{"5m", "1h", "2h", "1d"}
+		if len(gates.ShortWindows) != len(want) {
+			return field(prefix+".sampleGates.shortWindows", "windows 5m,1h,2h,1d are required")
+		}
+		for i, window := range want {
+			if gates.ShortWindows[i].Window != window {
+				return field(fmt.Sprintf("%s.sampleGates.shortWindows[%d]", prefix, i), "window must be %s", window)
+			}
+			if gates.ShortWindows[i].MinimumValidEvents != 30 {
+				return field(fmt.Sprintf("%s.sampleGates.shortWindows[%d]", prefix, i), "minimum valid events must be 30")
+			}
+		}
+		if gates.RollingWindow.Window != "30d" || gates.RollingWindow.MinimumValidEvents != 1000 {
+			return field(prefix+".sampleGates.rollingWindow", "30d evaluation requires 1000 valid events")
+		}
+		if gates.BelowMinimum != "insufficient_data" {
+			return field(prefix+".sampleGates.belowMinimum", "must be insufficient_data")
+		}
+		return nil
+	}
+	if len(gates.ShortWindows) != 0 || gates.RollingWindow.Window != "not_applicable" || gates.RollingWindow.MinimumValidEvents != 0 || gates.BelowMinimum != "not_applicable" {
+		return field(prefix+".sampleGates", "real-request gates are not_applicable for external/measurement evaluations")
+	}
+	return nil
+}
+
+func validateSynthetic(synthetic SyntheticRecommendation, prefix string) error {
+	if !synthetic.Independent {
+		return field(prefix+".synthetic.independent", "synthetics must be independent")
+	}
+	if synthetic.RatioSharing != "forbidden" {
+		return field(prefix+".synthetic.ratioSharing", "synthetic/real ratio sharing is forbidden")
+	}
+	if synthetic.Deployed {
+		return field(prefix+".synthetic.deployed", "Phase 0 does not deploy probes")
+	}
+	if synthetic.Recommended && (synthetic.IntervalSeconds != 60 || len(synthetic.Journeys) == 0) {
+		return field(prefix+".synthetic", "recommended critical journeys require a 60 second interval and journey IDs")
+	}
+	if !synthetic.Recommended && (synthetic.IntervalSeconds != 0 || len(synthetic.Journeys) != 0) {
+		return field(prefix+".synthetic", "non-recommended synthetics must not define an interval or journeys")
+	}
 	return nil
 }
 
@@ -680,5 +866,106 @@ func ValidateCatalogs(metrics *MetricCatalog, slos *SLOCatalog) error {
 	if err := metrics.Validate(); err != nil {
 		return err
 	}
-	return slos.Validate()
+	if err := slos.Validate(); err != nil {
+		return err
+	}
+	metricByID := map[string]MetricDefinition{}
+	metricByProm := map[string]MetricDefinition{}
+	for _, metric := range metrics.Metrics {
+		metricByID[metric.ID] = metric
+		metricByProm[metric.PrometheusName] = metric
+	}
+	allowedByQuery := map[string]map[string]bool{}
+	for i, slo := range slos.SLOs {
+		for _, id := range slo.MetricIDs {
+			if _, ok := metricByID[id]; !ok {
+				return field(fmt.Sprintf("slos[%d].metricIds", i), "unknown metric %q", id)
+			}
+		}
+		allow := func(queryID string, componentMetricIDs []string) {
+			if allowedByQuery[queryID] == nil {
+				allowedByQuery[queryID] = map[string]bool{}
+			}
+			for _, id := range slo.MetricIDs {
+				allowedByQuery[queryID][id] = true
+			}
+			for _, id := range componentMetricIDs {
+				allowedByQuery[queryID][id] = true
+			}
+		}
+		for _, id := range slo.QueryRefs {
+			allow(id, nil)
+		}
+		for j, component := range slo.Components {
+			for _, id := range component.MetricIDs {
+				if _, ok := metricByID[id]; !ok {
+					return field(fmt.Sprintf("slos[%d].components[%d].metricIds", i, j), "unknown metric %q", id)
+				}
+			}
+			for _, id := range component.QueryRefs {
+				allow(id, component.MetricIDs)
+			}
+		}
+	}
+	for i, query := range slos.Queries {
+		prefix := fmt.Sprintf("queries[%d]", i)
+		if allowedByQuery[query.ID] == nil {
+			return field(prefix+".id", "query is not referenced by an SLO component")
+		}
+		if query.Source != EvaluationExternalSynthetic && strings.Contains(strings.ToLower(query.Expression), "synthetic") {
+			return field(prefix+".expression", "synthetic and real-request ratios must remain independent")
+		}
+		if query.Source == EvaluationExternalSynthetic && len(query.MetricIDs) != 0 {
+			return field(prefix+".metricIds", "external synthetic queries cannot reuse real-request metrics")
+		}
+		if query.Source == EvaluationHistogramQuantile && !strings.Contains(query.Expression, "histogram_quantile") {
+			return field(prefix+".expression", "histogram_quantile query is required")
+		}
+		if len(query.MetricIDs) != 0 {
+			if err := validateQueryExpression(query.Expression, metricByProm); err != nil {
+				return field(prefix+".expression", "%v", err)
+			}
+		}
+		for _, id := range query.MetricIDs {
+			metric, ok := metricByID[id]
+			if !ok {
+				return field(prefix+".metricIds", "unknown metric %q", id)
+			}
+			if !allowedByQuery[query.ID][id] {
+				return field(prefix+".metricIds", "metric %q is not used by the referencing SLO component", id)
+			}
+			producerOK := false
+			for _, producer := range metric.Producers {
+				if producer.Service == query.ProducerService {
+					producerOK = true
+				}
+			}
+			if !producerOK {
+				return field(prefix+".producerService", "producer %s does not emit metric %q", query.ProducerService, id)
+			}
+			if len(metric.Producers) > 1 && !strings.Contains(query.Expression, "service_name=") {
+				return field(prefix+".expression", "shared metric %q requires a service_name filter", id)
+			}
+		}
+	}
+	return nil
+}
+
+func validateStringSet(values []string, prefix string) error {
+	seen := map[string]bool{}
+	for _, value := range values {
+		if value == "" || seen[value] {
+			return field(prefix, "empty or duplicate value %q", value)
+		}
+		seen[value] = true
+	}
+	return nil
+}
+
+func validEvaluation(evaluation EvaluationKind) bool {
+	switch evaluation {
+	case EvaluationRealRequestRatio, EvaluationHistogramQuantile, EvaluationExternalSynthetic, EvaluationExternalEvidence, EvaluationMeasurementOnly:
+		return true
+	}
+	return false
 }

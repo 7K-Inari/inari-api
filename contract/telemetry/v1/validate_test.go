@@ -139,3 +139,98 @@ func TestMetricCatalogValidation(t *testing.T) {
 		})
 	}
 }
+
+func cloneSLOCatalog(t *testing.T, in *telemetry.SLOCatalog) *telemetry.SLOCatalog {
+	t.Helper()
+	raw, err := yaml.Marshal(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out telemetry.SLOCatalog
+	if err := yaml.Unmarshal(raw, &out); err != nil {
+		t.Fatal(err)
+	}
+	return &out
+}
+
+func TestSLOCatalogValidation(t *testing.T) {
+	if err := validSLOCatalog().Validate(); err != nil {
+		t.Fatalf("valid SLO catalog rejected: %v", err)
+	}
+	for _, tc := range []struct {
+		name   string
+		mutate func(*telemetry.SLOCatalog)
+		want   string
+	}{
+		{name: "version", mutate: func(c *telemetry.SLOCatalog) { c.Version = "" }, want: "version"},
+		{name: "duplicate slo", mutate: func(c *telemetry.SLOCatalog) { c.SLOs = append(c.SLOs, c.SLOs[0]) }, want: "duplicate SLO"},
+		{name: "duplicate query", mutate: func(c *telemetry.SLOCatalog) { c.Queries = append(c.Queries, c.Queries[0]) }, want: "duplicate query"},
+		{name: "short gate", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].SampleGates.ShortWindows[0].MinimumValidEvents = 29 }, want: "30"},
+		{name: "missing short window", mutate: func(c *telemetry.SLOCatalog) {
+			c.SLOs[0].SampleGates.ShortWindows = c.SLOs[0].SampleGates.ShortWindows[1:]
+		}, want: "5m"},
+		{name: "rolling gate", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].SampleGates.RollingWindow.MinimumValidEvents = 999 }, want: "1000"},
+		{name: "insufficient state", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].SampleGates.BelowMinimum = "healthy" }, want: "insufficient_data"},
+		{name: "unknown state", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].SampleGates.CollectionAbsent = "healthy" }, want: "unknown"},
+		{name: "synthetic dependence", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].Synthetic.Independent = false }, want: "independent"},
+		{name: "synthetic sharing", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].Synthetic.RatioSharing = "allowed" }, want: "forbidden"},
+		{name: "deployed synthetic", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].Synthetic.Deployed = true }, want: "deployed"},
+		{name: "availability target", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].Target.AvailabilityRatio = nil }, want: "availabilityRatio"},
+		{name: "components", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].Components = nil }, want: "components"},
+		{name: "query reference", mutate: func(c *telemetry.SLOCatalog) { c.SLOs[0].QueryRefs = []string{"missing"} }, want: "unknown query"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			catalog := cloneSLOCatalog(t, validSLOCatalog())
+			tc.mutate(catalog)
+			err := catalog.Validate()
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("error = %v, want substring %q", err, tc.want)
+			}
+		})
+	}
+}
+
+func TestCrossCatalogValidation(t *testing.T) {
+	if err := telemetry.ValidateCatalogs(validMetricCatalog(t), validSLOCatalog()); err != nil {
+		t.Fatalf("valid catalogs rejected: %v", err)
+	}
+	for _, tc := range []struct {
+		name   string
+		mutate func(*telemetry.MetricCatalog, *telemetry.SLOCatalog)
+		want   string
+	}{
+		{name: "unknown metric", mutate: func(_ *telemetry.MetricCatalog, c *telemetry.SLOCatalog) { c.SLOs[0].MetricIDs = []string{"missing"} }, want: "unknown metric"},
+		{name: "unknown component metric", mutate: func(_ *telemetry.MetricCatalog, c *telemetry.SLOCatalog) {
+			c.SLOs[0].Components[0].MetricIDs = []string{"missing"}
+		}, want: "unknown metric"},
+		{name: "unknown query metric", mutate: func(_ *telemetry.MetricCatalog, c *telemetry.SLOCatalog) {
+			c.Queries[0].MetricIDs = []string{"missing"}
+		}, want: "unknown metric"},
+		{name: "unknown query name", mutate: func(_ *telemetry.MetricCatalog, c *telemetry.SLOCatalog) {
+			c.Queries[0].Expression = "sum(inari_missing_total)"
+		}, want: "unknown metric"},
+		{name: "percentile average", mutate: func(_ *telemetry.MetricCatalog, c *telemetry.SLOCatalog) {
+			c.Queries[0].Expression = "avg(http_server_request_duration_seconds)"
+		}, want: "average"},
+		{name: "missing bucket aggregation", mutate: func(_ *telemetry.MetricCatalog, c *telemetry.SLOCatalog) {
+			c.Queries[0].Source = telemetry.EvaluationHistogramQuantile
+			c.Queries[0].Expression = "histogram_quantile(0.95, sum(rate(http_server_request_duration_seconds_count[5m])))"
+		}, want: "_bucket"},
+		{name: "synthetic mixed", mutate: func(_ *telemetry.MetricCatalog, c *telemetry.SLOCatalog) {
+			c.Queries[0].Expression += " or synthetic_success"
+		}, want: "synthetic"},
+		{name: "producer mismatch", mutate: func(_ *telemetry.MetricCatalog, c *telemetry.SLOCatalog) {
+			c.Queries[0].ProducerService = telemetry.ProducerAgent
+		}, want: "producer"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			metrics := cloneMetricCatalog(t, validMetricCatalog(t))
+			slos := cloneSLOCatalog(t, validSLOCatalog())
+			tc.mutate(metrics, slos)
+			err := telemetry.ValidateCatalogs(metrics, slos)
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("error = %v, want substring %q", err, tc.want)
+			}
+		})
+	}
+}

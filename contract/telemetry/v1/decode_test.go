@@ -97,11 +97,11 @@ func validSLOCatalog() *telemetry.SLOCatalog {
 			ID: "rest-api-availability", Journey: "REST API", Scope: "REST user requests",
 			Exclusions: []string{"health", "metrics", "static"},
 			Components: []telemetry.SLIComponent{{
-				ID: "requests", GoodEvents: "result=success", TotalEvents: "result in success,quality,error",
+				ID: "requests", GoodEvents: "result=success", TotalEvents: "result in success,error",
 				MetricIDs: []string{"server.http.request.duration"}, QueryRefs: []string{"query-api-availability"},
 			}},
 			MetricIDs: []string{"server.http.request.duration"}, Evaluation: telemetry.EvaluationRealRequestRatio,
-			Target: telemetry.SLOTarget{Window: "30d", AvailabilityRatio: &ratio}, Status: "existing_target_new_sli",
+			Target: telemetry.SLOTarget{Window: "30d", AvailabilityRatio: &ratio}, Status: "existing_target_new_sli", RollingSLOApproved: true,
 			SampleGates: telemetry.SampleGates{
 				ShortWindows:  []telemetry.SampleWindow{{Window: "5m", MinimumValidEvents: 30}, {Window: "1h", MinimumValidEvents: 30}, {Window: "2h", MinimumValidEvents: 30}, {Window: "1d", MinimumValidEvents: 30}},
 				RollingWindow: telemetry.SampleWindow{Window: "30d", MinimumValidEvents: 1000}, BelowMinimum: "insufficient_data", CollectionAbsent: "unknown",
@@ -113,7 +113,7 @@ func validSLOCatalog() *telemetry.SLOCatalog {
 		Queries: []telemetry.QueryExample{{
 			ID: "query-api-availability", Source: telemetry.EvaluationRealRequestRatio, ProducerService: telemetry.ProducerServer,
 			MetricIDs:  []string{"server.http.request.duration"},
-			Expression: `sum(rate(http_server_request_duration_seconds_count{service_name="inari-server",result="success"}[5m])) / sum(rate(http_server_request_duration_seconds_count{service_name="inari-server",result=~"success|quality|error"}[5m]))`,
+			Expression: `sum(rate(http_server_request_duration_seconds_count{service_name="inari-server",result="success"}[5m])) / sum(rate(http_server_request_duration_seconds_count{service_name="inari-server",result=~"success|error"}[5m]))`,
 		}},
 	}
 }
