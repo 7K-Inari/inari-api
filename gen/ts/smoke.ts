@@ -51,8 +51,10 @@ import type {
   AutoApproveRule,
   ConfigOutputBody,
   ListEventsOutputBody,
-  ListOrgVisibilityOutputBody,
-  OrgVisibilityEntry,
+  IAMPolicy,
+  IAMRole,
+  IAMRoleBinding,
+  IAMResourcePolicy,
   UIContract,
   UpdateConfigInputBody,
 } from "./rest/client";
@@ -68,8 +70,10 @@ type GeneratedContractAssertions = [
   Assert<HasKey<AutoApproveRule, "kind" | "itemIds">>,
   Assert<HasKey<ConfigOutputBody, "config" | "orgId" | "updatedAt">>,
   Assert<HasKey<UpdateConfigInputBody, "config">>,
-  Assert<HasKey<ListOrgVisibilityOutputBody, "items">>,
-  Assert<HasKey<OrgVisibilityEntry, "itemId" | "visible" | "orgHidden" | "platformHidden">>,
+  Assert<HasKey<IAMPolicy, "orgId" | "name" | "statements">>,
+  Assert<HasKey<IAMRole, "orgId" | "name" | "policyRefs">>,
+  Assert<HasKey<IAMRoleBinding, "orgId" | "name" | "roleRef" | "subjects">>,
+  Assert<HasKey<IAMResourcePolicy, "orgId" | "name" | "statements">>,
   Assert<HasKey<UIContract, "hostApi" | "sdk">>,
   Assert<HasKey<ListEventsOutputBody, "events" | "nextCursor">>,
 ];
@@ -81,18 +85,13 @@ const configOutput: ConfigOutputBody = {
   updatedAt: null,
 };
 const configInput: UpdateConfigInputBody = { config: approvalOptionality };
-const visibilityEntry: OrgVisibilityEntry = {
-  itemId: "core/example",
-  name: "example",
-  displayName: "Example",
-  visible: true,
-  orgHidden: false,
-  platformHidden: false,
-};
-const visibilityOutput: ListOrgVisibilityOutputBody = { items: [visibilityEntry] };
+const iamPolicy: IAMPolicy = { orgId: "org:1", name: "custom", statements: [] };
+const iamRole: IAMRole = { orgId: "org:1", name: "custom", policyRefs: ["custom"] };
+const iamBinding: IAMRoleBinding = { orgId: "org:1", name: "custom", roleRef: "custom", subjects: [] };
+const iamResourcePolicy: IAMResourcePolicy = { orgId: "org:1", name: "publication", statements: [] };
 const auditOutput: ListEventsOutputBody = { events: [] };
 const uiContract: UIContract = { hostApi: "inari.ui.v1", sdk: ">=0.1.8 <2.0.0" };
-void [configOutput, configInput, visibilityOutput, auditOutput, uiContract];
+void [configOutput, configInput, iamPolicy, iamRole, iamBinding, iamResourcePolicy, auditOutput, uiContract];
 
 const event = create(EventSchema, {
   eventId: "evt-1",
