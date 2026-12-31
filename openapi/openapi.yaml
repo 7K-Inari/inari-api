@@ -134,6 +134,30 @@ components:
         - createdAt
         - updatedAt
       type: object
+    AdjustClusterAccessGrantInputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/AdjustClusterAccessGrantInputBody.json
+        profile:
+          enum:
+            - admin
+            - operator
+            - editor
+            - viewer
+          type: string
+        revision:
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - profile
+        - revision
+      type: object
     AdoptInputBody:
       additionalProperties: false
       properties:
@@ -241,6 +265,23 @@ components:
         - planId
         - sourceDigest
         - revision
+      type: object
+    ApplyInputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/ApplyInputBody.json
+        idempotencyKey:
+          type: string
+        plan:
+          $ref: "#/components/schemas/IAMPlan"
+      required:
+        - plan
+        - idempotencyKey
       type: object
     ApprovalConfig:
       additionalProperties: false
@@ -521,6 +562,34 @@ components:
           type: string
       required:
         - authorizeUrl
+      type: object
+    AuthzResourceRef:
+      additionalProperties: false
+      properties:
+        ID:
+          type: string
+        Kind:
+          type: string
+        OrgID:
+          type: string
+      required:
+        - OrgID
+        - Kind
+        - ID
+      type: object
+    AuthzTuple:
+      additionalProperties: false
+      properties:
+        Object:
+          type: string
+        Relation:
+          type: string
+        User:
+          type: string
+      required:
+        - User
+        - Relation
+        - Object
       type: object
     AutoApproveRule:
       additionalProperties: false
@@ -816,6 +885,23 @@ components:
           description: Claim carrying group memberships, mapped into the tenant members group
           type: string
       type: object
+    CloneIAMInputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/CloneIAMInputBody.json
+        expectedRevision:
+          format: int64
+          type: integer
+        name:
+          type: string
+      required:
+        - name
+      type: object
     CloudAccount:
       additionalProperties: false
       properties:
@@ -901,6 +987,53 @@ components:
         - name
         - state
         - createdAt
+      type: object
+    ClusterAccessGrantInputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/ClusterAccessGrantInputBody.json
+        revision:
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - revision
+      type: object
+    ClusterAccessGrantListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/ClusterAccessGrantListOutputBody.json
+        grants:
+          items:
+            $ref: "#/components/schemas/IAMClusterAccessGrant"
+          type: array
+          nullable: true
+      required:
+        - grants
+      type: object
+    ClusterAccessGrantOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/ClusterAccessGrantOutputBody.json
+        grant:
+          $ref: "#/components/schemas/IAMClusterAccessGrant"
+      required:
+        - grant
       type: object
     ClusterAccessInfo:
       additionalProperties: false
@@ -1519,37 +1652,6 @@ components:
         - engine
         - source
       type: object
-    CreateRoleInputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/CreateRoleInputBody.json
-        description:
-          maxLength: 500
-          type: string
-        displayName:
-          maxLength: 200
-          type: string
-        name:
-          description: DNS-1123 role name (ClusterRole suffix tenant-<slug>-<name>)
-          maxLength: 63
-          minLength: 1
-          pattern: ^[a-z0-9][a-z0-9-]*$
-          type: string
-        permissions:
-          description: Permission-catalog slugs (GET permissions/catalog)
-          items:
-            type: string
-          type: array
-          nullable: true
-      required:
-        - name
-        - permissions
-      type: object
     CreateRolloutInputBody:
       additionalProperties: false
       properties:
@@ -1628,9 +1730,6 @@ components:
           maxLength: 63
           minLength: 1
           pattern: ^[a-z0-9][a-z0-9-]*$
-          type: string
-        roleId:
-          description: Org role the team grants (roles.id or built-in role name; default viewer)
           type: string
       required:
         - name
@@ -2498,20 +2597,6 @@ components:
       required:
         - plan
       type: object
-    GetRBACMatrixOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/GetRBACMatrixOutputBody.json
-        rbac:
-          $ref: "#/components/schemas/RbacMatrix"
-      required:
-        - rbac
-      type: object
     GetRunOutputBody:
       additionalProperties: false
       properties:
@@ -2683,38 +2768,6 @@ components:
         - createdAt
         - updatedAt
       type: object
-    GrantInputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/GrantInputBody.json
-        relation:
-          enum:
-            - view
-            - use
-            - provision
-          type: string
-      required:
-        - relation
-      type: object
-    GrantOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/GrantOutputBody.json
-        grant:
-          $ref: "#/components/schemas/Grant"
-      required:
-        - grant
-      type: object
     HelmSource:
       additionalProperties: false
       properties:
@@ -2732,6 +2785,1237 @@ components:
         - repoUrl
         - chart
         - version
+      type: object
+    IAMApplyOutcome:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMApplyOutcome.json
+        planHash:
+          type: string
+        projectionState:
+          type: string
+        revision:
+          format: int64
+          type: integer
+      required:
+        - revision
+        - planHash
+        - projectionState
+      type: object
+    IAMBundle:
+      additionalProperties: false
+      properties:
+        policies:
+          items:
+            $ref: "#/components/schemas/IAMPolicy"
+          type: array
+          nullable: true
+        resourcePolicies:
+          items:
+            $ref: "#/components/schemas/IAMResourcePolicy"
+          type: array
+          nullable: true
+        roleBindings:
+          items:
+            $ref: "#/components/schemas/IAMRoleBinding"
+          type: array
+          nullable: true
+        roles:
+          items:
+            $ref: "#/components/schemas/IAMRole"
+          type: array
+          nullable: true
+      type: object
+    IAMCapabilitySelector:
+      additionalProperties: false
+      properties:
+        apiGroup:
+          type: string
+        kind:
+          type: string
+        version:
+          type: string
+      required:
+        - apiGroup
+        - kind
+      type: object
+    IAMClusterAccessGrant:
+      additionalProperties: false
+      properties:
+        clusterId:
+          type: string
+        confirmedAt:
+          format: date-time
+          type: string
+        confirmedBy:
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        deactivatedAt:
+          format: date-time
+          type: string
+        id:
+          type: string
+        orgId:
+          type: string
+        profile:
+          type: string
+        proposedBy:
+          type: string
+        revision:
+          format: int64
+          type: integer
+        state:
+          type: string
+        teamId:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      required:
+        - id
+        - orgId
+        - clusterId
+        - teamId
+        - profile
+        - state
+        - revision
+        - createdAt
+        - updatedAt
+      type: object
+    IAMDependency:
+      additionalProperties: false
+      properties:
+        policy:
+          type: string
+        policyVersion:
+          format: int64
+          type: integer
+        role:
+          type: string
+        roleBinding:
+          type: string
+        roleBindingVersion:
+          format: int64
+          type: integer
+        roleVersion:
+          format: int64
+          type: integer
+        subjects:
+          items:
+            type: string
+          type: array
+          nullable: true
+      required:
+        - policy
+        - policyVersion
+        - role
+        - roleVersion
+        - roleBinding
+        - roleBindingVersion
+        - subjects
+      type: object
+    IAMDependencyImpact:
+      additionalProperties: false
+      properties:
+        after:
+          items:
+            $ref: "#/components/schemas/IAMDependency"
+          type: array
+          nullable: true
+        before:
+          items:
+            $ref: "#/components/schemas/IAMDependency"
+          type: array
+          nullable: true
+        document:
+          $ref: "#/components/schemas/IAMDocumentRef"
+      required:
+        - document
+      type: object
+    IAMDocumentChange:
+      additionalProperties: false
+      properties:
+        contentHash:
+          type: string
+        document:
+          $ref: "#/components/schemas/IAMDocumentRef"
+        operation:
+          type: string
+        ownership:
+          type: string
+        previousContentHash:
+          type: string
+        previousVersion:
+          format: int64
+          type: integer
+        version:
+          format: int64
+          type: integer
+      required:
+        - document
+        - operation
+      type: object
+    IAMDocumentRef:
+      additionalProperties: false
+      properties:
+        kind:
+          type: string
+        name:
+          type: string
+      required:
+        - kind
+        - name
+      type: object
+    IAMEffectiveEntry:
+      additionalProperties: false
+      properties:
+        action:
+          type: string
+        clusterId:
+          type: string
+        explanation:
+          $ref: "#/components/schemas/IAMExplanation"
+        publicationRequired:
+          type: boolean
+        resourceIrn:
+          type: string
+        subjectUserId:
+          type: string
+        wholeType:
+          type: boolean
+      required:
+        - subjectUserId
+        - action
+        - resourceIrn
+        - explanation
+      type: object
+    IAMEffectivePage:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMEffectivePage.json
+        entries:
+          items:
+            $ref: "#/components/schemas/IAMEffectiveEntry"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - entries
+      type: object
+    IAMExplanation:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMExplanation.json
+        allowed:
+          type: boolean
+        documentHash:
+          type: string
+        identityAllows:
+          items:
+            $ref: "#/components/schemas/IAMRelationshipProvenance"
+          type: array
+          nullable: true
+        identityDenies:
+          items:
+            $ref: "#/components/schemas/IAMRelationshipProvenance"
+          type: array
+          nullable: true
+        publicationHash:
+          type: string
+        publications:
+          items:
+            $ref: "#/components/schemas/IAMPublicationDecision"
+          type: array
+          nullable: true
+        reason:
+          type: string
+        selectorHash:
+          type: string
+      required:
+        - allowed
+        - reason
+        - documentHash
+        - selectorHash
+        - publicationHash
+      type: object
+    IAMGuardrailResult:
+      additionalProperties: false
+      properties:
+        allowed:
+          type: boolean
+        retainedAdministrators:
+          items:
+            type: string
+          type: array
+          nullable: true
+      required:
+        - allowed
+      type: object
+    IAMPlan:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMPlan.json
+        approvalRequired:
+          type: boolean
+        baseDocumentHash:
+          type: string
+        bundle:
+          $ref: "#/components/schemas/IAMBundle"
+        deletes:
+          items:
+            $ref: "#/components/schemas/IAMDocumentRef"
+          type: array
+          nullable: true
+        dependencyImpact:
+          items:
+            $ref: "#/components/schemas/IAMDependencyImpact"
+          type: array
+          nullable: true
+        documentChanges:
+          items:
+            $ref: "#/components/schemas/IAMDocumentChange"
+          type: array
+          nullable: true
+        documentHash:
+          type: string
+        expectedPolicySetRevision:
+          format: int64
+          type: integer
+        guardrail:
+          $ref: "#/components/schemas/IAMGuardrailResult"
+        orgId:
+          type: string
+        planHash:
+          type: string
+        publicationChanges:
+          items:
+            $ref: "#/components/schemas/IAMPublicationChange"
+          type: array
+          nullable: true
+        publicationHash:
+          type: string
+        relationships:
+          $ref: "#/components/schemas/IAMRelationshipDiffSummary"
+        resourceHash:
+          type: string
+        selectorHash:
+          type: string
+        sourceGenerationHash:
+          type: string
+        sourceGenerations:
+          additionalProperties:
+            type: string
+          type: object
+        warnings:
+          items:
+            type: string
+          type: array
+          nullable: true
+      required:
+        - orgId
+        - expectedPolicySetRevision
+        - bundle
+        - planHash
+        - baseDocumentHash
+        - documentHash
+        - selectorHash
+        - sourceGenerationHash
+        - resourceHash
+        - publicationHash
+        - documentChanges
+        - relationships
+        - approvalRequired
+        - guardrail
+      type: object
+    IAMPlanRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMPlanRequest.json
+        bundle:
+          $ref: "#/components/schemas/IAMBundle"
+        deletes:
+          items:
+            $ref: "#/components/schemas/IAMDocumentRef"
+          type: array
+          nullable: true
+        expectedRevision:
+          format: int64
+          type: integer
+        orgId:
+          type: string
+      required:
+        - orgId
+        - bundle
+      type: object
+    IAMPolicy:
+      additionalProperties: false
+      properties:
+        description:
+          type: string
+        displayName:
+          type: string
+        name:
+          type: string
+        orgId:
+          type: string
+        statements:
+          items:
+            $ref: "#/components/schemas/IAMStatement"
+          type: array
+          nullable: true
+      required:
+        - statements
+        - orgId
+        - name
+      type: object
+    IAMPolicyDetail:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMPolicyDetail.json
+        dependencies:
+          items:
+            $ref: "#/components/schemas/IAMDependency"
+          type: array
+          nullable: true
+        policy:
+          $ref: "#/components/schemas/IAMStoredPolicy"
+        versions:
+          $ref: "#/components/schemas/IAMVersionPage"
+      required:
+        - policy
+        - versions
+      type: object
+    IAMPolicyPage:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMPolicyPage.json
+        nextCursor:
+          type: string
+        policies:
+          items:
+            $ref: "#/components/schemas/IAMStoredPolicy"
+          type: array
+          nullable: true
+      required:
+        - policies
+      type: object
+    IAMProjectionStatus:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMProjectionStatus.json
+        appliedDocumentHash:
+          type: string
+        appliedPolicyRevision:
+          format: int64
+          type: integer
+        appliedPublicationHash:
+          type: string
+        appliedSelectorHash:
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        desiredDocumentHash:
+          type: string
+        desiredPolicyRevision:
+          format: int64
+          type: integer
+        desiredPublicationHash:
+          type: string
+        desiredSelectorHash:
+          type: string
+        lastAttemptAt:
+          format: date-time
+          type: string
+        lastError:
+          type: string
+        lastSuccessAt:
+          format: date-time
+          type: string
+        orgId:
+          type: string
+        retryCount:
+          format: int64
+          type: integer
+        state:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      required:
+        - orgId
+        - desiredPolicyRevision
+        - appliedPolicyRevision
+        - state
+        - retryCount
+        - createdAt
+        - updatedAt
+      type: object
+    IAMPublicationChange:
+      additionalProperties: false
+      properties:
+        after:
+          $ref: "#/components/schemas/IAMPublicationDecision"
+        before:
+          $ref: "#/components/schemas/IAMPublicationDecision"
+        operation:
+          type: string
+        parent:
+          $ref: "#/components/schemas/AuthzResourceRef"
+        resource:
+          $ref: "#/components/schemas/AuthzResourceRef"
+      required:
+        - resource
+        - parent
+        - operation
+      type: object
+    IAMPublicationDecision:
+      additionalProperties: false
+      properties:
+        edge:
+          $ref: "#/components/schemas/AuthzTuple"
+        organization:
+          $ref: "#/components/schemas/IAMPublicationLayerDecision"
+        ownership:
+          type: string
+        parent:
+          $ref: "#/components/schemas/AuthzResourceRef"
+        platform:
+          $ref: "#/components/schemas/IAMPublicationLayerDecision"
+        published:
+          type: boolean
+        resource:
+          $ref: "#/components/schemas/AuthzResourceRef"
+      required:
+        - resource
+        - parent
+        - ownership
+        - published
+        - organization
+        - platform
+      type: object
+    IAMPublicationLayerDecision:
+      additionalProperties: false
+      properties:
+        allows:
+          items:
+            $ref: "#/components/schemas/IAMPublicationProvenance"
+          type: array
+          nullable: true
+        denies:
+          items:
+            $ref: "#/components/schemas/IAMPublicationProvenance"
+          type: array
+          nullable: true
+      type: object
+    IAMPublicationProvenance:
+      additionalProperties: false
+      properties:
+        action:
+          type: string
+        effect:
+          type: string
+        resourcePolicy:
+          type: string
+        resourcePolicyVersion:
+          format: int64
+          type: integer
+        sid:
+          type: string
+      required:
+        - resourcePolicy
+        - resourcePolicyVersion
+        - sid
+        - effect
+        - action
+      type: object
+    IAMRelationshipDiffSummary:
+      additionalProperties: false
+      properties:
+        grant:
+          format: int64
+          type: integer
+        grantHash:
+          type: string
+        retract:
+          format: int64
+          type: integer
+        retractHash:
+          type: string
+      required:
+        - retract
+        - grant
+        - retractHash
+        - grantHash
+      type: object
+    IAMRelationshipProvenance:
+      additionalProperties: false
+      properties:
+        chain:
+          $ref: "#/components/schemas/IAMStatementProvenance"
+        relationship:
+          $ref: "#/components/schemas/AuthzTuple"
+        subject:
+          type: string
+      required:
+        - relationship
+        - subject
+        - chain
+      type: object
+    IAMResourcePolicy:
+      additionalProperties: false
+      properties:
+        description:
+          type: string
+        displayName:
+          type: string
+        name:
+          type: string
+        orgId:
+          type: string
+        statements:
+          items:
+            $ref: "#/components/schemas/IAMResourcePolicyStatement"
+          type: array
+          nullable: true
+      required:
+        - statements
+        - orgId
+        - name
+      type: object
+    IAMResourcePolicyDetail:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMResourcePolicyDetail.json
+        policy:
+          $ref: "#/components/schemas/IAMStoredResourcePolicy"
+        publications:
+          items:
+            $ref: "#/components/schemas/IAMPublicationDecision"
+          type: array
+          nullable: true
+        versions:
+          $ref: "#/components/schemas/IAMVersionPage"
+      required:
+        - policy
+        - versions
+      type: object
+    IAMResourcePolicyPage:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMResourcePolicyPage.json
+        nextCursor:
+          type: string
+        resourcePolicies:
+          items:
+            $ref: "#/components/schemas/IAMStoredResourcePolicy"
+          type: array
+          nullable: true
+      required:
+        - resourcePolicies
+      type: object
+    IAMResourcePolicyStatement:
+      additionalProperties: false
+      properties:
+        action:
+          type: string
+        clusterIds:
+          items:
+            type: string
+          type: array
+          nullable: true
+        effect:
+          type: string
+        resourceSelector:
+          $ref: "#/components/schemas/IAMResourceSelector"
+        resources:
+          items:
+            type: string
+          type: array
+          nullable: true
+        sid:
+          type: string
+      required:
+        - sid
+        - effect
+        - action
+      type: object
+    IAMResourceSelector:
+      additionalProperties: false
+      properties:
+        capabilityRef:
+          $ref: "#/components/schemas/IAMCapabilitySelector"
+        category:
+          type: string
+        clusterId:
+          type: string
+        resourceType:
+          type: string
+        source:
+          type: string
+        sourceId:
+          type: string
+        trustTier:
+          type: string
+      required:
+        - resourceType
+      type: object
+    IAMRole:
+      additionalProperties: false
+      properties:
+        description:
+          type: string
+        displayName:
+          type: string
+        name:
+          type: string
+        orgId:
+          type: string
+        policyRefs:
+          items:
+            type: string
+          type: array
+          nullable: true
+      required:
+        - policyRefs
+        - orgId
+        - name
+      type: object
+    IAMRoleBinding:
+      additionalProperties: false
+      properties:
+        description:
+          type: string
+        displayName:
+          type: string
+        name:
+          type: string
+        orgId:
+          type: string
+        roleRef:
+          type: string
+        subjects:
+          items:
+            $ref: "#/components/schemas/IAMSubject"
+          type: array
+          nullable: true
+      required:
+        - roleRef
+        - subjects
+        - orgId
+        - name
+      type: object
+    IAMRoleBindingDetail:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMRoleBindingDetail.json
+        binding:
+          $ref: "#/components/schemas/IAMStoredRoleBinding"
+        versions:
+          $ref: "#/components/schemas/IAMVersionPage"
+      required:
+        - binding
+        - versions
+      type: object
+    IAMRoleBindingPage:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMRoleBindingPage.json
+        nextCursor:
+          type: string
+        roleBindings:
+          items:
+            $ref: "#/components/schemas/IAMStoredRoleBinding"
+          type: array
+          nullable: true
+      required:
+        - roleBindings
+      type: object
+    IAMRoleDetail:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMRoleDetail.json
+        dependencies:
+          items:
+            $ref: "#/components/schemas/IAMDependency"
+          type: array
+          nullable: true
+        role:
+          $ref: "#/components/schemas/IAMStoredRole"
+        versions:
+          $ref: "#/components/schemas/IAMVersionPage"
+      required:
+        - role
+        - versions
+      type: object
+    IAMRolePage:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMRolePage.json
+        nextCursor:
+          type: string
+        roles:
+          items:
+            $ref: "#/components/schemas/IAMStoredRole"
+          type: array
+          nullable: true
+      required:
+        - roles
+      type: object
+    IAMSimulationRequest:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMSimulationRequest.json
+        action:
+          type: string
+        clusterId:
+          type: string
+        orgId:
+          type: string
+        proposed:
+          $ref: "#/components/schemas/IAMPlan"
+        resourceIrn:
+          type: string
+        subjectUserId:
+          type: string
+      required:
+        - orgId
+        - action
+        - resourceIrn
+      type: object
+    IAMStatement:
+      additionalProperties: false
+      properties:
+        actions:
+          items:
+            type: string
+          type: array
+          nullable: true
+        effect:
+          type: string
+        resourceSelector:
+          $ref: "#/components/schemas/IAMResourceSelector"
+        resources:
+          items:
+            type: string
+          type: array
+          nullable: true
+        sid:
+          type: string
+      required:
+        - sid
+        - effect
+        - actions
+      type: object
+    IAMStatementProvenance:
+      additionalProperties: false
+      properties:
+        action:
+          type: string
+        effect:
+          type: string
+        policy:
+          type: string
+        policyVersion:
+          format: int64
+          type: integer
+        resourceIrn:
+          type: string
+        role:
+          type: string
+        roleBinding:
+          type: string
+        roleBindingVersion:
+          format: int64
+          type: integer
+        roleVersion:
+          format: int64
+          type: integer
+        selectionHash:
+          type: string
+        sid:
+          type: string
+      required:
+        - roleBinding
+        - roleBindingVersion
+        - role
+        - roleVersion
+        - policy
+        - policyVersion
+        - sid
+        - effect
+        - action
+        - resourceIrn
+        - selectionHash
+      type: object
+    IAMStoredPolicy:
+      additionalProperties: false
+      properties:
+        activeVersion:
+          format: int64
+          type: integer
+        contentHash:
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        defaultDefinitionVersion:
+          format: int64
+          type: integer
+        deletedAt:
+          format: date-time
+          type: string
+        id:
+          type: string
+        origin:
+          type: string
+        policy:
+          $ref: "#/components/schemas/IAMPolicy"
+        resolutionHash:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      required:
+        - id
+        - policy
+        - origin
+        - activeVersion
+        - contentHash
+        - createdAt
+        - updatedAt
+      type: object
+    IAMStoredPolicyVersion:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMStoredPolicyVersion.json
+        metadata:
+          $ref: "#/components/schemas/IAMVersionMetadata"
+        origin:
+          type: string
+        policy:
+          $ref: "#/components/schemas/IAMPolicy"
+      required:
+        - policy
+        - origin
+        - metadata
+      type: object
+    IAMStoredResourcePolicy:
+      additionalProperties: false
+      properties:
+        activeVersion:
+          format: int64
+          type: integer
+        contentHash:
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        defaultDefinitionVersion:
+          format: int64
+          type: integer
+        deletedAt:
+          format: date-time
+          type: string
+        id:
+          type: string
+        origin:
+          type: string
+        ownership:
+          type: string
+        policy:
+          $ref: "#/components/schemas/IAMResourcePolicy"
+        resolutionHash:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      required:
+        - id
+        - policy
+        - ownership
+        - origin
+        - activeVersion
+        - contentHash
+        - createdAt
+        - updatedAt
+      type: object
+    IAMStoredResourcePolicyVersion:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMStoredResourcePolicyVersion.json
+        metadata:
+          $ref: "#/components/schemas/IAMVersionMetadata"
+        origin:
+          type: string
+        ownership:
+          type: string
+        policy:
+          $ref: "#/components/schemas/IAMResourcePolicy"
+      required:
+        - policy
+        - origin
+        - ownership
+        - metadata
+      type: object
+    IAMStoredRole:
+      additionalProperties: false
+      properties:
+        activeVersion:
+          format: int64
+          type: integer
+        contentHash:
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        defaultDefinitionVersion:
+          format: int64
+          type: integer
+        deletedAt:
+          format: date-time
+          type: string
+        id:
+          type: string
+        origin:
+          type: string
+        role:
+          $ref: "#/components/schemas/IAMRole"
+        updatedAt:
+          format: date-time
+          type: string
+      required:
+        - id
+        - role
+        - origin
+        - activeVersion
+        - contentHash
+        - createdAt
+        - updatedAt
+      type: object
+    IAMStoredRoleBinding:
+      additionalProperties: false
+      properties:
+        active:
+          type: boolean
+        activeVersion:
+          format: int64
+          type: integer
+        binding:
+          $ref: "#/components/schemas/IAMRoleBinding"
+        contentHash:
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        defaultDefinitionVersion:
+          format: int64
+          type: integer
+        deletedAt:
+          format: date-time
+          type: string
+        id:
+          type: string
+        origin:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      required:
+        - id
+        - binding
+        - origin
+        - activeVersion
+        - active
+        - contentHash
+        - createdAt
+        - updatedAt
+      type: object
+    IAMStoredRoleBindingVersion:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMStoredRoleBindingVersion.json
+        binding:
+          $ref: "#/components/schemas/IAMRoleBinding"
+        metadata:
+          $ref: "#/components/schemas/IAMVersionMetadata"
+        origin:
+          type: string
+      required:
+        - binding
+        - origin
+        - metadata
+      type: object
+    IAMStoredRoleVersion:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMStoredRoleVersion.json
+        metadata:
+          $ref: "#/components/schemas/IAMVersionMetadata"
+        origin:
+          type: string
+        role:
+          $ref: "#/components/schemas/IAMRole"
+      required:
+        - role
+        - origin
+        - metadata
+      type: object
+    IAMSubject:
+      additionalProperties: false
+      properties:
+        kind:
+          type: string
+        name:
+          type: string
+      required:
+        - kind
+        - name
+      type: object
+    IAMVersionMetadata:
+      additionalProperties: false
+      properties:
+        actor:
+          type: string
+        contentHash:
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        rawFormat:
+          type: string
+        resolutionHash:
+          type: string
+        source:
+          type: string
+        sourceGenerations:
+          additionalProperties:
+            type: string
+          type: object
+        version:
+          format: int64
+          type: integer
+      required:
+        - version
+        - contentHash
+        - createdAt
+      type: object
+    IAMVersionPage:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/IAMVersionPage.json
+        nextCursor:
+          type: string
+        versions:
+          items:
+            $ref: "#/components/schemas/IAMVersionMetadata"
+          type: array
+          nullable: true
+      required:
+        - versions
       type: object
     IdPClaimMapping:
       additionalProperties: false
@@ -2974,17 +4258,6 @@ components:
         - createdAt
         - updatedAt
       type: object
-    Item:
-      additionalProperties: false
-      properties:
-        clusterId:
-          type: string
-        orgId:
-          minLength: 1
-          type: string
-      required:
-        - orgId
-      type: object
     ItemOutputBody:
       additionalProperties: false
       properties:
@@ -3108,40 +4381,6 @@ components:
         - uid
         - url
       type: object
-    ListAccountsOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListAccountsOutputBody.json
-        accounts:
-          items:
-            $ref: "#/components/schemas/CloudAccount"
-          type: array
-          nullable: true
-      required:
-        - accounts
-      type: object
-    ListAddonsOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListAddonsOutputBody.json
-        addons:
-          items:
-            $ref: "#/components/schemas/AddonView"
-          type: array
-          nullable: true
-      required:
-        - addons
-      type: object
     ListBrokeredIdPsOutputBody:
       additionalProperties: false
       properties:
@@ -3176,78 +4415,6 @@ components:
       required:
         - capabilities
       type: object
-    ListCatalogOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListCatalogOutputBody.json
-        items:
-          items:
-            $ref: "#/components/schemas/ItemView"
-          type: array
-          nullable: true
-        total:
-          format: int64
-          type: integer
-      required:
-        - items
-        - total
-      type: object
-    ListChannelsOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListChannelsOutputBody.json
-        channels:
-          items:
-            $ref: "#/components/schemas/AgentChannel"
-          type: array
-          nullable: true
-      required:
-        - channels
-      type: object
-    ListClusterSetsOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListClusterSetsOutputBody.json
-        clusterSets:
-          items:
-            $ref: "#/components/schemas/ClusterSet"
-          type: array
-          nullable: true
-      required:
-        - clusterSets
-      type: object
-    ListClustersOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListClustersOutputBody.json
-        clusters:
-          items:
-            $ref: "#/components/schemas/Cluster"
-          type: array
-          nullable: true
-      required:
-        - clusters
-      type: object
     ListConnectionsOutputBody:
       additionalProperties: false
       properties:
@@ -3271,23 +4438,6 @@ components:
         - connections
         - providers
       type: object
-    ListDriftOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListDriftOutputBody.json
-        driftEvents:
-          items:
-            $ref: "#/components/schemas/DriftEvent"
-          type: array
-          nullable: true
-      required:
-        - driftEvents
-      type: object
     ListEventsOutputBody:
       additionalProperties: false
       properties:
@@ -3306,23 +4456,6 @@ components:
           type: string
       required:
         - events
-      type: object
-    ListExemptionsOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListExemptionsOutputBody.json
-        exemptions:
-          items:
-            $ref: "#/components/schemas/Exemption"
-          type: array
-          nullable: true
-      required:
-        - exemptions
       type: object
     ListFlagsOutputBody:
       additionalProperties: false
@@ -3409,23 +4542,6 @@ components:
       required:
         - members
       type: object
-    ListOrgVisibilityOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListOrgVisibilityOutputBody.json
-        items:
-          items:
-            $ref: "#/components/schemas/OrgVisibilityEntry"
-          type: array
-          nullable: true
-      required:
-        - items
-      type: object
     ListOutputBody:
       additionalProperties: false
       properties:
@@ -3435,40 +4551,6 @@ components:
           readOnly: true
           type: string
           example: https://example.com/schemas/ListOutputBody.json
-        approvals:
-          items:
-            $ref: "#/components/schemas/ApprovalRequest"
-          type: array
-          nullable: true
-      required:
-        - approvals
-      type: object
-    ListOutputBody1:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListOutputBody1.json
-        instances:
-          items:
-            $ref: "#/components/schemas/InstanceView"
-          type: array
-          nullable: true
-      required:
-        - instances
-      type: object
-    ListOutputBody2:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListOutputBody2.json
         resources:
           items:
             $ref: "#/components/schemas/ResourceView"
@@ -3476,125 +4558,6 @@ components:
           nullable: true
       required:
         - resources
-      type: object
-    ListOutputBody3:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListOutputBody3.json
-        repos:
-          items:
-            $ref: "#/components/schemas/TenantGitRepo"
-          type: array
-          nullable: true
-      required:
-        - repos
-      type: object
-    ListOutputBody4:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListOutputBody4.json
-        targets:
-          items:
-            $ref: "#/components/schemas/Target"
-          type: array
-          nullable: true
-      required:
-        - targets
-      type: object
-    ListOutputBody5:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListOutputBody5.json
-        endpoints:
-          items:
-            $ref: "#/components/schemas/NotificationEndpoint"
-          type: array
-          nullable: true
-      required:
-        - endpoints
-      type: object
-    ListOutputBody6:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListOutputBody6.json
-        stores:
-          items:
-            $ref: "#/components/schemas/SecretStore"
-          type: array
-          nullable: true
-      required:
-        - stores
-      type: object
-    ListOutputBody7:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListOutputBody7.json
-        extensions:
-          items:
-            $ref: "#/components/schemas/Extension"
-          type: array
-          nullable: true
-      required:
-        - extensions
-      type: object
-    ListPackAssignmentsOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListPackAssignmentsOutputBody.json
-        assignments:
-          items:
-            $ref: "#/components/schemas/PolicyAssignment"
-          type: array
-          nullable: true
-      required:
-        - assignments
-      type: object
-    ListPacksOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListPacksOutputBody.json
-        packs:
-          items:
-            $ref: "#/components/schemas/PolicyPack"
-          type: array
-          nullable: true
-      required:
-        - packs
       type: object
     ListPlatformAdminsOutputBody:
       additionalProperties: false
@@ -3613,57 +4576,6 @@ components:
       required:
         - admins
       type: object
-    ListPoliciesOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListPoliciesOutputBody.json
-        policies:
-          items:
-            $ref: "#/components/schemas/Policy"
-          type: array
-          nullable: true
-      required:
-        - policies
-      type: object
-    ListRolesOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListRolesOutputBody.json
-        roles:
-          items:
-            $ref: "#/components/schemas/Role"
-          type: array
-          nullable: true
-      required:
-        - roles
-      type: object
-    ListRolloutsOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListRolloutsOutputBody.json
-        rollouts:
-          items:
-            $ref: "#/components/schemas/Rollout"
-          type: array
-          nullable: true
-      required:
-        - rollouts
-      type: object
     ListTeamsOutputBody:
       additionalProperties: false
       properties:
@@ -3675,28 +4587,11 @@ components:
           example: https://example.com/schemas/ListTeamsOutputBody.json
         teams:
           items:
-            $ref: "#/components/schemas/Team"
+            $ref: "#/components/schemas/TeamView"
           type: array
           nullable: true
       required:
         - teams
-      type: object
-    ListTemplatesOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListTemplatesOutputBody.json
-        templates:
-          items:
-            $ref: "#/components/schemas/TemplateSummary"
-          type: array
-          nullable: true
-      required:
-        - templates
       type: object
     ListTenantsOutputBody:
       additionalProperties: false
@@ -3732,40 +4627,6 @@ components:
       required:
         - tokens
       type: object
-    ListUiOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListUiOutputBody.json
-        extensions:
-          items:
-            $ref: "#/components/schemas/UiExtensionRemote"
-          type: array
-          nullable: true
-      required:
-        - extensions
-      type: object
-    ListZonesOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/ListZonesOutputBody.json
-        zones:
-          items:
-            $ref: "#/components/schemas/TenantZone"
-          type: array
-          nullable: true
-      required:
-        - zones
-      type: object
     ManifestSource:
       additionalProperties: false
       properties:
@@ -3782,15 +4643,12 @@ components:
           type: string
         email:
           type: string
-        role:
-          type: string
         userId:
           type: string
       required:
         - userId
         - email
         - displayName
-        - role
       type: object
     MembersOutputBody:
       additionalProperties: false
@@ -3989,11 +4847,6 @@ components:
           type: string
         email:
           type: string
-        roles:
-          items:
-            type: string
-          type: array
-          nullable: true
         teams:
           items:
             type: string
@@ -4005,46 +4858,7 @@ components:
         - userId
         - email
         - displayName
-        - roles
         - teams
-      type: object
-    OrgVisibilityEntry:
-      additionalProperties: false
-      properties:
-        displayName:
-          type: string
-        itemId:
-          type: string
-        name:
-          type: string
-        orgHidden:
-          type: boolean
-        platformHidden:
-          type: boolean
-        visible:
-          type: boolean
-      required:
-        - itemId
-        - name
-        - displayName
-        - visible
-        - orgHidden
-        - platformHidden
-      type: object
-    OrgVisibilityInputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/OrgVisibilityInputBody.json
-        visible:
-          description: false hides the item for this org; true shows it (subject to platform rules)
-          type: boolean
-      required:
-        - visible
       type: object
     Organization:
       additionalProperties: false
@@ -4134,40 +4948,6 @@ components:
       required:
         - package
         - versionRange
-      type: object
-    Permission:
-      additionalProperties: false
-      properties:
-        description:
-          type: string
-        domain:
-          type: string
-        name:
-          type: string
-        slug:
-          type: string
-      required:
-        - slug
-        - name
-        - description
-        - domain
-      type: object
-    PermissionCatalogOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/PermissionCatalogOutputBody.json
-        permissions:
-          items:
-            $ref: "#/components/schemas/Permission"
-          type: array
-          nullable: true
-      required:
-        - permissions
       type: object
     PinInputBody:
       additionalProperties: false
@@ -4796,46 +5576,12 @@ components:
           readOnly: true
           type: string
           example: https://example.com/schemas/PutMemberInputBody.json
-        roleId:
-          description: Org role to grant (roles.id or built-in role name)
-          type: string
-      required:
-        - roleId
-      type: object
-    PutRBACMappingsInputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/PutRBACMappingsInputBody.json
-        mappings:
-          description: Declarative team→roleId set; applied atomically
+        teams:
+          description: Optional active teams to add without replacing existing memberships
           items:
-            $ref: "#/components/schemas/TeamRoleMapping"
+            type: string
           type: array
           nullable: true
-      required:
-        - mappings
-      type: object
-    PutRBACMappingsOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/PutRBACMappingsOutputBody.json
-        changes:
-          items:
-            $ref: "#/components/schemas/TeamRoleChange"
-          type: array
-          nullable: true
-      required:
-        - changes
       type: object
     RBACRule:
       additionalProperties: false
@@ -4859,69 +5605,6 @@ components:
         - apiGroups
         - resources
         - verbs
-      type: object
-    RbacClusterRole:
-      additionalProperties: false
-      properties:
-        description:
-          type: string
-        kind:
-          type: string
-        name:
-          type: string
-      required:
-        - name
-        - kind
-        - description
-      type: object
-    RbacGroup:
-      additionalProperties: false
-      properties:
-        memberCount:
-          format: int64
-          type: integer
-        path:
-          type: string
-        team:
-          type: string
-      required:
-        - path
-        - team
-        - memberCount
-      type: object
-    RbacMapping:
-      additionalProperties: false
-      properties:
-        clusterRole:
-          type: string
-        groupPath:
-          type: string
-      required:
-        - groupPath
-        - clusterRole
-      type: object
-    RbacMatrix:
-      additionalProperties: false
-      properties:
-        groups:
-          items:
-            $ref: "#/components/schemas/RbacGroup"
-          type: array
-          nullable: true
-        mappings:
-          items:
-            $ref: "#/components/schemas/RbacMapping"
-          type: array
-          nullable: true
-        roles:
-          items:
-            $ref: "#/components/schemas/RbacClusterRole"
-          type: array
-          nullable: true
-      required:
-        - groups
-        - roles
-        - mappings
       type: object
     Readiness:
       additionalProperties: false
@@ -5358,77 +6041,6 @@ components:
       required:
         - run
       type: object
-    Role:
-      additionalProperties: false
-      properties:
-        builtin:
-          type: boolean
-        createdAt:
-          format: date-time
-          type: string
-        description:
-          type: string
-        displayName:
-          type: string
-        id:
-          type: string
-        name:
-          type: string
-        orgId:
-          type: string
-        permissions:
-          items:
-            type: string
-          type: array
-          nullable: true
-        updatedAt:
-          format: date-time
-          type: string
-      required:
-        - id
-        - orgId
-        - name
-        - displayName
-        - description
-        - builtin
-        - permissions
-        - createdAt
-        - updatedAt
-      type: object
-    RoleOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/RoleOutputBody.json
-        role:
-          $ref: "#/components/schemas/Role"
-      required:
-        - role
-      type: object
-    RolePatch:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/RolePatch.json
-        description:
-          type: string
-        displayName:
-          type: string
-        name:
-          type: string
-        permissions:
-          items:
-            type: string
-          type: array
-      type: object
     RollbackInputBody:
       additionalProperties: false
       properties:
@@ -5782,23 +6394,6 @@ components:
         - logs
         - artifacts
       type: object
-    RunListOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/RunListOutputBody.json
-        runs:
-          items:
-            $ref: "#/components/schemas/Run"
-          type: array
-          nullable: true
-      required:
-        - runs
-      type: object
     RunOutputBody:
       additionalProperties: false
       properties:
@@ -5994,6 +6589,506 @@ components:
           nullable: true
       required:
         - permissions
+      type: object
+    SemanticAccountListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticAccountListOutputBody.json
+        accounts:
+          items:
+            $ref: "#/components/schemas/CloudAccount"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - accounts
+      type: object
+    SemanticAddonListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticAddonListOutputBody.json
+        addons:
+          items:
+            $ref: "#/components/schemas/AddonView"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - addons
+      type: object
+    SemanticApprovalListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticApprovalListOutputBody.json
+        approvals:
+          items:
+            $ref: "#/components/schemas/ApprovalRequest"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - approvals
+      type: object
+    SemanticAssignmentListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticAssignmentListOutputBody.json
+        assignments:
+          items:
+            $ref: "#/components/schemas/PolicyAssignment"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - assignments
+      type: object
+    SemanticChannelListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticChannelListOutputBody.json
+        channels:
+          items:
+            $ref: "#/components/schemas/AgentChannel"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - channels
+      type: object
+    SemanticClusterListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticClusterListOutputBody.json
+        clusters:
+          items:
+            $ref: "#/components/schemas/Cluster"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - clusters
+      type: object
+    SemanticDriftListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticDriftListOutputBody.json
+        driftEvents:
+          items:
+            $ref: "#/components/schemas/DriftEvent"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - driftEvents
+      type: object
+    SemanticExemptionListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticExemptionListOutputBody.json
+        exemptions:
+          items:
+            $ref: "#/components/schemas/Exemption"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - exemptions
+      type: object
+    SemanticExtensionListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticExtensionListOutputBody.json
+        extensions:
+          items:
+            $ref: "#/components/schemas/Extension"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - extensions
+      type: object
+    SemanticGitRepoListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticGitRepoListOutputBody.json
+        nextCursor:
+          type: string
+        repos:
+          items:
+            $ref: "#/components/schemas/TenantGitRepo"
+          type: array
+          nullable: true
+      required:
+        - repos
+      type: object
+    SemanticListCatalogOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticListCatalogOutputBody.json
+        items:
+          items:
+            $ref: "#/components/schemas/ItemView"
+          type: array
+          nullable: true
+        narrowed:
+          type: boolean
+        nextOffset:
+          format: int64
+          type: integer
+      required:
+        - items
+      type: object
+    SemanticListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticListOutputBody.json
+        instances:
+          items:
+            $ref: "#/components/schemas/InstanceView"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - instances
+      type: object
+    SemanticListOutputBody1:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticListOutputBody1.json
+        nextCursor:
+          type: string
+        targets:
+          items:
+            $ref: "#/components/schemas/Target"
+          type: array
+          nullable: true
+      required:
+        - targets
+      type: object
+    SemanticListTemplatesOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticListTemplatesOutputBody.json
+        narrowed:
+          type: boolean
+        nextOffset:
+          format: int64
+          type: integer
+        templates:
+          items:
+            $ref: "#/components/schemas/TemplateSummary"
+          type: array
+          nullable: true
+      required:
+        - templates
+      type: object
+    SemanticMembersOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticMembersOutputBody.json
+        clusters:
+          items:
+            $ref: "#/components/schemas/Cluster"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - clusters
+      type: object
+    SemanticNotificationListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticNotificationListOutputBody.json
+        endpoints:
+          items:
+            $ref: "#/components/schemas/NotificationEndpoint"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - endpoints
+      type: object
+    SemanticPackListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticPackListOutputBody.json
+        nextCursor:
+          type: string
+        packs:
+          items:
+            $ref: "#/components/schemas/PolicyPack"
+          type: array
+          nullable: true
+      required:
+        - packs
+      type: object
+    SemanticPolicyListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticPolicyListOutputBody.json
+        nextCursor:
+          type: string
+        policies:
+          items:
+            $ref: "#/components/schemas/Policy"
+          type: array
+          nullable: true
+      required:
+        - policies
+      type: object
+    SemanticRolloutListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticRolloutListOutputBody.json
+        nextCursor:
+          type: string
+        rollouts:
+          items:
+            $ref: "#/components/schemas/Rollout"
+          type: array
+          nullable: true
+      required:
+        - rollouts
+      type: object
+    SemanticRunListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticRunListOutputBody.json
+        nextCursor:
+          type: string
+        runs:
+          items:
+            $ref: "#/components/schemas/Run"
+          type: array
+          nullable: true
+      required:
+        - runs
+      type: object
+    SemanticSecretStoreListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticSecretStoreListOutputBody.json
+        nextCursor:
+          type: string
+        stores:
+          items:
+            $ref: "#/components/schemas/SecretStore"
+          type: array
+          nullable: true
+      required:
+        - stores
+      type: object
+    SemanticSetListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticSetListOutputBody.json
+        clusterSets:
+          items:
+            $ref: "#/components/schemas/ClusterSet"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - clusterSets
+      type: object
+    SemanticSuiteListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticSuiteListOutputBody.json
+        nextCursor:
+          type: string
+        suites:
+          items:
+            $ref: "#/components/schemas/SuiteRelease"
+          type: array
+          nullable: true
+      required:
+        - suites
+      type: object
+    SemanticTargetsOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticTargetsOutputBody.json
+        nextCursor:
+          type: string
+        targets:
+          items:
+            $ref: "#/components/schemas/RolloutTarget"
+          type: array
+          nullable: true
+      required:
+        - targets
+      type: object
+    SemanticUIListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticUIListOutputBody.json
+        extensions:
+          items:
+            $ref: "#/components/schemas/UiExtensionRemote"
+          type: array
+          nullable: true
+        nextCursor:
+          type: string
+      required:
+        - extensions
+      type: object
+    SemanticZoneListOutputBody:
+      additionalProperties: false
+      properties:
+        $schema:
+          description: A URL to the JSON Schema for this object.
+          format: uri
+          readOnly: true
+          type: string
+          example: https://example.com/schemas/SemanticZoneListOutputBody.json
+        nextCursor:
+          type: string
+        zones:
+          items:
+            $ref: "#/components/schemas/TenantZone"
+          type: array
+          nullable: true
+      required:
+        - zones
       type: object
     ServiceScopes:
       additionalProperties: false
@@ -6213,21 +7308,6 @@ components:
       required:
         - sources
       type: object
-    SourceOrgVisibilityInputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/SourceOrgVisibilityInputBody.json
-        visible:
-          description: false hides the item for this org; true shows it (subject to platform rules)
-          type: boolean
-      required:
-        - visible
-      type: object
     SourcePinInputBody:
       additionalProperties: false
       properties:
@@ -6242,23 +7322,6 @@ components:
           type: string
       required:
         - version
-      type: object
-    SourceVisibilityInputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/SourceVisibilityInputBody.json
-        rules:
-          items:
-            $ref: "#/components/schemas/Item"
-          type: array
-          nullable: true
-      required:
-        - rules
       type: object
     StatusOutputBody:
       additionalProperties: false
@@ -6522,23 +7585,6 @@ components:
         - digest
         - profile
       type: object
-    SuiteListOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/SuiteListOutputBody.json
-        suites:
-          items:
-            $ref: "#/components/schemas/SuiteRelease"
-          type: array
-          nullable: true
-      required:
-        - suites
-      type: object
     SuitePreview:
       additionalProperties: false
       properties:
@@ -6787,7 +7833,7 @@ components:
         - kind
         - id
       type: object
-    TargetsOutputBody:
+    TeamOutputBody:
       additionalProperties: false
       properties:
         $schema:
@@ -6795,16 +7841,13 @@ components:
           format: uri
           readOnly: true
           type: string
-          example: https://example.com/schemas/TargetsOutputBody.json
-        targets:
-          items:
-            $ref: "#/components/schemas/RolloutTarget"
-          type: array
-          nullable: true
+          example: https://example.com/schemas/TeamOutputBody.json
+        team:
+          $ref: "#/components/schemas/TeamView"
       required:
-        - targets
+        - team
       type: object
-    Team:
+    TeamView:
       additionalProperties: false
       properties:
         createdAt:
@@ -6820,73 +7863,13 @@ components:
           type: string
         orgId:
           type: string
-        roleId:
-          type: string
-        roleName:
-          type: string
       required:
         - id
         - orgId
         - name
         - displayName
-        - roleId
-        - roleName
         - keycloakGroupPath
         - createdAt
-      type: object
-    TeamOutputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/TeamOutputBody.json
-        team:
-          $ref: "#/components/schemas/Team"
-      required:
-        - team
-      type: object
-    TeamRoleChange:
-      additionalProperties: false
-      properties:
-        name:
-          type: string
-        newPermissions:
-          items:
-            type: string
-          type: array
-          nullable: true
-        newRoleId:
-          type: string
-        oldPermissions:
-          items:
-            type: string
-          type: array
-          nullable: true
-        oldRoleId:
-          type: string
-        teamId:
-          type: string
-      required:
-        - teamId
-        - name
-        - oldRoleId
-        - oldPermissions
-        - newRoleId
-        - newPermissions
-      type: object
-    TeamRoleMapping:
-      additionalProperties: false
-      properties:
-        roleId:
-          type: string
-        team:
-          type: string
-      required:
-        - team
-        - roleId
       type: object
     TemplateDetail:
       additionalProperties: false
@@ -7103,7 +8086,7 @@ components:
           $ref: "#/components/schemas/Organization"
         teams:
           items:
-            $ref: "#/components/schemas/Team"
+            $ref: "#/components/schemas/TeamView"
           type: array
           nullable: true
       required:
@@ -7850,23 +8833,6 @@ components:
       required:
         - gate
       type: object
-    VisibilityInputBody:
-      additionalProperties: false
-      properties:
-        $schema:
-          description: A URL to the JSON Schema for this object.
-          format: uri
-          readOnly: true
-          type: string
-          example: https://example.com/schemas/VisibilityInputBody.json
-        rules:
-          items:
-            $ref: "#/components/schemas/Item"
-          type: array
-          nullable: true
-      required:
-        - rules
-      type: object
     WebhookOutputBody:
       additionalProperties: false
       properties:
@@ -7955,7 +8921,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: List catalog source health and last-good snapshots (platform engineer)
+      summary: List catalog source health
   /api/v1/admin/catalog/sync:
     post:
       operationId: syncCatalog
@@ -7974,119 +8940,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Sync trusted catalog sources independently (platform engineer)
-  /api/v1/admin/catalog/{item}/visibility:
-    put:
-      operationId: setCatalogVisibility
-      parameters:
-        - in: path
-          name: item
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/VisibilityInputBody"
-        required: true
-      responses:
-        "204":
-          description: No Content
-        "401":
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Unauthorized
-        "403":
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Forbidden
-        "404":
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Not Found
-        "422":
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Unprocessable Entity
-        "500":
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Internal Server Error
-      security:
-        - bearer: []
-      summary: Set per-tenant/cluster visibility rules (platform engineer)
-  /api/v1/admin/catalog/{source}/{name}/visibility:
-    put:
-      operationId: setSourceCatalogVisibility
-      parameters:
-        - in: path
-          name: source
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: name
-          required: true
-          schema:
-            type: string
-        - explode: false
-          in: query
-          name: cluster
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/SourceVisibilityInputBody"
-        required: true
-      responses:
-        "204":
-          description: No Content
-        "401":
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Unauthorized
-        "403":
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Forbidden
-        "404":
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Not Found
-        "422":
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Unprocessable Entity
-        "500":
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Internal Server Error
-      security:
-        - bearer: []
-      summary: Set visibility for a source-qualified item (platform engineer)
+      summary: Sync trusted catalog sources
   /api/v1/admin/templates/sources:
     get:
       operationId: listTemplateSources
@@ -8105,7 +8959,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: List template source health and last-good snapshots (platform engineer)
+      summary: List template source health
   /api/v1/admin/templates/sync:
     post:
       operationId: syncTemplates
@@ -8124,7 +8978,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Sync trusted template sources independently (platform engineer)
+      summary: Sync trusted template sources
   /api/v1/approvals/inbox:
     get:
       operationId: inboxApprovals
@@ -8684,12 +9538,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListChannelsOutputBody"
+                $ref: "#/components/schemas/SemanticChannelListOutputBody"
           description: OK
         default:
           content:
@@ -8764,26 +9633,37 @@ paths:
           required: true
           schema:
             type: string
-        - description: Filter by state (pending|approved|rejected|cancelled|expired)
-          explode: false
+        - explode: false
           in: query
           name: state
           schema:
-            description: Filter by state (pending|approved|rejected|cancelled|expired)
             type: string
-        - description: Pass 'me' for the caller's own requests (inbox filter)
-          explode: false
+        - explode: false
           in: query
           name: requester
           schema:
-            description: Pass 'me' for the caller's own requests (inbox filter)
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
             type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListOutputBody"
+                $ref: "#/components/schemas/SemanticApprovalListOutputBody"
           description: OK
         default:
           content:
@@ -9396,12 +10276,12 @@ paths:
           schema:
             description: Cluster ID; intersects discovered capabilities
             type: string
-        - description: Free-text search over name, display name, and description
+        - description: Free-text search
           explode: false
           in: query
           name: q
           schema:
-            description: Free-text search over name, display name, and description
+            description: Free-text search
             type: string
         - description: Filter by item kind
           explode: false
@@ -9413,7 +10293,6 @@ paths:
               - curated
               - discovered
               - platform
-              - template
             type: string
         - description: Filter by server-assigned source ID
           explode: false
@@ -9433,43 +10312,45 @@ paths:
               - reviewed
               - experimental
             type: string
-        - description: Filter by package category (discovered projections have no category)
+        - description: Filter by package category
           explode: false
           in: query
           name: category
           schema:
-            description: Filter by package category (discovered projections have no category)
+            description: Filter by package category
             type: string
-        - description: Sort order (whitelisted server-side)
+        - description: Sort order
           explode: false
           in: query
           name: sort
           schema:
             default: name
-            description: Sort order (whitelisted server-side)
+            description: Sort order
             enum:
               - name
               - name-desc
               - newest
               - oldest
             type: string
-        - description: Page size; 0 returns all matches
+        - description: Candidate page size
           explode: false
           in: query
           name: limit
           schema:
-            description: Page size; 0 returns all matches
+            default: 50
+            description: Candidate page size
             format: int64
-            maximum: 200
-            minimum: 0
+            maximum: 100
+            minimum: 1
             type: integer
-        - description: Page offset into the filtered, sorted result
+        - description: Candidate page offset
           explode: false
           in: query
           name: offset
           schema:
-            description: Page offset into the filtered, sorted result
+            description: Candidate page offset
             format: int64
+            maximum: 10000
             minimum: 0
             type: integer
       responses:
@@ -9477,7 +10358,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListCatalogOutputBody"
+                $ref: "#/components/schemas/SemanticListCatalogOutputBody"
           description: OK
         default:
           content:
@@ -9487,106 +10368,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: List catalog items visible to the tenant (optionally per cluster)
-  /api/v1/tenants/{org}/catalog-visibility:
-    get:
-      operationId: listCatalogVisibility
-      parameters:
-        - in: path
-          name: org
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ListOrgVisibilityOutputBody"
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Error
-      security:
-        - bearer: []
-      summary: List effective catalog visibility for the tenant (platform rule AND org overlay)
-  /api/v1/tenants/{org}/catalog-visibility/{item}:
-    put:
-      operationId: setCatalogOrgVisibility
-      parameters:
-        - in: path
-          name: org
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: item
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/OrgVisibilityInputBody"
-        required: true
-      responses:
-        "204":
-          description: No Content
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Error
-      security:
-        - bearer: []
-      summary: Set the org-level visibility overlay for one catalog item (org admin)
-  /api/v1/tenants/{org}/catalog-visibility/{source}/{name}:
-    put:
-      operationId: setSourceCatalogOrgVisibility
-      parameters:
-        - in: path
-          name: org
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: source
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: name
-          required: true
-          schema:
-            type: string
-        - explode: false
-          in: query
-          name: cluster
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/SourceOrgVisibilityInputBody"
-        required: true
-      responses:
-        "204":
-          description: No Content
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Error
-      security:
-        - bearer: []
-      summary: Set org visibility for a source-qualified item
+      summary: List semantically authorized catalog items
   /api/v1/tenants/{org}/catalog/{item}:
     get:
       operationId: getCatalogItem
@@ -9621,7 +10403,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Get a catalog item with schema, UI hints, and versions
+      summary: Get a semantically authorized catalog item
   /api/v1/tenants/{org}/catalog/{item}/pin:
     delete:
       operationId: unpinCatalogVersion
@@ -9652,7 +10434,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Remove the tenant's version pin
+      summary: Remove an authorized catalog version pin
     put:
       operationId: pinCatalogVersion
       parameters:
@@ -9683,7 +10465,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Pin the tenant to a catalog item version
+      summary: Pin an authorized catalog item version
   /api/v1/tenants/{org}/catalog/{source}/{name}:
     get:
       operationId: getSourceCatalogItem
@@ -9805,19 +10587,32 @@ paths:
     get:
       operationId: listCloudAccounts
       parameters:
-        - description: Tenant slug
-          in: path
+        - in: path
           name: org
           required: true
           schema:
-            description: Tenant slug
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
             type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListAccountsOutputBody"
+                $ref: "#/components/schemas/SemanticAccountListOutputBody"
           description: OK
         default:
           content:
@@ -9995,12 +10790,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListClusterSetsOutputBody"
+                $ref: "#/components/schemas/SemanticSetListOutputBody"
           description: OK
         default:
           content:
@@ -10181,12 +10991,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MembersOutputBody"
+                $ref: "#/components/schemas/SemanticMembersOutputBody"
           description: OK
         default:
           content:
@@ -10201,19 +11026,31 @@ paths:
     get:
       operationId: listClusters
       parameters:
-        - description: Tenant slug
-          in: path
+        - in: path
           name: org
           required: true
           schema:
-            description: Tenant slug
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
             type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListClustersOutputBody"
+                $ref: "#/components/schemas/SemanticClusterListOutputBody"
           description: OK
         default:
           content:
@@ -10268,12 +11105,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListAddonsOutputBody"
+                $ref: "#/components/schemas/SemanticAddonListOutputBody"
           description: OK
         default:
           content:
@@ -10426,6 +11278,158 @@ paths:
       security:
         - bearer: []
       summary: Get a cluster
+  /api/v1/tenants/{org}/clusters/{id}/access-grants:
+    get:
+      operationId: listClusterAccessGrants
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClusterAccessGrantListOutputBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - bearer: []
+      summary: Review native ClusterAccessGrants
+  /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId}:
+    delete:
+      operationId: deactivateClusterAccessGrant
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: grantId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClusterAccessGrantInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClusterAccessGrantOutputBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - bearer: []
+      summary: Deactivate a ClusterAccessGrant
+    patch:
+      operationId: adjustClusterAccessGrant
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: grantId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdjustClusterAccessGrantInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClusterAccessGrantOutputBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - bearer: []
+      summary: Adjust a proposed ClusterAccessGrant
+  /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId}/confirm:
+    post:
+      operationId: confirmClusterAccessGrant
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: grantId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClusterAccessGrantInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClusterAccessGrantOutputBody"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Error
+      security:
+        - bearer: []
+      summary: Confirm a reviewed ClusterAccessGrant
   /api/v1/tenants/{org}/clusters/{id}/access-info:
     get:
       operationId: getClusterAccessInfo
@@ -11121,12 +12125,27 @@ paths:
           name: status
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListDriftOutputBody"
+                $ref: "#/components/schemas/SemanticDriftListOutputBody"
           description: OK
         default:
           content:
@@ -11146,12 +12165,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListExemptionsOutputBody"
+                $ref: "#/components/schemas/SemanticExemptionListOutputBody"
           description: OK
         default:
           content:
@@ -11227,7 +12261,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Approve or reject a pending exemption (platform_engineer only, v1 gate)
+      summary: Approve or reject a pending exemption
   /api/v1/tenants/{org}/extensions:
     get:
       operationId: listExtensions
@@ -11237,12 +12271,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListOutputBody7"
+                $ref: "#/components/schemas/SemanticExtensionListOutputBody"
           description: OK
         default:
           content:
@@ -11292,12 +12341,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListUiOutputBody"
+                $ref: "#/components/schemas/SemanticUIListOutputBody"
           description: OK
         default:
           content:
@@ -11448,7 +12512,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Rotate the extension's gateway identity secret (returned once; also lazily provisions identity for pre-ADR-0008 rows)
+      summary: Rotate the extension's gateway identity secret
   /api/v1/tenants/{org}/extensions/{id}/session:
     delete:
       operationId: deleteExtensionSession
@@ -11474,7 +12538,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Drop the calling user's third-party session (logout/re-auth)
+      summary: Drop the calling user's third-party session
     post:
       operationId: putExtensionSession
       parameters:
@@ -11509,7 +12573,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Store bootstrapped third-party session material for the calling user (oidc-sso-session)
+      summary: Store bootstrapped third-party session material for the calling user
   /api/v1/tenants/{org}/extensions/{id}/verify:
     post:
       operationId: verifyExtension
@@ -11777,12 +12841,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListOutputBody3"
+                $ref: "#/components/schemas/SemanticGitRepoListOutputBody"
           description: OK
         default:
           content:
@@ -11962,6 +13041,1908 @@ paths:
       security:
         - bearer: []
       summary: (Re)provision the repo's webhook (rotates the secret)
+  /api/v1/tenants/{org}/iam/apply:
+    post:
+      operationId: applyIAM
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplyInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMApplyOutcome"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: applyIAM
+  /api/v1/tenants/{org}/iam/effective:
+    get:
+      operationId: effectiveIAM
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: subjectUserId
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: action
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: resourceIrn
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: clusterId
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            format: int64
+            maximum: 200
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: after
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMEffectivePage"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: effectiveIAM
+  /api/v1/tenants/{org}/iam/plan:
+    post:
+      operationId: planIAM
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IAMPlanRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMPlan"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: planIAM
+  /api/v1/tenants/{org}/iam/policies:
+    get:
+      operationId: listIAMPolicies
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            format: int64
+            maximum: 200
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: after
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMPolicyPage"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: listIAMPolicies
+  /api/v1/tenants/{org}/iam/policies/{name}:
+    delete:
+      operationId: deleteIAMPolicy
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: expectedRevision
+          required: true
+          schema:
+            format: int64
+            minimum: 1
+            type: integer
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMApplyOutcome"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: deleteIAMPolicy
+    get:
+      operationId: getIAMPolicy
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMPolicyDetail"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: getIAMPolicy
+  /api/v1/tenants/{org}/iam/policies/{name}/clone:
+    post:
+      operationId: cloneIAMPolicy
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CloneIAMInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMPlan"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: cloneIAMPolicy
+  /api/v1/tenants/{org}/iam/policies/{name}/versions:
+    get:
+      operationId: listIAMPolicyVersions
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            format: int64
+            maximum: 200
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: after
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMVersionPage"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: listIAMPolicyVersions
+  /api/v1/tenants/{org}/iam/policies/{name}/versions/{version}:
+    get:
+      operationId: getIAMPolicyVersion
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: version
+          required: true
+          schema:
+            format: int64
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMStoredPolicyVersion"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: getIAMPolicyVersion
+  /api/v1/tenants/{org}/iam/reconciliation:
+    get:
+      operationId: getIAMReconciliation
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMProjectionStatus"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: getIAMReconciliation
+  /api/v1/tenants/{org}/iam/resource-policies:
+    get:
+      operationId: listIAMResourcePolicies
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            format: int64
+            maximum: 200
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: after
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMResourcePolicyPage"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: listIAMResourcePolicies
+  /api/v1/tenants/{org}/iam/resource-policies/{name}:
+    delete:
+      operationId: deleteIAMResourcePolicy
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: expectedRevision
+          required: true
+          schema:
+            format: int64
+            minimum: 1
+            type: integer
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMApplyOutcome"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: deleteIAMResourcePolicy
+    get:
+      operationId: getIAMResourcePolicy
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMResourcePolicyDetail"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: getIAMResourcePolicy
+  /api/v1/tenants/{org}/iam/resource-policies/{name}/versions:
+    get:
+      operationId: listIAMResourcePolicyVersions
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            format: int64
+            maximum: 200
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: after
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMVersionPage"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: listIAMResourcePolicyVersions
+  /api/v1/tenants/{org}/iam/resource-policies/{name}/versions/{version}:
+    get:
+      operationId: getIAMResourcePolicyVersion
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: version
+          required: true
+          schema:
+            format: int64
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMStoredResourcePolicyVersion"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: getIAMResourcePolicyVersion
+  /api/v1/tenants/{org}/iam/role-bindings:
+    get:
+      operationId: listIAMRoleBindings
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            format: int64
+            maximum: 200
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: after
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMRoleBindingPage"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: listIAMRoleBindings
+  /api/v1/tenants/{org}/iam/role-bindings/{name}:
+    get:
+      operationId: getIAMRoleBinding
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMRoleBindingDetail"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: getIAMRoleBinding
+  /api/v1/tenants/{org}/iam/role-bindings/{name}/versions:
+    get:
+      operationId: listIAMRoleBindingVersions
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            format: int64
+            maximum: 200
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: after
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMVersionPage"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: listIAMRoleBindingVersions
+  /api/v1/tenants/{org}/iam/role-bindings/{name}/versions/{version}:
+    get:
+      operationId: getIAMRoleBindingVersion
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: version
+          required: true
+          schema:
+            format: int64
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMStoredRoleBindingVersion"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: getIAMRoleBindingVersion
+  /api/v1/tenants/{org}/iam/roles:
+    get:
+      operationId: listIAMRoles
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            format: int64
+            maximum: 200
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: after
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMRolePage"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: listIAMRoles
+  /api/v1/tenants/{org}/iam/roles/{name}:
+    delete:
+      operationId: deleteIAMRole
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: expectedRevision
+          required: true
+          schema:
+            format: int64
+            minimum: 1
+            type: integer
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMApplyOutcome"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: deleteIAMRole
+    get:
+      operationId: getIAMRole
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMRoleDetail"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: getIAMRole
+  /api/v1/tenants/{org}/iam/roles/{name}/clone:
+    post:
+      operationId: cloneIAMRole
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CloneIAMInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMPlan"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: cloneIAMRole
+  /api/v1/tenants/{org}/iam/roles/{name}/versions:
+    get:
+      operationId: listIAMRoleVersions
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            format: int64
+            maximum: 200
+            minimum: 0
+            type: integer
+        - explode: false
+          in: query
+          name: after
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMVersionPage"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: listIAMRoleVersions
+  /api/v1/tenants/{org}/iam/roles/{name}/versions/{version}:
+    get:
+      operationId: getIAMRoleVersion
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: version
+          required: true
+          schema:
+            format: int64
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMStoredRoleVersion"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: getIAMRoleVersion
+  /api/v1/tenants/{org}/iam/simulate:
+    post:
+      operationId: simulateIAM
+      parameters:
+        - in: path
+          name: org
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IAMSimulationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IAMExplanation"
+          description: OK
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Bad Request
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unauthorized
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Forbidden
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Not Found
+        "409":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Conflict
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      security:
+        - bearer: []
+      summary: simulateIAM
   /api/v1/tenants/{org}/identity/clients:
     get:
       operationId: listIdentityClients
@@ -12450,12 +15431,27 @@ paths:
           name: ownerTeam
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListOutputBody1"
+                $ref: "#/components/schemas/SemanticListOutputBody"
           description: OK
         default:
           content:
@@ -12990,12 +15986,18 @@ paths:
             maximum: 200
             minimum: 1
             type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/RunListOutputBody"
+                $ref: "#/components/schemas/SemanticRunListOutputBody"
           description: OK
         default:
           content:
@@ -13145,7 +16147,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Org-wide member view (highest role + teams)
+      summary: Pure organization membership and teams
   /api/v1/tenants/{org}/members/{subject}:
     delete:
       operationId: removeOrgMember
@@ -13173,7 +16175,7 @@ paths:
         - bearer: []
       summary: Remove a user from the organization (org admin only)
     put:
-      operationId: setMemberRole
+      operationId: inviteOrganizationMember
       parameters:
         - in: path
           name: org
@@ -13202,7 +16204,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Set a user's org role (org admin only)
+      summary: Invite an organization member and optionally add teams
   /api/v1/tenants/{org}/notification-endpoints:
     get:
       operationId: listNotificationEndpoints
@@ -13212,12 +16214,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListOutputBody5"
+                $ref: "#/components/schemas/SemanticNotificationListOutputBody"
           description: OK
         default:
           content:
@@ -13378,33 +16395,6 @@ paths:
       security:
         - bearer: []
       summary: Send a test notification to an endpoint
-  /api/v1/tenants/{org}/permissions/catalog:
-    get:
-      operationId: getPermissionCatalog
-      parameters:
-        - description: Tenant slug
-          in: path
-          name: org
-          required: true
-          schema:
-            description: Tenant slug
-            type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PermissionCatalogOutputBody"
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Error
-      security:
-        - bearer: []
-      summary: Static permission catalog for the role editor
   /api/v1/tenants/{org}/platform-resources:
     get:
       operationId: listPlatformResources
@@ -13419,7 +16409,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListOutputBody2"
+                $ref: "#/components/schemas/ListOutputBody"
           description: OK
         default:
           content:
@@ -13494,12 +16484,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListPoliciesOutputBody"
+                $ref: "#/components/schemas/SemanticPolicyListOutputBody"
           description: OK
         default:
           content:
@@ -13660,7 +16665,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Update a policy (bumps version; exemptions bind the stable ID, so renames/edits keep them valid)
+      summary: Update a policy
   /api/v1/tenants/{org}/policy-packs:
     get:
       operationId: listPolicyPacks
@@ -13670,12 +16675,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListPacksOutputBody"
+                $ref: "#/components/schemas/SemanticPackListOutputBody"
           description: OK
         default:
           content:
@@ -13748,7 +16768,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Delete a policy pack (409 while assigned unless force=true)
+      summary: Delete a policy pack
     get:
       operationId: getPolicyPack
       parameters:
@@ -13828,12 +16848,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListPackAssignmentsOutputBody"
+                $ref: "#/components/schemas/SemanticAssignmentListOutputBody"
           description: OK
         default:
           content:
@@ -13875,62 +16910,6 @@ paths:
       security:
         - bearer: []
       summary: Remove a policy pack assignment
-  /api/v1/tenants/{org}/rbac:
-    get:
-      operationId: getRBACMatrix
-      parameters:
-        - in: path
-          name: org
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GetRBACMatrixOutputBody"
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Error
-      security:
-        - bearer: []
-      summary: "RBAC matrix: tenant Keycloak groups × cluster roles with current mappings"
-  /api/v1/tenants/{org}/rbac/mappings:
-    put:
-      operationId: putRBACMappings
-      parameters:
-        - in: path
-          name: org
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/PutRBACMappingsInputBody"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PutRBACMappingsOutputBody"
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Error
-      security:
-        - bearer: []
-      summary: Declarative bulk set of team→role mappings, applied atomically (tenant.rbac.manage)
   /api/v1/tenants/{org}/resource-target-providers:
     get:
       operationId: listResourceTargetProviders
@@ -13994,12 +16973,26 @@ paths:
           name: includeUnavailable
           schema:
             type: boolean
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListOutputBody4"
+                $ref: "#/components/schemas/SemanticListOutputBody1"
           description: OK
         default:
           content:
@@ -14134,232 +17127,6 @@ paths:
       security:
         - bearer: []
       summary: Update target policy with optimistic concurrency
-  /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId}:
-    delete:
-      operationId: revokeResourceTargetGrant
-      parameters:
-        - in: path
-          name: org
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: teamId
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/DeleteOutputBody"
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Error
-      security:
-        - bearer: []
-      summary: Revoke a team's target grant
-    put:
-      operationId: setResourceTargetGrant
-      parameters:
-        - in: path
-          name: org
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: teamId
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/GrantInputBody"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GrantOutputBody"
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Error
-      security:
-        - bearer: []
-      summary: Set a team's view, use, or provision grant
-  /api/v1/tenants/{org}/roles:
-    get:
-      operationId: listRoles
-      parameters:
-        - description: Tenant slug
-          in: path
-          name: org
-          required: true
-          schema:
-            description: Tenant slug
-            type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ListRolesOutputBody"
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Error
-      security:
-        - bearer: []
-      summary: List org roles (built-in and custom)
-    post:
-      operationId: createRole
-      parameters:
-        - in: path
-          name: org
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreateRoleInputBody"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RoleOutputBody"
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Error
-      security:
-        - bearer: []
-      summary: Create a custom org role (tenant.rbac.manage)
-  /api/v1/tenants/{org}/roles/{role}:
-    delete:
-      operationId: deleteRole
-      parameters:
-        - in: path
-          name: org
-          required: true
-          schema:
-            type: string
-        - description: Role name or ID
-          in: path
-          name: role
-          required: true
-          schema:
-            description: Role name or ID
-            type: string
-      responses:
-        "204":
-          description: No Content
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Error
-      security:
-        - bearer: []
-      summary: Delete a custom role (tenant.rbac.manage; built-ins are never deletable)
-    get:
-      operationId: getRole
-      parameters:
-        - in: path
-          name: org
-          required: true
-          schema:
-            type: string
-        - description: Role name or ID
-          in: path
-          name: role
-          required: true
-          schema:
-            description: Role name or ID
-            type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RoleOutputBody"
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Error
-      security:
-        - bearer: []
-      summary: Get one org role by name or ID
-    patch:
-      operationId: updateRole
-      parameters:
-        - in: path
-          name: org
-          required: true
-          schema:
-            type: string
-        - in: path
-          name: role
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/RolePatch"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RoleOutputBody"
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Error
-      security:
-        - bearer: []
-      summary: Edit a role (tenant.rbac.manage; built-in names are immutable; the tenant.admin guardrail applies)
   /api/v1/tenants/{org}/rollouts:
     get:
       operationId: listRollouts
@@ -14369,12 +17136,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListRolloutsOutputBody"
+                $ref: "#/components/schemas/SemanticRolloutListOutputBody"
           description: OK
         default:
           content:
@@ -14591,12 +17373,27 @@ paths:
           schema:
             format: int64
             type: integer
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TargetsOutputBody"
+                $ref: "#/components/schemas/SemanticTargetsOutputBody"
           description: OK
         default:
           content:
@@ -14636,7 +17433,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Get a scaffold run with per-phase step states and outputs (UI polls this)
+      summary: Get an authorized scaffold run
   /api/v1/tenants/{org}/scaffold-runs/{runId}/cancel:
     post:
       operationId: cancelScaffoldRun
@@ -14662,7 +17459,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Cooperatively cancel a scaffold run (retains already-created outputs)
+      summary: Cancel an authorized scaffold run
   /api/v1/tenants/{org}/scaffold-runs/{runId}/retry:
     post:
       operationId: retryScaffoldRun
@@ -14692,7 +17489,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Resume a failed scaffold run from its first non-completed step
+      summary: Retry an authorized failed scaffold run
   /api/v1/tenants/{org}/secret-stores:
     get:
       operationId: listSecretStores
@@ -14702,12 +17499,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListOutputBody6"
+                $ref: "#/components/schemas/SemanticSecretStoreListOutputBody"
           description: OK
         default:
           content:
@@ -14926,7 +17738,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Create a team granting an org role (org admin only)
+      summary: Create a pure organization team (org admin only)
   /api/v1/tenants/{org}/teams/{team}:
     delete:
       operationId: deleteTeam
@@ -15109,12 +17921,33 @@ paths:
           required: true
           schema:
             type: string
+        - description: Candidate page size
+          explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            description: Candidate page size
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - description: Candidate page offset
+          explode: false
+          in: query
+          name: offset
+          schema:
+            description: Candidate page offset
+            format: int64
+            maximum: 10000
+            minimum: 0
+            type: integer
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListTemplatesOutputBody"
+                $ref: "#/components/schemas/SemanticListTemplatesOutputBody"
           description: OK
         default:
           content:
@@ -15124,7 +17957,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: List software templates visible to the tenant at their effective versions
+      summary: List semantically authorized software templates
   /api/v1/tenants/{org}/templates/{name}:
     get:
       operationId: getTemplate
@@ -15154,7 +17987,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: Get a template with its values schema and optional uiSchema
+      summary: Get an authorized software template
   /api/v1/tenants/{org}/templates/{name}/runs:
     post:
       operationId: createScaffoldRun
@@ -15190,7 +18023,7 @@ paths:
           description: Error
       security:
         - bearer: []
-      summary: "Create a scaffold run (idempotent: identical resubmits return the existing run)"
+      summary: Create a scaffold run from an authorized template
   /api/v1/tenants/{org}/templates/{source}/{name}:
     get:
       operationId: getSourceTemplate
@@ -15443,12 +18276,27 @@ paths:
           required: true
           schema:
             type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
+            type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SuiteListOutputBody"
+                $ref: "#/components/schemas/SemanticSuiteListOutputBody"
           description: OK
         default:
           content:
@@ -15524,19 +18372,32 @@ paths:
     get:
       operationId: listTenantZones
       parameters:
-        - description: Tenant slug (platform org owning the management account)
-          in: path
+        - in: path
           name: org
           required: true
           schema:
-            description: Tenant slug (platform org owning the management account)
+            type: string
+        - explode: false
+          in: query
+          name: limit
+          schema:
+            default: 50
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - explode: false
+          in: query
+          name: cursor
+          schema:
+            maxLength: 2048
             type: string
       responses:
         "200":
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ListZonesOutputBody"
+                $ref: "#/components/schemas/SemanticZoneListOutputBody"
           description: OK
         default:
           content:

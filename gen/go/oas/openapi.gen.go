@@ -25,6 +25,30 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for AdjustClusterAccessGrantInputBodyProfile.
+const (
+	Admin    AdjustClusterAccessGrantInputBodyProfile = "admin"
+	Editor   AdjustClusterAccessGrantInputBodyProfile = "editor"
+	Operator AdjustClusterAccessGrantInputBodyProfile = "operator"
+	Viewer   AdjustClusterAccessGrantInputBodyProfile = "viewer"
+)
+
+// Valid indicates whether the value is a known member of the AdjustClusterAccessGrantInputBodyProfile enum.
+func (e AdjustClusterAccessGrantInputBodyProfile) Valid() bool {
+	switch e {
+	case Admin:
+		return true
+	case Editor:
+		return true
+	case Operator:
+		return true
+	case Viewer:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AdoptInputBodyDeployMode.
 const (
 	AdoptInputBodyDeployModeApplication    AdoptInputBodyDeployMode = "application"
@@ -73,27 +97,6 @@ func (e GitConfigInputBodyCommitPolicy) Valid() bool {
 	case GitConfigInputBodyCommitPolicyDirect:
 		return true
 	case GitConfigInputBodyCommitPolicyPullRequest:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for GrantInputBodyRelation.
-const (
-	GrantInputBodyRelationProvision GrantInputBodyRelation = "provision"
-	GrantInputBodyRelationUse       GrantInputBodyRelation = "use"
-	GrantInputBodyRelationView      GrantInputBodyRelation = "view"
-)
-
-// Valid indicates whether the value is a known member of the GrantInputBodyRelation enum.
-func (e GrantInputBodyRelation) Valid() bool {
-	switch e {
-	case GrantInputBodyRelationProvision:
-		return true
-	case GrantInputBodyRelationUse:
-		return true
-	case GrantInputBodyRelationView:
 		return true
 	default:
 		return false
@@ -228,7 +231,6 @@ const (
 	ListCatalogParamsSourceCurated    ListCatalogParamsSource = "curated"
 	ListCatalogParamsSourceDiscovered ListCatalogParamsSource = "discovered"
 	ListCatalogParamsSourcePlatform   ListCatalogParamsSource = "platform"
-	ListCatalogParamsSourceTemplate   ListCatalogParamsSource = "template"
 )
 
 // Valid indicates whether the value is a known member of the ListCatalogParamsSource enum.
@@ -239,8 +241,6 @@ func (e ListCatalogParamsSource) Valid() bool {
 	case ListCatalogParamsSourceDiscovered:
 		return true
 	case ListCatalogParamsSourcePlatform:
-		return true
-	case ListCatalogParamsSourceTemplate:
 		return true
 	default:
 		return false
@@ -348,19 +348,19 @@ func (e UnregisterGitRepoParamsMode) Valid() bool {
 
 // Defines values for ListResourceTargetsParamsAction.
 const (
-	ListResourceTargetsParamsActionProvision ListResourceTargetsParamsAction = "provision"
-	ListResourceTargetsParamsActionUse       ListResourceTargetsParamsAction = "use"
-	ListResourceTargetsParamsActionView      ListResourceTargetsParamsAction = "view"
+	Provision ListResourceTargetsParamsAction = "provision"
+	Use       ListResourceTargetsParamsAction = "use"
+	View      ListResourceTargetsParamsAction = "view"
 )
 
 // Valid indicates whether the value is a known member of the ListResourceTargetsParamsAction enum.
 func (e ListResourceTargetsParamsAction) Valid() bool {
 	switch e {
-	case ListResourceTargetsParamsActionProvision:
+	case Provision:
 		return true
-	case ListResourceTargetsParamsActionUse:
+	case Use:
 		return true
-	case ListResourceTargetsParamsActionView:
+	case View:
 		return true
 	default:
 		return false
@@ -430,6 +430,19 @@ type AddonView struct {
 	Values            interface{}        `json:"values,omitempty"`
 }
 
+// AdjustClusterAccessGrantInputBody defines model for AdjustClusterAccessGrantInputBody.
+type AdjustClusterAccessGrantInputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/AdjustClusterAccessGrantInputBody.json
+	Schema   *string                                  `json:"$schema,omitempty"`
+	Profile  AdjustClusterAccessGrantInputBodyProfile `json:"profile"`
+	Revision int64                                    `json:"revision"`
+}
+
+// AdjustClusterAccessGrantInputBodyProfile defines model for AdjustClusterAccessGrantInputBody.Profile.
+type AdjustClusterAccessGrantInputBodyProfile string
+
 // AdoptInputBody defines model for AdoptInputBody.
 type AdoptInputBody struct {
 	// Schema A URL to the JSON Schema for this object.
@@ -489,6 +502,16 @@ type AppIdentity struct {
 	Revision      string  `json:"revision"`
 	ScaffoldRunId *string `json:"scaffoldRunId,omitempty"`
 	SourceDigest  string  `json:"sourceDigest"`
+}
+
+// ApplyInputBody defines model for ApplyInputBody.
+type ApplyInputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/ApplyInputBody.json
+	Schema         *string `json:"$schema,omitempty"`
+	IdempotencyKey string  `json:"idempotencyKey"`
+	Plan           IAMPlan `json:"plan"`
 }
 
 // ApprovalConfig defines model for ApprovalConfig.
@@ -627,6 +650,20 @@ type AuthorizeURLBody struct {
 	// Example: https://example.com/schemas/AuthorizeURLBody.json
 	Schema       *string `json:"$schema,omitempty"`
 	AuthorizeUrl string  `json:"authorizeUrl"`
+}
+
+// AuthzResourceRef defines model for AuthzResourceRef.
+type AuthzResourceRef struct {
+	ID    string `json:"ID"`
+	Kind  string `json:"Kind"`
+	OrgID string `json:"OrgID"`
+}
+
+// AuthzTuple defines model for AuthzTuple.
+type AuthzTuple struct {
+	Object   string `json:"Object"`
+	Relation string `json:"Relation"`
+	User     string `json:"User"`
 }
 
 // AutoApproveRule defines model for AutoApproveRule.
@@ -783,6 +820,16 @@ type ClaimMappingInput struct {
 	Groups *string `json:"groups,omitempty"`
 }
 
+// CloneIAMInputBody defines model for CloneIAMInputBody.
+type CloneIAMInputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/CloneIAMInputBody.json
+	Schema           *string `json:"$schema,omitempty"`
+	ExpectedRevision *int64  `json:"expectedRevision,omitempty"`
+	Name             string  `json:"name"`
+}
+
 // CloudAccount defines model for CloudAccount.
 type CloudAccount struct {
 	AccountId       string     `json:"accountId"`
@@ -817,6 +864,33 @@ type Cluster struct {
 	OidcIssuerUrl      *string            `json:"oidcIssuerUrl,omitempty"`
 	OrgId              string             `json:"orgId"`
 	State              string             `json:"state"`
+}
+
+// ClusterAccessGrantInputBody defines model for ClusterAccessGrantInputBody.
+type ClusterAccessGrantInputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/ClusterAccessGrantInputBody.json
+	Schema   *string `json:"$schema,omitempty"`
+	Revision int64   `json:"revision"`
+}
+
+// ClusterAccessGrantListOutputBody defines model for ClusterAccessGrantListOutputBody.
+type ClusterAccessGrantListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/ClusterAccessGrantListOutputBody.json
+	Schema *string                  `json:"$schema,omitempty"`
+	Grants *[]IAMClusterAccessGrant `json:"grants"`
+}
+
+// ClusterAccessGrantOutputBody defines model for ClusterAccessGrantOutputBody.
+type ClusterAccessGrantOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/ClusterAccessGrantOutputBody.json
+	Schema *string               `json:"$schema,omitempty"`
+	Grant  IAMClusterAccessGrant `json:"grant"`
 }
 
 // ClusterAccessInfo defines model for ClusterAccessInfo.
@@ -1122,22 +1196,6 @@ type CreatePolicyInputBody struct {
 	Target string `json:"target"`
 }
 
-// CreateRoleInputBody defines model for CreateRoleInputBody.
-type CreateRoleInputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/CreateRoleInputBody.json
-	Schema      *string `json:"$schema,omitempty"`
-	Description *string `json:"description,omitempty"`
-	DisplayName *string `json:"displayName,omitempty"`
-
-	// Name DNS-1123 role name (ClusterRole suffix tenant-<slug>-<name>)
-	Name string `json:"name"`
-
-	// Permissions Permission-catalog slugs (GET permissions/catalog)
-	Permissions *[]string `json:"permissions"`
-}
-
 // CreateRolloutInputBody defines model for CreateRolloutInputBody.
 type CreateRolloutInputBody struct {
 	// Schema A URL to the JSON Schema for this object.
@@ -1184,9 +1242,6 @@ type CreateTeamInputBody struct {
 
 	// Name URL-safe team name
 	Name string `json:"name"`
-
-	// RoleId Org role the team grants (roles.id or built-in role name; default viewer)
-	RoleId *string `json:"roleId,omitempty"`
 }
 
 // CreateTenantInputBody defines model for CreateTenantInputBody.
@@ -1655,15 +1710,6 @@ type GetPlanOutputBody struct {
 	Plan   Plan    `json:"plan"`
 }
 
-// GetRBACMatrixOutputBody defines model for GetRBACMatrixOutputBody.
-type GetRBACMatrixOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/GetRBACMatrixOutputBody.json
-	Schema *string    `json:"$schema,omitempty"`
-	Rbac   RbacMatrix `json:"rbac"`
-}
-
 // GetRunOutputBody defines model for GetRunOutputBody.
 type GetRunOutputBody struct {
 	// Schema A URL to the JSON Schema for this object.
@@ -1756,27 +1802,6 @@ type Grant struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
-// GrantInputBody defines model for GrantInputBody.
-type GrantInputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/GrantInputBody.json
-	Schema   *string                `json:"$schema,omitempty"`
-	Relation GrantInputBodyRelation `json:"relation"`
-}
-
-// GrantInputBodyRelation defines model for GrantInputBody.Relation.
-type GrantInputBodyRelation string
-
-// GrantOutputBody defines model for GrantOutputBody.
-type GrantOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/GrantOutputBody.json
-	Schema *string `json:"$schema,omitempty"`
-	Grant  Grant   `json:"grant"`
-}
-
 // HealthStatus defines model for HealthStatus.
 type HealthStatus struct {
 	Status  HealthStatusStatus `json:"status"`
@@ -1793,6 +1818,548 @@ type HelmSource struct {
 	RepoUrl   string  `json:"repoUrl"`
 	ValuesRef *string `json:"valuesRef,omitempty"`
 	Version   string  `json:"version"`
+}
+
+// IAMApplyOutcome defines model for IAMApplyOutcome.
+type IAMApplyOutcome struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMApplyOutcome.json
+	Schema          *string `json:"$schema,omitempty"`
+	PlanHash        string  `json:"planHash"`
+	ProjectionState string  `json:"projectionState"`
+	Revision        int64   `json:"revision"`
+}
+
+// IAMBundle defines model for IAMBundle.
+type IAMBundle struct {
+	Policies         *[]IAMPolicy         `json:"policies,omitempty"`
+	ResourcePolicies *[]IAMResourcePolicy `json:"resourcePolicies,omitempty"`
+	RoleBindings     *[]IAMRoleBinding    `json:"roleBindings,omitempty"`
+	Roles            *[]IAMRole           `json:"roles,omitempty"`
+}
+
+// IAMCapabilitySelector defines model for IAMCapabilitySelector.
+type IAMCapabilitySelector struct {
+	ApiGroup string  `json:"apiGroup"`
+	Kind     string  `json:"kind"`
+	Version  *string `json:"version,omitempty"`
+}
+
+// IAMClusterAccessGrant defines model for IAMClusterAccessGrant.
+type IAMClusterAccessGrant struct {
+	ClusterId     string     `json:"clusterId"`
+	ConfirmedAt   *time.Time `json:"confirmedAt,omitempty"`
+	ConfirmedBy   *string    `json:"confirmedBy,omitempty"`
+	CreatedAt     time.Time  `json:"createdAt"`
+	DeactivatedAt *time.Time `json:"deactivatedAt,omitempty"`
+	Id            string     `json:"id"`
+	OrgId         string     `json:"orgId"`
+	Profile       string     `json:"profile"`
+	ProposedBy    *string    `json:"proposedBy,omitempty"`
+	Revision      int64      `json:"revision"`
+	State         string     `json:"state"`
+	TeamId        string     `json:"teamId"`
+	UpdatedAt     time.Time  `json:"updatedAt"`
+}
+
+// IAMDependency defines model for IAMDependency.
+type IAMDependency struct {
+	Policy             string    `json:"policy"`
+	PolicyVersion      int64     `json:"policyVersion"`
+	Role               string    `json:"role"`
+	RoleBinding        string    `json:"roleBinding"`
+	RoleBindingVersion int64     `json:"roleBindingVersion"`
+	RoleVersion        int64     `json:"roleVersion"`
+	Subjects           *[]string `json:"subjects"`
+}
+
+// IAMDependencyImpact defines model for IAMDependencyImpact.
+type IAMDependencyImpact struct {
+	After    *[]IAMDependency `json:"after,omitempty"`
+	Before   *[]IAMDependency `json:"before,omitempty"`
+	Document IAMDocumentRef   `json:"document"`
+}
+
+// IAMDocumentChange defines model for IAMDocumentChange.
+type IAMDocumentChange struct {
+	ContentHash         *string        `json:"contentHash,omitempty"`
+	Document            IAMDocumentRef `json:"document"`
+	Operation           string         `json:"operation"`
+	Ownership           *string        `json:"ownership,omitempty"`
+	PreviousContentHash *string        `json:"previousContentHash,omitempty"`
+	PreviousVersion     *int64         `json:"previousVersion,omitempty"`
+	Version             *int64         `json:"version,omitempty"`
+}
+
+// IAMDocumentRef defines model for IAMDocumentRef.
+type IAMDocumentRef struct {
+	Kind string `json:"kind"`
+	Name string `json:"name"`
+}
+
+// IAMEffectiveEntry defines model for IAMEffectiveEntry.
+type IAMEffectiveEntry struct {
+	Action              string         `json:"action"`
+	ClusterId           *string        `json:"clusterId,omitempty"`
+	Explanation         IAMExplanation `json:"explanation"`
+	PublicationRequired *bool          `json:"publicationRequired,omitempty"`
+	ResourceIrn         string         `json:"resourceIrn"`
+	SubjectUserId       string         `json:"subjectUserId"`
+	WholeType           *bool          `json:"wholeType,omitempty"`
+}
+
+// IAMEffectivePage defines model for IAMEffectivePage.
+type IAMEffectivePage struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMEffectivePage.json
+	Schema     *string              `json:"$schema,omitempty"`
+	Entries    *[]IAMEffectiveEntry `json:"entries"`
+	NextCursor *string              `json:"nextCursor,omitempty"`
+}
+
+// IAMExplanation defines model for IAMExplanation.
+type IAMExplanation struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMExplanation.json
+	Schema          *string                      `json:"$schema,omitempty"`
+	Allowed         bool                         `json:"allowed"`
+	DocumentHash    string                       `json:"documentHash"`
+	IdentityAllows  *[]IAMRelationshipProvenance `json:"identityAllows,omitempty"`
+	IdentityDenies  *[]IAMRelationshipProvenance `json:"identityDenies,omitempty"`
+	PublicationHash string                       `json:"publicationHash"`
+	Publications    *[]IAMPublicationDecision    `json:"publications,omitempty"`
+	Reason          string                       `json:"reason"`
+	SelectorHash    string                       `json:"selectorHash"`
+}
+
+// IAMGuardrailResult defines model for IAMGuardrailResult.
+type IAMGuardrailResult struct {
+	Allowed                bool      `json:"allowed"`
+	RetainedAdministrators *[]string `json:"retainedAdministrators,omitempty"`
+}
+
+// IAMPlan defines model for IAMPlan.
+type IAMPlan struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMPlan.json
+	Schema                    *string                    `json:"$schema,omitempty"`
+	ApprovalRequired          bool                       `json:"approvalRequired"`
+	BaseDocumentHash          string                     `json:"baseDocumentHash"`
+	Bundle                    IAMBundle                  `json:"bundle"`
+	Deletes                   *[]IAMDocumentRef          `json:"deletes,omitempty"`
+	DependencyImpact          *[]IAMDependencyImpact     `json:"dependencyImpact,omitempty"`
+	DocumentChanges           *[]IAMDocumentChange       `json:"documentChanges"`
+	DocumentHash              string                     `json:"documentHash"`
+	ExpectedPolicySetRevision int64                      `json:"expectedPolicySetRevision"`
+	Guardrail                 IAMGuardrailResult         `json:"guardrail"`
+	OrgId                     string                     `json:"orgId"`
+	PlanHash                  string                     `json:"planHash"`
+	PublicationChanges        *[]IAMPublicationChange    `json:"publicationChanges,omitempty"`
+	PublicationHash           string                     `json:"publicationHash"`
+	Relationships             IAMRelationshipDiffSummary `json:"relationships"`
+	ResourceHash              string                     `json:"resourceHash"`
+	SelectorHash              string                     `json:"selectorHash"`
+	SourceGenerationHash      string                     `json:"sourceGenerationHash"`
+	SourceGenerations         *map[string]string         `json:"sourceGenerations,omitempty"`
+	Warnings                  *[]string                  `json:"warnings,omitempty"`
+}
+
+// IAMPlanRequest defines model for IAMPlanRequest.
+type IAMPlanRequest struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMPlanRequest.json
+	Schema           *string           `json:"$schema,omitempty"`
+	Bundle           IAMBundle         `json:"bundle"`
+	Deletes          *[]IAMDocumentRef `json:"deletes,omitempty"`
+	ExpectedRevision *int64            `json:"expectedRevision,omitempty"`
+	OrgId            string            `json:"orgId"`
+}
+
+// IAMPolicy defines model for IAMPolicy.
+type IAMPolicy struct {
+	Description *string         `json:"description,omitempty"`
+	DisplayName *string         `json:"displayName,omitempty"`
+	Name        string          `json:"name"`
+	OrgId       string          `json:"orgId"`
+	Statements  *[]IAMStatement `json:"statements"`
+}
+
+// IAMPolicyDetail defines model for IAMPolicyDetail.
+type IAMPolicyDetail struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMPolicyDetail.json
+	Schema       *string          `json:"$schema,omitempty"`
+	Dependencies *[]IAMDependency `json:"dependencies,omitempty"`
+	Policy       IAMStoredPolicy  `json:"policy"`
+	Versions     IAMVersionPage   `json:"versions"`
+}
+
+// IAMPolicyPage defines model for IAMPolicyPage.
+type IAMPolicyPage struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMPolicyPage.json
+	Schema     *string            `json:"$schema,omitempty"`
+	NextCursor *string            `json:"nextCursor,omitempty"`
+	Policies   *[]IAMStoredPolicy `json:"policies"`
+}
+
+// IAMProjectionStatus defines model for IAMProjectionStatus.
+type IAMProjectionStatus struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMProjectionStatus.json
+	Schema                 *string    `json:"$schema,omitempty"`
+	AppliedDocumentHash    *string    `json:"appliedDocumentHash,omitempty"`
+	AppliedPolicyRevision  int64      `json:"appliedPolicyRevision"`
+	AppliedPublicationHash *string    `json:"appliedPublicationHash,omitempty"`
+	AppliedSelectorHash    *string    `json:"appliedSelectorHash,omitempty"`
+	CreatedAt              time.Time  `json:"createdAt"`
+	DesiredDocumentHash    *string    `json:"desiredDocumentHash,omitempty"`
+	DesiredPolicyRevision  int64      `json:"desiredPolicyRevision"`
+	DesiredPublicationHash *string    `json:"desiredPublicationHash,omitempty"`
+	DesiredSelectorHash    *string    `json:"desiredSelectorHash,omitempty"`
+	LastAttemptAt          *time.Time `json:"lastAttemptAt,omitempty"`
+	LastError              *string    `json:"lastError,omitempty"`
+	LastSuccessAt          *time.Time `json:"lastSuccessAt,omitempty"`
+	OrgId                  string     `json:"orgId"`
+	RetryCount             int64      `json:"retryCount"`
+	State                  string     `json:"state"`
+	UpdatedAt              time.Time  `json:"updatedAt"`
+}
+
+// IAMPublicationChange defines model for IAMPublicationChange.
+type IAMPublicationChange struct {
+	After     *IAMPublicationDecision `json:"after,omitempty"`
+	Before    *IAMPublicationDecision `json:"before,omitempty"`
+	Operation string                  `json:"operation"`
+	Parent    AuthzResourceRef        `json:"parent"`
+	Resource  AuthzResourceRef        `json:"resource"`
+}
+
+// IAMPublicationDecision defines model for IAMPublicationDecision.
+type IAMPublicationDecision struct {
+	Edge         *AuthzTuple                 `json:"edge,omitempty"`
+	Organization IAMPublicationLayerDecision `json:"organization"`
+	Ownership    string                      `json:"ownership"`
+	Parent       AuthzResourceRef            `json:"parent"`
+	Platform     IAMPublicationLayerDecision `json:"platform"`
+	Published    bool                        `json:"published"`
+	Resource     AuthzResourceRef            `json:"resource"`
+}
+
+// IAMPublicationLayerDecision defines model for IAMPublicationLayerDecision.
+type IAMPublicationLayerDecision struct {
+	Allows *[]IAMPublicationProvenance `json:"allows,omitempty"`
+	Denies *[]IAMPublicationProvenance `json:"denies,omitempty"`
+}
+
+// IAMPublicationProvenance defines model for IAMPublicationProvenance.
+type IAMPublicationProvenance struct {
+	Action                string `json:"action"`
+	Effect                string `json:"effect"`
+	ResourcePolicy        string `json:"resourcePolicy"`
+	ResourcePolicyVersion int64  `json:"resourcePolicyVersion"`
+	Sid                   string `json:"sid"`
+}
+
+// IAMRelationshipDiffSummary defines model for IAMRelationshipDiffSummary.
+type IAMRelationshipDiffSummary struct {
+	Grant       int64  `json:"grant"`
+	GrantHash   string `json:"grantHash"`
+	Retract     int64  `json:"retract"`
+	RetractHash string `json:"retractHash"`
+}
+
+// IAMRelationshipProvenance defines model for IAMRelationshipProvenance.
+type IAMRelationshipProvenance struct {
+	Chain        IAMStatementProvenance `json:"chain"`
+	Relationship AuthzTuple             `json:"relationship"`
+	Subject      string                 `json:"subject"`
+}
+
+// IAMResourcePolicy defines model for IAMResourcePolicy.
+type IAMResourcePolicy struct {
+	Description *string                       `json:"description,omitempty"`
+	DisplayName *string                       `json:"displayName,omitempty"`
+	Name        string                        `json:"name"`
+	OrgId       string                        `json:"orgId"`
+	Statements  *[]IAMResourcePolicyStatement `json:"statements"`
+}
+
+// IAMResourcePolicyDetail defines model for IAMResourcePolicyDetail.
+type IAMResourcePolicyDetail struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMResourcePolicyDetail.json
+	Schema       *string                   `json:"$schema,omitempty"`
+	Policy       IAMStoredResourcePolicy   `json:"policy"`
+	Publications *[]IAMPublicationDecision `json:"publications,omitempty"`
+	Versions     IAMVersionPage            `json:"versions"`
+}
+
+// IAMResourcePolicyPage defines model for IAMResourcePolicyPage.
+type IAMResourcePolicyPage struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMResourcePolicyPage.json
+	Schema           *string                    `json:"$schema,omitempty"`
+	NextCursor       *string                    `json:"nextCursor,omitempty"`
+	ResourcePolicies *[]IAMStoredResourcePolicy `json:"resourcePolicies"`
+}
+
+// IAMResourcePolicyStatement defines model for IAMResourcePolicyStatement.
+type IAMResourcePolicyStatement struct {
+	Action           string               `json:"action"`
+	ClusterIds       *[]string            `json:"clusterIds,omitempty"`
+	Effect           string               `json:"effect"`
+	ResourceSelector *IAMResourceSelector `json:"resourceSelector,omitempty"`
+	Resources        *[]string            `json:"resources,omitempty"`
+	Sid              string               `json:"sid"`
+}
+
+// IAMResourceSelector defines model for IAMResourceSelector.
+type IAMResourceSelector struct {
+	CapabilityRef *IAMCapabilitySelector `json:"capabilityRef,omitempty"`
+	Category      *string                `json:"category,omitempty"`
+	ClusterId     *string                `json:"clusterId,omitempty"`
+	ResourceType  string                 `json:"resourceType"`
+	Source        *string                `json:"source,omitempty"`
+	SourceId      *string                `json:"sourceId,omitempty"`
+	TrustTier     *string                `json:"trustTier,omitempty"`
+}
+
+// IAMRole defines model for IAMRole.
+type IAMRole struct {
+	Description *string   `json:"description,omitempty"`
+	DisplayName *string   `json:"displayName,omitempty"`
+	Name        string    `json:"name"`
+	OrgId       string    `json:"orgId"`
+	PolicyRefs  *[]string `json:"policyRefs"`
+}
+
+// IAMRoleBinding defines model for IAMRoleBinding.
+type IAMRoleBinding struct {
+	Description *string       `json:"description,omitempty"`
+	DisplayName *string       `json:"displayName,omitempty"`
+	Name        string        `json:"name"`
+	OrgId       string        `json:"orgId"`
+	RoleRef     string        `json:"roleRef"`
+	Subjects    *[]IAMSubject `json:"subjects"`
+}
+
+// IAMRoleBindingDetail defines model for IAMRoleBindingDetail.
+type IAMRoleBindingDetail struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMRoleBindingDetail.json
+	Schema   *string              `json:"$schema,omitempty"`
+	Binding  IAMStoredRoleBinding `json:"binding"`
+	Versions IAMVersionPage       `json:"versions"`
+}
+
+// IAMRoleBindingPage defines model for IAMRoleBindingPage.
+type IAMRoleBindingPage struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMRoleBindingPage.json
+	Schema       *string                 `json:"$schema,omitempty"`
+	NextCursor   *string                 `json:"nextCursor,omitempty"`
+	RoleBindings *[]IAMStoredRoleBinding `json:"roleBindings"`
+}
+
+// IAMRoleDetail defines model for IAMRoleDetail.
+type IAMRoleDetail struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMRoleDetail.json
+	Schema       *string          `json:"$schema,omitempty"`
+	Dependencies *[]IAMDependency `json:"dependencies,omitempty"`
+	Role         IAMStoredRole    `json:"role"`
+	Versions     IAMVersionPage   `json:"versions"`
+}
+
+// IAMRolePage defines model for IAMRolePage.
+type IAMRolePage struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMRolePage.json
+	Schema     *string          `json:"$schema,omitempty"`
+	NextCursor *string          `json:"nextCursor,omitempty"`
+	Roles      *[]IAMStoredRole `json:"roles"`
+}
+
+// IAMSimulationRequest defines model for IAMSimulationRequest.
+type IAMSimulationRequest struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMSimulationRequest.json
+	Schema        *string  `json:"$schema,omitempty"`
+	Action        string   `json:"action"`
+	ClusterId     *string  `json:"clusterId,omitempty"`
+	OrgId         string   `json:"orgId"`
+	Proposed      *IAMPlan `json:"proposed,omitempty"`
+	ResourceIrn   string   `json:"resourceIrn"`
+	SubjectUserId *string  `json:"subjectUserId,omitempty"`
+}
+
+// IAMStatement defines model for IAMStatement.
+type IAMStatement struct {
+	Actions          *[]string            `json:"actions"`
+	Effect           string               `json:"effect"`
+	ResourceSelector *IAMResourceSelector `json:"resourceSelector,omitempty"`
+	Resources        *[]string            `json:"resources,omitempty"`
+	Sid              string               `json:"sid"`
+}
+
+// IAMStatementProvenance defines model for IAMStatementProvenance.
+type IAMStatementProvenance struct {
+	Action             string `json:"action"`
+	Effect             string `json:"effect"`
+	Policy             string `json:"policy"`
+	PolicyVersion      int64  `json:"policyVersion"`
+	ResourceIrn        string `json:"resourceIrn"`
+	Role               string `json:"role"`
+	RoleBinding        string `json:"roleBinding"`
+	RoleBindingVersion int64  `json:"roleBindingVersion"`
+	RoleVersion        int64  `json:"roleVersion"`
+	SelectionHash      string `json:"selectionHash"`
+	Sid                string `json:"sid"`
+}
+
+// IAMStoredPolicy defines model for IAMStoredPolicy.
+type IAMStoredPolicy struct {
+	ActiveVersion            int64      `json:"activeVersion"`
+	ContentHash              string     `json:"contentHash"`
+	CreatedAt                time.Time  `json:"createdAt"`
+	DefaultDefinitionVersion *int64     `json:"defaultDefinitionVersion,omitempty"`
+	DeletedAt                *time.Time `json:"deletedAt,omitempty"`
+	Id                       string     `json:"id"`
+	Origin                   string     `json:"origin"`
+	Policy                   IAMPolicy  `json:"policy"`
+	ResolutionHash           *string    `json:"resolutionHash,omitempty"`
+	UpdatedAt                time.Time  `json:"updatedAt"`
+}
+
+// IAMStoredPolicyVersion defines model for IAMStoredPolicyVersion.
+type IAMStoredPolicyVersion struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMStoredPolicyVersion.json
+	Schema   *string            `json:"$schema,omitempty"`
+	Metadata IAMVersionMetadata `json:"metadata"`
+	Origin   string             `json:"origin"`
+	Policy   IAMPolicy          `json:"policy"`
+}
+
+// IAMStoredResourcePolicy defines model for IAMStoredResourcePolicy.
+type IAMStoredResourcePolicy struct {
+	ActiveVersion            int64             `json:"activeVersion"`
+	ContentHash              string            `json:"contentHash"`
+	CreatedAt                time.Time         `json:"createdAt"`
+	DefaultDefinitionVersion *int64            `json:"defaultDefinitionVersion,omitempty"`
+	DeletedAt                *time.Time        `json:"deletedAt,omitempty"`
+	Id                       string            `json:"id"`
+	Origin                   string            `json:"origin"`
+	Ownership                string            `json:"ownership"`
+	Policy                   IAMResourcePolicy `json:"policy"`
+	ResolutionHash           *string           `json:"resolutionHash,omitempty"`
+	UpdatedAt                time.Time         `json:"updatedAt"`
+}
+
+// IAMStoredResourcePolicyVersion defines model for IAMStoredResourcePolicyVersion.
+type IAMStoredResourcePolicyVersion struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMStoredResourcePolicyVersion.json
+	Schema    *string            `json:"$schema,omitempty"`
+	Metadata  IAMVersionMetadata `json:"metadata"`
+	Origin    string             `json:"origin"`
+	Ownership string             `json:"ownership"`
+	Policy    IAMResourcePolicy  `json:"policy"`
+}
+
+// IAMStoredRole defines model for IAMStoredRole.
+type IAMStoredRole struct {
+	ActiveVersion            int64      `json:"activeVersion"`
+	ContentHash              string     `json:"contentHash"`
+	CreatedAt                time.Time  `json:"createdAt"`
+	DefaultDefinitionVersion *int64     `json:"defaultDefinitionVersion,omitempty"`
+	DeletedAt                *time.Time `json:"deletedAt,omitempty"`
+	Id                       string     `json:"id"`
+	Origin                   string     `json:"origin"`
+	Role                     IAMRole    `json:"role"`
+	UpdatedAt                time.Time  `json:"updatedAt"`
+}
+
+// IAMStoredRoleBinding defines model for IAMStoredRoleBinding.
+type IAMStoredRoleBinding struct {
+	Active                   bool           `json:"active"`
+	ActiveVersion            int64          `json:"activeVersion"`
+	Binding                  IAMRoleBinding `json:"binding"`
+	ContentHash              string         `json:"contentHash"`
+	CreatedAt                time.Time      `json:"createdAt"`
+	DefaultDefinitionVersion *int64         `json:"defaultDefinitionVersion,omitempty"`
+	DeletedAt                *time.Time     `json:"deletedAt,omitempty"`
+	Id                       string         `json:"id"`
+	Origin                   string         `json:"origin"`
+	UpdatedAt                time.Time      `json:"updatedAt"`
+}
+
+// IAMStoredRoleBindingVersion defines model for IAMStoredRoleBindingVersion.
+type IAMStoredRoleBindingVersion struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMStoredRoleBindingVersion.json
+	Schema   *string            `json:"$schema,omitempty"`
+	Binding  IAMRoleBinding     `json:"binding"`
+	Metadata IAMVersionMetadata `json:"metadata"`
+	Origin   string             `json:"origin"`
+}
+
+// IAMStoredRoleVersion defines model for IAMStoredRoleVersion.
+type IAMStoredRoleVersion struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMStoredRoleVersion.json
+	Schema   *string            `json:"$schema,omitempty"`
+	Metadata IAMVersionMetadata `json:"metadata"`
+	Origin   string             `json:"origin"`
+	Role     IAMRole            `json:"role"`
+}
+
+// IAMSubject defines model for IAMSubject.
+type IAMSubject struct {
+	Kind string `json:"kind"`
+	Name string `json:"name"`
+}
+
+// IAMVersionMetadata defines model for IAMVersionMetadata.
+type IAMVersionMetadata struct {
+	Actor             *string            `json:"actor,omitempty"`
+	ContentHash       string             `json:"contentHash"`
+	CreatedAt         time.Time          `json:"createdAt"`
+	RawFormat         *string            `json:"rawFormat,omitempty"`
+	ResolutionHash    *string            `json:"resolutionHash,omitempty"`
+	Source            *string            `json:"source,omitempty"`
+	SourceGenerations *map[string]string `json:"sourceGenerations,omitempty"`
+	Version           int64              `json:"version"`
+}
+
+// IAMVersionPage defines model for IAMVersionPage.
+type IAMVersionPage struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/IAMVersionPage.json
+	Schema     *string               `json:"$schema,omitempty"`
+	NextCursor *string               `json:"nextCursor,omitempty"`
+	Versions   *[]IAMVersionMetadata `json:"versions"`
 }
 
 // IdPClaimMapping defines model for IdPClaimMapping.
@@ -1903,12 +2470,6 @@ type InstanceView struct {
 	Version             string      `json:"version"`
 }
 
-// Item defines model for Item.
-type Item struct {
-	ClusterId *string `json:"clusterId,omitempty"`
-	OrgId     string  `json:"orgId"`
-}
-
 // ItemOutputBody defines model for ItemOutputBody.
 type ItemOutputBody struct {
 	// Schema A URL to the JSON Schema for this object.
@@ -1968,24 +2529,6 @@ type Link struct {
 	Url   string `json:"url"`
 }
 
-// ListAccountsOutputBody defines model for ListAccountsOutputBody.
-type ListAccountsOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListAccountsOutputBody.json
-	Schema   *string         `json:"$schema,omitempty"`
-	Accounts *[]CloudAccount `json:"accounts"`
-}
-
-// ListAddonsOutputBody defines model for ListAddonsOutputBody.
-type ListAddonsOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListAddonsOutputBody.json
-	Schema *string      `json:"$schema,omitempty"`
-	Addons *[]AddonView `json:"addons"`
-}
-
 // ListBrokeredIdPsOutputBody defines model for ListBrokeredIdPsOutputBody.
 type ListBrokeredIdPsOutputBody struct {
 	// Schema A URL to the JSON Schema for this object.
@@ -2004,43 +2547,6 @@ type ListCapabilitiesOutputBody struct {
 	Capabilities *[]Capability `json:"capabilities"`
 }
 
-// ListCatalogOutputBody defines model for ListCatalogOutputBody.
-type ListCatalogOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListCatalogOutputBody.json
-	Schema *string     `json:"$schema,omitempty"`
-	Items  *[]ItemView `json:"items"`
-	Total  int64       `json:"total"`
-}
-
-// ListChannelsOutputBody defines model for ListChannelsOutputBody.
-type ListChannelsOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListChannelsOutputBody.json
-	Schema   *string         `json:"$schema,omitempty"`
-	Channels *[]AgentChannel `json:"channels"`
-}
-
-// ListClusterSetsOutputBody defines model for ListClusterSetsOutputBody.
-type ListClusterSetsOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListClusterSetsOutputBody.json
-	Schema      *string       `json:"$schema,omitempty"`
-	ClusterSets *[]ClusterSet `json:"clusterSets"`
-}
-
-// ListClustersOutputBody defines model for ListClustersOutputBody.
-type ListClustersOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListClustersOutputBody.json
-	Schema   *string    `json:"$schema,omitempty"`
-	Clusters *[]Cluster `json:"clusters"`
-}
-
 // ListConnectionsOutputBody defines model for ListConnectionsOutputBody.
 type ListConnectionsOutputBody struct {
 	// Schema A URL to the JSON Schema for this object.
@@ -2051,15 +2557,6 @@ type ListConnectionsOutputBody struct {
 	Providers   *[]ProviderInfo `json:"providers"`
 }
 
-// ListDriftOutputBody defines model for ListDriftOutputBody.
-type ListDriftOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListDriftOutputBody.json
-	Schema      *string       `json:"$schema,omitempty"`
-	DriftEvents *[]DriftEvent `json:"driftEvents"`
-}
-
 // ListEventsOutputBody defines model for ListEventsOutputBody.
 type ListEventsOutputBody struct {
 	// Schema A URL to the JSON Schema for this object.
@@ -2068,15 +2565,6 @@ type ListEventsOutputBody struct {
 	Schema     *string       `json:"$schema,omitempty"`
 	Events     *[]AuditEvent `json:"events"`
 	NextCursor *string       `json:"nextCursor,omitempty"`
-}
-
-// ListExemptionsOutputBody defines model for ListExemptionsOutputBody.
-type ListExemptionsOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListExemptionsOutputBody.json
-	Schema     *string      `json:"$schema,omitempty"`
-	Exemptions *[]Exemption `json:"exemptions"`
 }
 
 // ListFlagsOutputBody defines model for ListFlagsOutputBody.
@@ -2124,103 +2612,13 @@ type ListOrgMembersOutputBody struct {
 	Members *[]OrgMemberView `json:"members"`
 }
 
-// ListOrgVisibilityOutputBody defines model for ListOrgVisibilityOutputBody.
-type ListOrgVisibilityOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListOrgVisibilityOutputBody.json
-	Schema *string               `json:"$schema,omitempty"`
-	Items  *[]OrgVisibilityEntry `json:"items"`
-}
-
 // ListOutputBody defines model for ListOutputBody.
 type ListOutputBody struct {
 	// Schema A URL to the JSON Schema for this object.
 	//
 	// Example: https://example.com/schemas/ListOutputBody.json
-	Schema    *string            `json:"$schema,omitempty"`
-	Approvals *[]ApprovalRequest `json:"approvals"`
-}
-
-// ListOutputBody1 defines model for ListOutputBody1.
-type ListOutputBody1 struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListOutputBody1.json
-	Schema    *string         `json:"$schema,omitempty"`
-	Instances *[]InstanceView `json:"instances"`
-}
-
-// ListOutputBody2 defines model for ListOutputBody2.
-type ListOutputBody2 struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListOutputBody2.json
 	Schema    *string         `json:"$schema,omitempty"`
 	Resources *[]ResourceView `json:"resources"`
-}
-
-// ListOutputBody3 defines model for ListOutputBody3.
-type ListOutputBody3 struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListOutputBody3.json
-	Schema *string          `json:"$schema,omitempty"`
-	Repos  *[]TenantGitRepo `json:"repos"`
-}
-
-// ListOutputBody4 defines model for ListOutputBody4.
-type ListOutputBody4 struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListOutputBody4.json
-	Schema  *string   `json:"$schema,omitempty"`
-	Targets *[]Target `json:"targets"`
-}
-
-// ListOutputBody5 defines model for ListOutputBody5.
-type ListOutputBody5 struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListOutputBody5.json
-	Schema    *string                 `json:"$schema,omitempty"`
-	Endpoints *[]NotificationEndpoint `json:"endpoints"`
-}
-
-// ListOutputBody6 defines model for ListOutputBody6.
-type ListOutputBody6 struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListOutputBody6.json
-	Schema *string        `json:"$schema,omitempty"`
-	Stores *[]SecretStore `json:"stores"`
-}
-
-// ListOutputBody7 defines model for ListOutputBody7.
-type ListOutputBody7 struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListOutputBody7.json
-	Schema     *string      `json:"$schema,omitempty"`
-	Extensions *[]Extension `json:"extensions"`
-}
-
-// ListPackAssignmentsOutputBody defines model for ListPackAssignmentsOutputBody.
-type ListPackAssignmentsOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListPackAssignmentsOutputBody.json
-	Schema      *string             `json:"$schema,omitempty"`
-	Assignments *[]PolicyAssignment `json:"assignments"`
-}
-
-// ListPacksOutputBody defines model for ListPacksOutputBody.
-type ListPacksOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListPacksOutputBody.json
-	Schema *string       `json:"$schema,omitempty"`
-	Packs  *[]PolicyPack `json:"packs"`
 }
 
 // ListPlatformAdminsOutputBody defines model for ListPlatformAdminsOutputBody.
@@ -2232,49 +2630,13 @@ type ListPlatformAdminsOutputBody struct {
 	Admins *[]PlatformAdminView `json:"admins"`
 }
 
-// ListPoliciesOutputBody defines model for ListPoliciesOutputBody.
-type ListPoliciesOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListPoliciesOutputBody.json
-	Schema   *string   `json:"$schema,omitempty"`
-	Policies *[]Policy `json:"policies"`
-}
-
-// ListRolesOutputBody defines model for ListRolesOutputBody.
-type ListRolesOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListRolesOutputBody.json
-	Schema *string `json:"$schema,omitempty"`
-	Roles  *[]Role `json:"roles"`
-}
-
-// ListRolloutsOutputBody defines model for ListRolloutsOutputBody.
-type ListRolloutsOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListRolloutsOutputBody.json
-	Schema   *string    `json:"$schema,omitempty"`
-	Rollouts *[]Rollout `json:"rollouts"`
-}
-
 // ListTeamsOutputBody defines model for ListTeamsOutputBody.
 type ListTeamsOutputBody struct {
 	// Schema A URL to the JSON Schema for this object.
 	//
 	// Example: https://example.com/schemas/ListTeamsOutputBody.json
-	Schema *string `json:"$schema,omitempty"`
-	Teams  *[]Team `json:"teams"`
-}
-
-// ListTemplatesOutputBody defines model for ListTemplatesOutputBody.
-type ListTemplatesOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListTemplatesOutputBody.json
-	Schema    *string            `json:"$schema,omitempty"`
-	Templates *[]TemplateSummary `json:"templates"`
+	Schema *string     `json:"$schema,omitempty"`
+	Teams  *[]TeamView `json:"teams"`
 }
 
 // ListTenantsOutputBody defines model for ListTenantsOutputBody.
@@ -2295,24 +2657,6 @@ type ListTokensOutputBody struct {
 	Tokens *[]RegistrationToken `json:"tokens"`
 }
 
-// ListUiOutputBody defines model for ListUiOutputBody.
-type ListUiOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListUiOutputBody.json
-	Schema     *string              `json:"$schema,omitempty"`
-	Extensions *[]UiExtensionRemote `json:"extensions"`
-}
-
-// ListZonesOutputBody defines model for ListZonesOutputBody.
-type ListZonesOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/ListZonesOutputBody.json
-	Schema *string       `json:"$schema,omitempty"`
-	Zones  *[]TenantZone `json:"zones"`
-}
-
 // ManifestSource defines model for ManifestSource.
 type ManifestSource struct {
 	Inline interface{}        `json:"inline,omitempty"`
@@ -2323,7 +2667,6 @@ type ManifestSource struct {
 type MemberView struct {
 	DisplayName string `json:"displayName"`
 	Email       string `json:"email"`
-	Role        string `json:"role"`
 	UserId      string `json:"userId"`
 }
 
@@ -2407,30 +2750,8 @@ type ObservabilityInput struct {
 type OrgMemberView struct {
 	DisplayName string    `json:"displayName"`
 	Email       string    `json:"email"`
-	Roles       *[]string `json:"roles"`
 	Teams       *[]string `json:"teams"`
 	UserId      string    `json:"userId"`
-}
-
-// OrgVisibilityEntry defines model for OrgVisibilityEntry.
-type OrgVisibilityEntry struct {
-	DisplayName    string `json:"displayName"`
-	ItemId         string `json:"itemId"`
-	Name           string `json:"name"`
-	OrgHidden      bool   `json:"orgHidden"`
-	PlatformHidden bool   `json:"platformHidden"`
-	Visible        bool   `json:"visible"`
-}
-
-// OrgVisibilityInputBody defines model for OrgVisibilityInputBody.
-type OrgVisibilityInputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/OrgVisibilityInputBody.json
-	Schema *string `json:"$schema,omitempty"`
-
-	// Visible false hides the item for this org; true shows it (subject to platform rules)
-	Visible bool `json:"visible"`
 }
 
 // Organization defines model for Organization.
@@ -2476,23 +2797,6 @@ type PackPin struct {
 type PackReference struct {
 	Package      string `json:"package"`
 	VersionRange string `json:"versionRange"`
-}
-
-// Permission defines model for Permission.
-type Permission struct {
-	Description string `json:"description"`
-	Domain      string `json:"domain"`
-	Name        string `json:"name"`
-	Slug        string `json:"slug"`
-}
-
-// PermissionCatalogOutputBody defines model for PermissionCatalogOutputBody.
-type PermissionCatalogOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/PermissionCatalogOutputBody.json
-	Schema      *string       `json:"$schema,omitempty"`
-	Permissions *[]Permission `json:"permissions"`
 }
 
 // PinInputBody defines model for PinInputBody.
@@ -2788,28 +3092,8 @@ type PutMemberInputBody struct {
 	// Example: https://example.com/schemas/PutMemberInputBody.json
 	Schema *string `json:"$schema,omitempty"`
 
-	// RoleId Org role to grant (roles.id or built-in role name)
-	RoleId string `json:"roleId"`
-}
-
-// PutRBACMappingsInputBody defines model for PutRBACMappingsInputBody.
-type PutRBACMappingsInputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/PutRBACMappingsInputBody.json
-	Schema *string `json:"$schema,omitempty"`
-
-	// Mappings Declarative team→roleId set; applied atomically
-	Mappings *[]TeamRoleMapping `json:"mappings"`
-}
-
-// PutRBACMappingsOutputBody defines model for PutRBACMappingsOutputBody.
-type PutRBACMappingsOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/PutRBACMappingsOutputBody.json
-	Schema  *string           `json:"$schema,omitempty"`
-	Changes *[]TeamRoleChange `json:"changes"`
+	// Teams Optional active teams to add without replacing existing memberships
+	Teams *[]string `json:"teams,omitempty"`
 }
 
 // RBACRule defines model for RBACRule.
@@ -2817,33 +3101,6 @@ type RBACRule struct {
 	ApiGroups *[]string `json:"apiGroups"`
 	Resources *[]string `json:"resources"`
 	Verbs     *[]string `json:"verbs"`
-}
-
-// RbacClusterRole defines model for RbacClusterRole.
-type RbacClusterRole struct {
-	Description string `json:"description"`
-	Kind        string `json:"kind"`
-	Name        string `json:"name"`
-}
-
-// RbacGroup defines model for RbacGroup.
-type RbacGroup struct {
-	MemberCount int64  `json:"memberCount"`
-	Path        string `json:"path"`
-	Team        string `json:"team"`
-}
-
-// RbacMapping defines model for RbacMapping.
-type RbacMapping struct {
-	ClusterRole string `json:"clusterRole"`
-	GroupPath   string `json:"groupPath"`
-}
-
-// RbacMatrix defines model for RbacMatrix.
-type RbacMatrix struct {
-	Groups   *[]RbacGroup       `json:"groups"`
-	Mappings *[]RbacMapping     `json:"mappings"`
-	Roles    *[]RbacClusterRole `json:"roles"`
 }
 
 // Readiness defines model for Readiness.
@@ -3090,40 +3347,6 @@ type RetryRunOutputBody struct {
 	Run    RunView `json:"run"`
 }
 
-// Role defines model for Role.
-type Role struct {
-	Builtin     bool      `json:"builtin"`
-	CreatedAt   time.Time `json:"createdAt"`
-	Description string    `json:"description"`
-	DisplayName string    `json:"displayName"`
-	Id          string    `json:"id"`
-	Name        string    `json:"name"`
-	OrgId       string    `json:"orgId"`
-	Permissions *[]string `json:"permissions"`
-	UpdatedAt   time.Time `json:"updatedAt"`
-}
-
-// RoleOutputBody defines model for RoleOutputBody.
-type RoleOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/RoleOutputBody.json
-	Schema *string `json:"$schema,omitempty"`
-	Role   Role    `json:"role"`
-}
-
-// RolePatch defines model for RolePatch.
-type RolePatch struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/RolePatch.json
-	Schema      *string   `json:"$schema,omitempty"`
-	Description *string   `json:"description,omitempty"`
-	DisplayName *string   `json:"displayName,omitempty"`
-	Name        *string   `json:"name,omitempty"`
-	Permissions *[]string `json:"permissions,omitempty"`
-}
-
 // RollbackInputBody defines model for RollbackInputBody.
 type RollbackInputBody struct {
 	// Schema A URL to the JSON Schema for this object.
@@ -3293,15 +3516,6 @@ type RunLinks struct {
 	Workflow  string `json:"workflow"`
 }
 
-// RunListOutputBody defines model for RunListOutputBody.
-type RunListOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/RunListOutputBody.json
-	Schema *string `json:"$schema,omitempty"`
-	Runs   *[]Run  `json:"runs"`
-}
-
 // RunOutputBody defines model for RunOutputBody.
 type RunOutputBody struct {
 	// Schema A URL to the JSON Schema for this object.
@@ -3394,6 +3608,268 @@ type SelfPermissionsOutputBody struct {
 	// Example: https://example.com/schemas/SelfPermissionsOutputBody.json
 	Schema      *string   `json:"$schema,omitempty"`
 	Permissions *[]string `json:"permissions"`
+}
+
+// SemanticAccountListOutputBody defines model for SemanticAccountListOutputBody.
+type SemanticAccountListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticAccountListOutputBody.json
+	Schema     *string         `json:"$schema,omitempty"`
+	Accounts   *[]CloudAccount `json:"accounts"`
+	NextCursor *string         `json:"nextCursor,omitempty"`
+}
+
+// SemanticAddonListOutputBody defines model for SemanticAddonListOutputBody.
+type SemanticAddonListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticAddonListOutputBody.json
+	Schema     *string      `json:"$schema,omitempty"`
+	Addons     *[]AddonView `json:"addons"`
+	NextCursor *string      `json:"nextCursor,omitempty"`
+}
+
+// SemanticApprovalListOutputBody defines model for SemanticApprovalListOutputBody.
+type SemanticApprovalListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticApprovalListOutputBody.json
+	Schema     *string            `json:"$schema,omitempty"`
+	Approvals  *[]ApprovalRequest `json:"approvals"`
+	NextCursor *string            `json:"nextCursor,omitempty"`
+}
+
+// SemanticAssignmentListOutputBody defines model for SemanticAssignmentListOutputBody.
+type SemanticAssignmentListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticAssignmentListOutputBody.json
+	Schema      *string             `json:"$schema,omitempty"`
+	Assignments *[]PolicyAssignment `json:"assignments"`
+	NextCursor  *string             `json:"nextCursor,omitempty"`
+}
+
+// SemanticChannelListOutputBody defines model for SemanticChannelListOutputBody.
+type SemanticChannelListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticChannelListOutputBody.json
+	Schema     *string         `json:"$schema,omitempty"`
+	Channels   *[]AgentChannel `json:"channels"`
+	NextCursor *string         `json:"nextCursor,omitempty"`
+}
+
+// SemanticClusterListOutputBody defines model for SemanticClusterListOutputBody.
+type SemanticClusterListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticClusterListOutputBody.json
+	Schema     *string    `json:"$schema,omitempty"`
+	Clusters   *[]Cluster `json:"clusters"`
+	NextCursor *string    `json:"nextCursor,omitempty"`
+}
+
+// SemanticDriftListOutputBody defines model for SemanticDriftListOutputBody.
+type SemanticDriftListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticDriftListOutputBody.json
+	Schema      *string       `json:"$schema,omitempty"`
+	DriftEvents *[]DriftEvent `json:"driftEvents"`
+	NextCursor  *string       `json:"nextCursor,omitempty"`
+}
+
+// SemanticExemptionListOutputBody defines model for SemanticExemptionListOutputBody.
+type SemanticExemptionListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticExemptionListOutputBody.json
+	Schema     *string      `json:"$schema,omitempty"`
+	Exemptions *[]Exemption `json:"exemptions"`
+	NextCursor *string      `json:"nextCursor,omitempty"`
+}
+
+// SemanticExtensionListOutputBody defines model for SemanticExtensionListOutputBody.
+type SemanticExtensionListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticExtensionListOutputBody.json
+	Schema     *string      `json:"$schema,omitempty"`
+	Extensions *[]Extension `json:"extensions"`
+	NextCursor *string      `json:"nextCursor,omitempty"`
+}
+
+// SemanticGitRepoListOutputBody defines model for SemanticGitRepoListOutputBody.
+type SemanticGitRepoListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticGitRepoListOutputBody.json
+	Schema     *string          `json:"$schema,omitempty"`
+	NextCursor *string          `json:"nextCursor,omitempty"`
+	Repos      *[]TenantGitRepo `json:"repos"`
+}
+
+// SemanticListCatalogOutputBody defines model for SemanticListCatalogOutputBody.
+type SemanticListCatalogOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticListCatalogOutputBody.json
+	Schema     *string     `json:"$schema,omitempty"`
+	Items      *[]ItemView `json:"items"`
+	Narrowed   *bool       `json:"narrowed,omitempty"`
+	NextOffset *int64      `json:"nextOffset,omitempty"`
+}
+
+// SemanticListOutputBody defines model for SemanticListOutputBody.
+type SemanticListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticListOutputBody.json
+	Schema     *string         `json:"$schema,omitempty"`
+	Instances  *[]InstanceView `json:"instances"`
+	NextCursor *string         `json:"nextCursor,omitempty"`
+}
+
+// SemanticListOutputBody1 defines model for SemanticListOutputBody1.
+type SemanticListOutputBody1 struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticListOutputBody1.json
+	Schema     *string   `json:"$schema,omitempty"`
+	NextCursor *string   `json:"nextCursor,omitempty"`
+	Targets    *[]Target `json:"targets"`
+}
+
+// SemanticListTemplatesOutputBody defines model for SemanticListTemplatesOutputBody.
+type SemanticListTemplatesOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticListTemplatesOutputBody.json
+	Schema     *string            `json:"$schema,omitempty"`
+	Narrowed   *bool              `json:"narrowed,omitempty"`
+	NextOffset *int64             `json:"nextOffset,omitempty"`
+	Templates  *[]TemplateSummary `json:"templates"`
+}
+
+// SemanticMembersOutputBody defines model for SemanticMembersOutputBody.
+type SemanticMembersOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticMembersOutputBody.json
+	Schema     *string    `json:"$schema,omitempty"`
+	Clusters   *[]Cluster `json:"clusters"`
+	NextCursor *string    `json:"nextCursor,omitempty"`
+}
+
+// SemanticNotificationListOutputBody defines model for SemanticNotificationListOutputBody.
+type SemanticNotificationListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticNotificationListOutputBody.json
+	Schema     *string                 `json:"$schema,omitempty"`
+	Endpoints  *[]NotificationEndpoint `json:"endpoints"`
+	NextCursor *string                 `json:"nextCursor,omitempty"`
+}
+
+// SemanticPackListOutputBody defines model for SemanticPackListOutputBody.
+type SemanticPackListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticPackListOutputBody.json
+	Schema     *string       `json:"$schema,omitempty"`
+	NextCursor *string       `json:"nextCursor,omitempty"`
+	Packs      *[]PolicyPack `json:"packs"`
+}
+
+// SemanticPolicyListOutputBody defines model for SemanticPolicyListOutputBody.
+type SemanticPolicyListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticPolicyListOutputBody.json
+	Schema     *string   `json:"$schema,omitempty"`
+	NextCursor *string   `json:"nextCursor,omitempty"`
+	Policies   *[]Policy `json:"policies"`
+}
+
+// SemanticRolloutListOutputBody defines model for SemanticRolloutListOutputBody.
+type SemanticRolloutListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticRolloutListOutputBody.json
+	Schema     *string    `json:"$schema,omitempty"`
+	NextCursor *string    `json:"nextCursor,omitempty"`
+	Rollouts   *[]Rollout `json:"rollouts"`
+}
+
+// SemanticRunListOutputBody defines model for SemanticRunListOutputBody.
+type SemanticRunListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticRunListOutputBody.json
+	Schema     *string `json:"$schema,omitempty"`
+	NextCursor *string `json:"nextCursor,omitempty"`
+	Runs       *[]Run  `json:"runs"`
+}
+
+// SemanticSecretStoreListOutputBody defines model for SemanticSecretStoreListOutputBody.
+type SemanticSecretStoreListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticSecretStoreListOutputBody.json
+	Schema     *string        `json:"$schema,omitempty"`
+	NextCursor *string        `json:"nextCursor,omitempty"`
+	Stores     *[]SecretStore `json:"stores"`
+}
+
+// SemanticSetListOutputBody defines model for SemanticSetListOutputBody.
+type SemanticSetListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticSetListOutputBody.json
+	Schema      *string       `json:"$schema,omitempty"`
+	ClusterSets *[]ClusterSet `json:"clusterSets"`
+	NextCursor  *string       `json:"nextCursor,omitempty"`
+}
+
+// SemanticSuiteListOutputBody defines model for SemanticSuiteListOutputBody.
+type SemanticSuiteListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticSuiteListOutputBody.json
+	Schema     *string         `json:"$schema,omitempty"`
+	NextCursor *string         `json:"nextCursor,omitempty"`
+	Suites     *[]SuiteRelease `json:"suites"`
+}
+
+// SemanticTargetsOutputBody defines model for SemanticTargetsOutputBody.
+type SemanticTargetsOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticTargetsOutputBody.json
+	Schema     *string          `json:"$schema,omitempty"`
+	NextCursor *string          `json:"nextCursor,omitempty"`
+	Targets    *[]RolloutTarget `json:"targets"`
+}
+
+// SemanticUIListOutputBody defines model for SemanticUIListOutputBody.
+type SemanticUIListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticUIListOutputBody.json
+	Schema     *string              `json:"$schema,omitempty"`
+	Extensions *[]UiExtensionRemote `json:"extensions"`
+	NextCursor *string              `json:"nextCursor,omitempty"`
+}
+
+// SemanticZoneListOutputBody defines model for SemanticZoneListOutputBody.
+type SemanticZoneListOutputBody struct {
+	// Schema A URL to the JSON Schema for this object.
+	//
+	// Example: https://example.com/schemas/SemanticZoneListOutputBody.json
+	Schema     *string       `json:"$schema,omitempty"`
+	NextCursor *string       `json:"nextCursor,omitempty"`
+	Zones      *[]TenantZone `json:"zones"`
 }
 
 // ServiceScopes defines model for ServiceScopes.
@@ -3530,17 +4006,6 @@ type SourceListOutputBody struct {
 	Sources *[]TrustedSourceStatus `json:"sources"`
 }
 
-// SourceOrgVisibilityInputBody defines model for SourceOrgVisibilityInputBody.
-type SourceOrgVisibilityInputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/SourceOrgVisibilityInputBody.json
-	Schema *string `json:"$schema,omitempty"`
-
-	// Visible false hides the item for this org; true shows it (subject to platform rules)
-	Visible bool `json:"visible"`
-}
-
 // SourcePinInputBody defines model for SourcePinInputBody.
 type SourcePinInputBody struct {
 	// Schema A URL to the JSON Schema for this object.
@@ -3548,15 +4013,6 @@ type SourcePinInputBody struct {
 	// Example: https://example.com/schemas/SourcePinInputBody.json
 	Schema  *string `json:"$schema,omitempty"`
 	Version string  `json:"version"`
-}
-
-// SourceVisibilityInputBody defines model for SourceVisibilityInputBody.
-type SourceVisibilityInputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/SourceVisibilityInputBody.json
-	Schema *string `json:"$schema,omitempty"`
-	Rules  *[]Item `json:"rules"`
 }
 
 // StatusOutputBody defines model for StatusOutputBody.
@@ -3674,15 +4130,6 @@ type SuiteIdentity struct {
 	Profile string `json:"profile"`
 }
 
-// SuiteListOutputBody defines model for SuiteListOutputBody.
-type SuiteListOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/SuiteListOutputBody.json
-	Schema *string         `json:"$schema,omitempty"`
-	Suites *[]SuiteRelease `json:"suites"`
-}
-
 // SuitePreview defines model for SuitePreview.
 type SuitePreview struct {
 	// Schema A URL to the JSON Schema for this object.
@@ -3793,50 +4240,23 @@ type TargetResourceRef struct {
 	Kind string `json:"kind"`
 }
 
-// TargetsOutputBody defines model for TargetsOutputBody.
-type TargetsOutputBody struct {
+// TeamOutputBody defines model for TeamOutputBody.
+type TeamOutputBody struct {
 	// Schema A URL to the JSON Schema for this object.
 	//
-	// Example: https://example.com/schemas/TargetsOutputBody.json
-	Schema  *string          `json:"$schema,omitempty"`
-	Targets *[]RolloutTarget `json:"targets"`
+	// Example: https://example.com/schemas/TeamOutputBody.json
+	Schema *string  `json:"$schema,omitempty"`
+	Team   TeamView `json:"team"`
 }
 
-// Team defines model for Team.
-type Team struct {
+// TeamView defines model for TeamView.
+type TeamView struct {
 	CreatedAt         time.Time `json:"createdAt"`
 	DisplayName       string    `json:"displayName"`
 	Id                string    `json:"id"`
 	KeycloakGroupPath string    `json:"keycloakGroupPath"`
 	Name              string    `json:"name"`
 	OrgId             string    `json:"orgId"`
-	RoleId            string    `json:"roleId"`
-	RoleName          string    `json:"roleName"`
-}
-
-// TeamOutputBody defines model for TeamOutputBody.
-type TeamOutputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/TeamOutputBody.json
-	Schema *string `json:"$schema,omitempty"`
-	Team   Team    `json:"team"`
-}
-
-// TeamRoleChange defines model for TeamRoleChange.
-type TeamRoleChange struct {
-	Name           string    `json:"name"`
-	NewPermissions *[]string `json:"newPermissions"`
-	NewRoleId      string    `json:"newRoleId"`
-	OldPermissions *[]string `json:"oldPermissions"`
-	OldRoleId      string    `json:"oldRoleId"`
-	TeamId         string    `json:"teamId"`
-}
-
-// TeamRoleMapping defines model for TeamRoleMapping.
-type TeamRoleMapping struct {
-	RoleId string `json:"roleId"`
-	Team   string `json:"team"`
 }
 
 // TemplateDetail defines model for TemplateDetail.
@@ -3934,7 +4354,7 @@ type TenantOutputBody struct {
 	Schema       *string         `json:"$schema,omitempty"`
 	Deletion     *TenantDeletion `json:"deletion,omitempty"`
 	Organization Organization    `json:"organization"`
-	Teams        *[]Team         `json:"teams"`
+	Teams        *[]TeamView     `json:"teams"`
 }
 
 // TenantZone defines model for TenantZone.
@@ -4324,15 +4744,6 @@ type VerificationView struct {
 	Runs   *[]Run              `json:"runs,omitempty"`
 }
 
-// VisibilityInputBody defines model for VisibilityInputBody.
-type VisibilityInputBody struct {
-	// Schema A URL to the JSON Schema for this object.
-	//
-	// Example: https://example.com/schemas/VisibilityInputBody.json
-	Schema *string `json:"$schema,omitempty"`
-	Rules  *[]Item `json:"rules"`
-}
-
 // WebhookOutputBody defines model for WebhookOutputBody.
 type WebhookOutputBody struct {
 	// Schema A URL to the JSON Schema for this object.
@@ -4348,24 +4759,24 @@ type XPSource struct {
 	Manifests interface{} `json:"manifests,omitempty"`
 }
 
-// SetSourceCatalogVisibilityParams defines parameters for SetSourceCatalogVisibility.
-type SetSourceCatalogVisibilityParams struct {
-	Cluster *string `form:"cluster,omitempty" json:"cluster,omitempty"`
-}
-
 // InboxApprovalsParams defines parameters for InboxApprovals.
 type InboxApprovalsParams struct {
 	// Limit Max items to return (default 50, max 200)
 	Limit *int64 `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// ListAgentChannelsParams defines parameters for ListAgentChannels.
+type ListAgentChannelsParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
 // ListApprovalsParams defines parameters for ListApprovals.
 type ListApprovalsParams struct {
-	// State Filter by state (pending|approved|rejected|cancelled|expired)
-	State *string `form:"state,omitempty" json:"state,omitempty"`
-
-	// Requester Pass 'me' for the caller's own requests (inbox filter)
+	State     *string `form:"state,omitempty" json:"state,omitempty"`
 	Requester *string `form:"requester,omitempty" json:"requester,omitempty"`
+	Limit     *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor    *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListAuditEventsParams defines parameters for ListAuditEvents.
@@ -4418,7 +4829,7 @@ type ListCatalogParams struct {
 	// Cluster Cluster ID; intersects discovered capabilities
 	Cluster *string `form:"cluster,omitempty" json:"cluster,omitempty"`
 
-	// Q Free-text search over name, display name, and description
+	// Q Free-text search
 	Q *string `form:"q,omitempty" json:"q,omitempty"`
 
 	// Source Filter by item kind
@@ -4430,16 +4841,16 @@ type ListCatalogParams struct {
 	// TrustTier Filter by source trust tier
 	TrustTier *ListCatalogParamsTrustTier `form:"trustTier,omitempty" json:"trustTier,omitempty"`
 
-	// Category Filter by package category (discovered projections have no category)
+	// Category Filter by package category
 	Category *string `form:"category,omitempty" json:"category,omitempty"`
 
-	// Sort Sort order (whitelisted server-side)
+	// Sort Sort order
 	Sort *ListCatalogParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
 
-	// Limit Page size; 0 returns all matches
+	// Limit Candidate page size
 	Limit *int64 `form:"limit,omitempty" json:"limit,omitempty"`
 
-	// Offset Page offset into the filtered, sorted result
+	// Offset Candidate page offset
 	Offset *int64 `form:"offset,omitempty" json:"offset,omitempty"`
 }
 
@@ -4451,11 +4862,6 @@ type ListCatalogParamsTrustTier string
 
 // ListCatalogParamsSort defines parameters for ListCatalog.
 type ListCatalogParamsSort string
-
-// SetSourceCatalogOrgVisibilityParams defines parameters for SetSourceCatalogOrgVisibility.
-type SetSourceCatalogOrgVisibilityParams struct {
-	Cluster *string `form:"cluster,omitempty" json:"cluster,omitempty"`
-}
 
 // GetCatalogItemParams defines parameters for GetCatalogItem.
 type GetCatalogItemParams struct {
@@ -4482,10 +4888,40 @@ type PinSourceCatalogVersionParams struct {
 	Cluster *string `form:"cluster,omitempty" json:"cluster,omitempty"`
 }
 
+// ListCloudAccountsParams defines parameters for ListCloudAccounts.
+type ListCloudAccountsParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
 // RenderCloudAccountProviderConfigParams defines parameters for RenderCloudAccountProviderConfig.
 type RenderCloudAccountProviderConfigParams struct {
 	// ClusterId Cluster to render the ProviderConfig for
 	ClusterId string `form:"clusterId" json:"clusterId"`
+}
+
+// ListClusterSetsParams defines parameters for ListClusterSets.
+type ListClusterSetsParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListClusterSetMembersParams defines parameters for ListClusterSetMembers.
+type ListClusterSetMembersParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListClustersParams defines parameters for ListClusters.
+type ListClustersParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListClusterAddonsParams defines parameters for ListClusterAddons.
+type ListClusterAddonsParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // GetClusterKubeconfigParams defines parameters for GetClusterKubeconfig.
@@ -4510,6 +4946,26 @@ type GetClusterKubeconfigParamsGrantType string
 type ListDriftParams struct {
 	ClusterId *string `form:"clusterId,omitempty" json:"clusterId,omitempty"`
 	Status    *string `form:"status,omitempty" json:"status,omitempty"`
+	Limit     *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor    *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListExemptionsParams defines parameters for ListExemptions.
+type ListExemptionsParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListExtensionsParams defines parameters for ListExtensions.
+type ListExtensionsParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListUiExtensionsParams defines parameters for ListUiExtensions.
+type ListUiExtensionsParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // AuthorizeGitConnectionGetParams defines parameters for AuthorizeGitConnectionGet.
@@ -4528,6 +4984,12 @@ type GitConnectionCallbackParams struct {
 	State *string `form:"state,omitempty" json:"state,omitempty"`
 }
 
+// ListGitReposParams defines parameters for ListGitRepos.
+type ListGitReposParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
 // UnregisterGitRepoParams defines parameters for UnregisterGitRepo.
 type UnregisterGitRepoParams struct {
 	Force *bool `form:"force,omitempty" json:"force,omitempty"`
@@ -4539,12 +5001,90 @@ type UnregisterGitRepoParams struct {
 // UnregisterGitRepoParamsMode defines parameters for UnregisterGitRepo.
 type UnregisterGitRepoParamsMode string
 
+// EffectiveIAMParams defines parameters for EffectiveIAM.
+type EffectiveIAMParams struct {
+	SubjectUserId *string `form:"subjectUserId,omitempty" json:"subjectUserId,omitempty"`
+	Action        *string `form:"action,omitempty" json:"action,omitempty"`
+	ResourceIrn   *string `form:"resourceIrn,omitempty" json:"resourceIrn,omitempty"`
+	ClusterId     *string `form:"clusterId,omitempty" json:"clusterId,omitempty"`
+	Limit         *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	After         *string `form:"after,omitempty" json:"after,omitempty"`
+}
+
+// ListIAMPoliciesParams defines parameters for ListIAMPolicies.
+type ListIAMPoliciesParams struct {
+	Limit *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	After *string `form:"after,omitempty" json:"after,omitempty"`
+}
+
+// DeleteIAMPolicyParams defines parameters for DeleteIAMPolicy.
+type DeleteIAMPolicyParams struct {
+	ExpectedRevision int64  `form:"expectedRevision" json:"expectedRevision"`
+	IdempotencyKey   string `json:"Idempotency-Key"`
+}
+
+// ListIAMPolicyVersionsParams defines parameters for ListIAMPolicyVersions.
+type ListIAMPolicyVersionsParams struct {
+	Limit *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	After *string `form:"after,omitempty" json:"after,omitempty"`
+}
+
+// ListIAMResourcePoliciesParams defines parameters for ListIAMResourcePolicies.
+type ListIAMResourcePoliciesParams struct {
+	Limit *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	After *string `form:"after,omitempty" json:"after,omitempty"`
+}
+
+// DeleteIAMResourcePolicyParams defines parameters for DeleteIAMResourcePolicy.
+type DeleteIAMResourcePolicyParams struct {
+	ExpectedRevision int64  `form:"expectedRevision" json:"expectedRevision"`
+	IdempotencyKey   string `json:"Idempotency-Key"`
+}
+
+// ListIAMResourcePolicyVersionsParams defines parameters for ListIAMResourcePolicyVersions.
+type ListIAMResourcePolicyVersionsParams struct {
+	Limit *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	After *string `form:"after,omitempty" json:"after,omitempty"`
+}
+
+// ListIAMRoleBindingsParams defines parameters for ListIAMRoleBindings.
+type ListIAMRoleBindingsParams struct {
+	Limit *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	After *string `form:"after,omitempty" json:"after,omitempty"`
+}
+
+// ListIAMRoleBindingVersionsParams defines parameters for ListIAMRoleBindingVersions.
+type ListIAMRoleBindingVersionsParams struct {
+	Limit *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	After *string `form:"after,omitempty" json:"after,omitempty"`
+}
+
+// ListIAMRolesParams defines parameters for ListIAMRoles.
+type ListIAMRolesParams struct {
+	Limit *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	After *string `form:"after,omitempty" json:"after,omitempty"`
+}
+
+// DeleteIAMRoleParams defines parameters for DeleteIAMRole.
+type DeleteIAMRoleParams struct {
+	ExpectedRevision int64  `form:"expectedRevision" json:"expectedRevision"`
+	IdempotencyKey   string `json:"Idempotency-Key"`
+}
+
+// ListIAMRoleVersionsParams defines parameters for ListIAMRoleVersions.
+type ListIAMRoleVersionsParams struct {
+	Limit *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	After *string `form:"after,omitempty" json:"after,omitempty"`
+}
+
 // ListInstancesParams defines parameters for ListInstances.
 type ListInstancesParams struct {
 	Cluster   *string `form:"cluster,omitempty" json:"cluster,omitempty"`
 	Item      *string `form:"item,omitempty" json:"item,omitempty"`
 	Health    *string `form:"health,omitempty" json:"health,omitempty"`
 	OwnerTeam *string `form:"ownerTeam,omitempty" json:"ownerTeam,omitempty"`
+	Limit     *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor    *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // InstanceDiffParams defines parameters for InstanceDiff.
@@ -4555,7 +5095,8 @@ type InstanceDiffParams struct {
 
 // ListInstanceVerificationRunsParams defines parameters for ListInstanceVerificationRuns.
 type ListInstanceVerificationRunsParams struct {
-	Limit *int64 `form:"limit,omitempty" json:"limit,omitempty"`
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListOrgMembersParams defines parameters for ListOrgMembers.
@@ -4564,10 +5105,34 @@ type ListOrgMembersParams struct {
 	Q *string `form:"q,omitempty" json:"q,omitempty"`
 }
 
+// ListNotificationEndpointsParams defines parameters for ListNotificationEndpoints.
+type ListNotificationEndpointsParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListPoliciesParams defines parameters for ListPolicies.
+type ListPoliciesParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListPolicyPacksParams defines parameters for ListPolicyPacks.
+type ListPolicyPacksParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
 // DeletePolicyPackParams defines parameters for DeletePolicyPack.
 type DeletePolicyPackParams struct {
 	// Force cascade-unassign active assignments before deleting
 	Force *bool `form:"force,omitempty" json:"force,omitempty"`
+}
+
+// ListPolicyPackAssignmentsParams defines parameters for ListPolicyPackAssignments.
+type ListPolicyPackAssignmentsParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListResourceTargetsParams defines parameters for ListResourceTargets.
@@ -4577,20 +5142,57 @@ type ListResourceTargetsParams struct {
 	ResourceKind       *string                          `form:"resourceKind,omitempty" json:"resourceKind,omitempty"`
 	ResourceId         *string                          `form:"resourceId,omitempty" json:"resourceId,omitempty"`
 	IncludeUnavailable *bool                            `form:"includeUnavailable,omitempty" json:"includeUnavailable,omitempty"`
+	Limit              *int64                           `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor             *string                          `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListResourceTargetsParamsAction defines parameters for ListResourceTargets.
 type ListResourceTargetsParamsAction string
 
+// ListRolloutsParams defines parameters for ListRollouts.
+type ListRolloutsParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
 // ListRolloutTargetsParams defines parameters for ListRolloutTargets.
 type ListRolloutTargetsParams struct {
-	Stage *int64 `form:"stage,omitempty" json:"stage,omitempty"`
+	Stage  *int64  `form:"stage,omitempty" json:"stage,omitempty"`
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListSecretStoresParams defines parameters for ListSecretStores.
+type ListSecretStoresParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ListMembersParams defines parameters for ListMembers.
 type ListMembersParams struct {
 	// Q Case-insensitive email substring filter
 	Q *string `form:"q,omitempty" json:"q,omitempty"`
+}
+
+// ListTemplatesParams defines parameters for ListTemplates.
+type ListTemplatesParams struct {
+	// Limit Candidate page size
+	Limit *int64 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Offset Candidate page offset
+	Offset *int64 `form:"offset,omitempty" json:"offset,omitempty"`
+}
+
+// ListVerificationSuitesParams defines parameters for ListVerificationSuites.
+type ListVerificationSuitesParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListTenantZonesParams defines parameters for ListTenantZones.
+type ListTenantZonesParams struct {
+	Limit  *int64  `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // GitWebhookIngressJSONBody defines parameters for GitWebhookIngress.
@@ -4603,12 +5205,6 @@ type GitWebhookIngressParams struct {
 	XGitlabToken     *string `json:"X-Gitlab-Token,omitempty"`
 	XGitlabEvent     *string `json:"X-Gitlab-Event,omitempty"`
 }
-
-// SetCatalogVisibilityJSONRequestBody defines body for SetCatalogVisibility for application/json ContentType.
-type SetCatalogVisibilityJSONRequestBody = VisibilityInputBody
-
-// SetSourceCatalogVisibilityJSONRequestBody defines body for SetSourceCatalogVisibility for application/json ContentType.
-type SetSourceCatalogVisibilityJSONRequestBody = SourceVisibilityInputBody
 
 // SetPlatformFeatureFlagJSONRequestBody defines body for SetPlatformFeatureFlag for application/json ContentType.
 type SetPlatformFeatureFlagJSONRequestBody = SetFlagInputBody
@@ -4646,12 +5242,6 @@ type BulkQueryClustersJSONRequestBody = BulkQueryInputBody
 // BulkAssignPolicyJSONRequestBody defines body for BulkAssignPolicy for application/json ContentType.
 type BulkAssignPolicyJSONRequestBody = BulkAssignPolicyInputBody
 
-// SetCatalogOrgVisibilityJSONRequestBody defines body for SetCatalogOrgVisibility for application/json ContentType.
-type SetCatalogOrgVisibilityJSONRequestBody = OrgVisibilityInputBody
-
-// SetSourceCatalogOrgVisibilityJSONRequestBody defines body for SetSourceCatalogOrgVisibility for application/json ContentType.
-type SetSourceCatalogOrgVisibilityJSONRequestBody = SourceOrgVisibilityInputBody
-
 // PinCatalogVersionJSONRequestBody defines body for PinCatalogVersion for application/json ContentType.
 type PinCatalogVersionJSONRequestBody = PinInputBody
 
@@ -4675,6 +5265,15 @@ type AdoptAddonJSONRequestBody = AdoptInputBody
 
 // AdoptSourceAddonJSONRequestBody defines body for AdoptSourceAddon for application/json ContentType.
 type AdoptSourceAddonJSONRequestBody = SourceAdoptInputBody
+
+// DeactivateClusterAccessGrantJSONRequestBody defines body for DeactivateClusterAccessGrant for application/json ContentType.
+type DeactivateClusterAccessGrantJSONRequestBody = ClusterAccessGrantInputBody
+
+// AdjustClusterAccessGrantJSONRequestBody defines body for AdjustClusterAccessGrant for application/json ContentType.
+type AdjustClusterAccessGrantJSONRequestBody = AdjustClusterAccessGrantInputBody
+
+// ConfirmClusterAccessGrantJSONRequestBody defines body for ConfirmClusterAccessGrant for application/json ContentType.
+type ConfirmClusterAccessGrantJSONRequestBody = ClusterAccessGrantInputBody
 
 // DecommissionClusterJSONRequestBody defines body for DecommissionCluster for application/json ContentType.
 type DecommissionClusterJSONRequestBody = DecommissionInputBody
@@ -4721,6 +5320,21 @@ type RegisterGitRepoJSONRequestBody = RegisterInputBody
 // UpdateGitRepoJSONRequestBody defines body for UpdateGitRepo for application/json ContentType.
 type UpdateGitRepoJSONRequestBody = UpdateInputBody
 
+// ApplyIAMJSONRequestBody defines body for ApplyIAM for application/json ContentType.
+type ApplyIAMJSONRequestBody = ApplyInputBody
+
+// PlanIAMJSONRequestBody defines body for PlanIAM for application/json ContentType.
+type PlanIAMJSONRequestBody = IAMPlanRequest
+
+// CloneIAMPolicyJSONRequestBody defines body for CloneIAMPolicy for application/json ContentType.
+type CloneIAMPolicyJSONRequestBody = CloneIAMInputBody
+
+// CloneIAMRoleJSONRequestBody defines body for CloneIAMRole for application/json ContentType.
+type CloneIAMRoleJSONRequestBody = CloneIAMInputBody
+
+// SimulateIAMJSONRequestBody defines body for SimulateIAM for application/json ContentType.
+type SimulateIAMJSONRequestBody = IAMSimulationRequest
+
 // CreateIdentityClientJSONRequestBody defines body for CreateIdentityClient for application/json ContentType.
 type CreateIdentityClientJSONRequestBody = CreateIdentityClientInputBody
 
@@ -4763,8 +5377,8 @@ type PreviewInstanceVerificationJSONRequestBody = VerificationPolicy
 // CreateInstanceVerificationRunJSONRequestBody defines body for CreateInstanceVerificationRun for application/json ContentType.
 type CreateInstanceVerificationRunJSONRequestBody = RunInputBody
 
-// SetMemberRoleJSONRequestBody defines body for SetMemberRole for application/json ContentType.
-type SetMemberRoleJSONRequestBody = PutMemberInputBody
+// InviteOrganizationMemberJSONRequestBody defines body for InviteOrganizationMember for application/json ContentType.
+type InviteOrganizationMemberJSONRequestBody = PutMemberInputBody
 
 // CreateNotificationEndpointJSONRequestBody defines body for CreateNotificationEndpoint for application/json ContentType.
 type CreateNotificationEndpointJSONRequestBody = CreateInputBody1
@@ -4787,23 +5401,11 @@ type CreatePolicyPackJSONRequestBody = CreatePackInputBody
 // AssignPolicyPackJSONRequestBody defines body for AssignPolicyPack for application/json ContentType.
 type AssignPolicyPackJSONRequestBody = AssignPackInputBody
 
-// PutRBACMappingsJSONRequestBody defines body for PutRBACMappings for application/json ContentType.
-type PutRBACMappingsJSONRequestBody = PutRBACMappingsInputBody
-
 // RegisterResourceTargetJSONRequestBody defines body for RegisterResourceTarget for application/json ContentType.
 type RegisterResourceTargetJSONRequestBody = CreateInputBody
 
 // UpdateResourceTargetJSONRequestBody defines body for UpdateResourceTarget for application/json ContentType.
 type UpdateResourceTargetJSONRequestBody = UpdateInputBody1
-
-// SetResourceTargetGrantJSONRequestBody defines body for SetResourceTargetGrant for application/json ContentType.
-type SetResourceTargetGrantJSONRequestBody = GrantInputBody
-
-// CreateRoleJSONRequestBody defines body for CreateRole for application/json ContentType.
-type CreateRoleJSONRequestBody = CreateRoleInputBody
-
-// UpdateRoleJSONRequestBody defines body for UpdateRole for application/json ContentType.
-type UpdateRoleJSONRequestBody = RolePatch
 
 // CreateRolloutJSONRequestBody defines body for CreateRollout for application/json ContentType.
 type CreateRolloutJSONRequestBody = CreateRolloutInputBody
@@ -4927,50 +5529,22 @@ func WithRequestEditorFn(fn RequestEditorFn) ClientOption {
 // The interface specification for the client above.
 type ClientInterface interface {
 
-	// ListCatalogSources List catalog source health and last-good snapshots (platform engineer)
+	// ListCatalogSources List catalog source health
 	//
 	// Corresponds with GET /api/v1/admin/catalog/sources (the `ListCatalogSources` operationId).
 	ListCatalogSources(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// SyncCatalog Sync trusted catalog sources independently (platform engineer)
+	// SyncCatalog Sync trusted catalog sources
 	//
 	// Corresponds with POST /api/v1/admin/catalog/sync (the `SyncCatalog` operationId).
 	SyncCatalog(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// SetCatalogVisibilityWithBody Set per-tenant/cluster visibility rules (platform engineer)
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PUT /api/v1/admin/catalog/{item}/visibility (the `SetCatalogVisibility` operationId).
-	SetCatalogVisibilityWithBody(ctx context.Context, item string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SetCatalogVisibility Set per-tenant/cluster visibility rules (platform engineer)
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PUT /api/v1/admin/catalog/{item}/visibility (the `SetCatalogVisibility` operationId).
-	SetCatalogVisibility(ctx context.Context, item string, body SetCatalogVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SetSourceCatalogVisibilityWithBody Set visibility for a source-qualified item (platform engineer)
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PUT /api/v1/admin/catalog/{source}/{name}/visibility (the `SetSourceCatalogVisibility` operationId).
-	SetSourceCatalogVisibilityWithBody(ctx context.Context, source string, name string, params *SetSourceCatalogVisibilityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SetSourceCatalogVisibility Set visibility for a source-qualified item (platform engineer)
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PUT /api/v1/admin/catalog/{source}/{name}/visibility (the `SetSourceCatalogVisibility` operationId).
-	SetSourceCatalogVisibility(ctx context.Context, source string, name string, params *SetSourceCatalogVisibilityParams, body SetSourceCatalogVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListTemplateSources List template source health and last-good snapshots (platform engineer)
+	// ListTemplateSources List template source health
 	//
 	// Corresponds with GET /api/v1/admin/templates/sources (the `ListTemplateSources` operationId).
 	ListTemplateSources(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// SyncTemplates Sync trusted template sources independently (platform engineer)
+	// SyncTemplates Sync trusted template sources
 	//
 	// Corresponds with POST /api/v1/admin/templates/sync (the `SyncTemplates` operationId).
 	SyncTemplates(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -5108,7 +5682,7 @@ type ClientInterface interface {
 	// ListAgentChannels List agent channel pins
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/agent-channels (the `ListAgentChannels` operationId).
-	ListAgentChannels(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListAgentChannels(ctx context.Context, org string, params *ListAgentChannelsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetApprovalConfig Get the org's effective approval policy config
 	//
@@ -5243,62 +5817,29 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/tenants/{org}/bulk/policy:assign (the `BulkAssignPolicy` operationId).
 	BulkAssignPolicy(ctx context.Context, org string, body BulkAssignPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// ListCatalog List catalog items visible to the tenant (optionally per cluster)
+	// ListCatalog List semantically authorized catalog items
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/catalog (the `ListCatalog` operationId).
 	ListCatalog(ctx context.Context, org string, params *ListCatalogParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// ListCatalogVisibility List effective catalog visibility for the tenant (platform rule AND org overlay)
-	//
-	// Corresponds with GET /api/v1/tenants/{org}/catalog-visibility (the `ListCatalogVisibility` operationId).
-	ListCatalogVisibility(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SetCatalogOrgVisibilityWithBody Set the org-level visibility overlay for one catalog item (org admin)
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{item} (the `SetCatalogOrgVisibility` operationId).
-	SetCatalogOrgVisibilityWithBody(ctx context.Context, org string, item string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SetCatalogOrgVisibility Set the org-level visibility overlay for one catalog item (org admin)
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{item} (the `SetCatalogOrgVisibility` operationId).
-	SetCatalogOrgVisibility(ctx context.Context, org string, item string, body SetCatalogOrgVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SetSourceCatalogOrgVisibilityWithBody Set org visibility for a source-qualified item
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{source}/{name} (the `SetSourceCatalogOrgVisibility` operationId).
-	SetSourceCatalogOrgVisibilityWithBody(ctx context.Context, org string, source string, name string, params *SetSourceCatalogOrgVisibilityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SetSourceCatalogOrgVisibility Set org visibility for a source-qualified item
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{source}/{name} (the `SetSourceCatalogOrgVisibility` operationId).
-	SetSourceCatalogOrgVisibility(ctx context.Context, org string, source string, name string, params *SetSourceCatalogOrgVisibilityParams, body SetSourceCatalogOrgVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetCatalogItem Get a catalog item with schema, UI hints, and versions
+	// GetCatalogItem Get a semantically authorized catalog item
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/catalog/{item} (the `GetCatalogItem` operationId).
 	GetCatalogItem(ctx context.Context, org string, item string, params *GetCatalogItemParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UnpinCatalogVersion Remove the tenant's version pin
+	// UnpinCatalogVersion Remove an authorized catalog version pin
 	//
 	// Corresponds with DELETE /api/v1/tenants/{org}/catalog/{item}/pin (the `UnpinCatalogVersion` operationId).
 	UnpinCatalogVersion(ctx context.Context, org string, item string, params *UnpinCatalogVersionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PinCatalogVersionWithBody Pin the tenant to a catalog item version
+	// PinCatalogVersionWithBody Pin an authorized catalog item version
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /api/v1/tenants/{org}/catalog/{item}/pin (the `PinCatalogVersion` operationId).
 	PinCatalogVersionWithBody(ctx context.Context, org string, item string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PinCatalogVersion Pin the tenant to a catalog item version
+	// PinCatalogVersion Pin an authorized catalog item version
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -5332,7 +5873,7 @@ type ClientInterface interface {
 	// ListCloudAccounts List cloud accounts of a tenant
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/cloud-accounts (the `ListCloudAccounts` operationId).
-	ListCloudAccounts(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListCloudAccounts(ctx context.Context, org string, params *ListCloudAccountsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RegisterCloudAccountWithBody Register a cloud account (role ARN + external ID, never keys)
 	//
@@ -5371,7 +5912,7 @@ type ClientInterface interface {
 	// ListClusterSets List cluster sets
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/cluster-sets (the `ListClusterSets` operationId).
-	ListClusterSets(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListClusterSets(ctx context.Context, org string, params *ListClusterSetsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateClusterSetWithBody Create a cluster set
 	//
@@ -5414,12 +5955,12 @@ type ClientInterface interface {
 	// ListClusterSetMembers Resolve cluster set members
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/cluster-sets/{id}/members (the `ListClusterSetMembers` operationId).
-	ListClusterSetMembers(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListClusterSetMembers(ctx context.Context, org string, id string, params *ListClusterSetMembersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListClusters List clusters of a tenant with connection health
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/clusters (the `ListClusters` operationId).
-	ListClusters(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListClusters(ctx context.Context, org string, params *ListClustersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateClusterWithBody Register a new cluster record
 	//
@@ -5438,7 +5979,7 @@ type ClientInterface interface {
 	// ListClusterAddons List discovered + managed addons for a cluster (team-filtered, with available versions)
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/clusters/{cluster}/addons (the `ListClusterAddons` operationId).
-	ListClusterAddons(ctx context.Context, org string, cluster string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListClusterAddons(ctx context.Context, org string, cluster string, params *ListClusterAddonsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AdoptAddonWithBody Adopt a (discovered or declared) addon into GitOps management
 	//
@@ -5477,6 +6018,53 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/clusters/{id} (the `GetCluster` operationId).
 	GetCluster(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListClusterAccessGrants Review native ClusterAccessGrants
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/clusters/{id}/access-grants (the `ListClusterAccessGrants` operationId).
+	ListClusterAccessGrants(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeactivateClusterAccessGrantWithBody Deactivate a ClusterAccessGrant
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with DELETE /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `DeactivateClusterAccessGrant` operationId).
+	DeactivateClusterAccessGrantWithBody(ctx context.Context, org string, id string, grantId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeactivateClusterAccessGrant Deactivate a ClusterAccessGrant
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with DELETE /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `DeactivateClusterAccessGrant` operationId).
+	DeactivateClusterAccessGrant(ctx context.Context, org string, id string, grantId string, body DeactivateClusterAccessGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdjustClusterAccessGrantWithBody Adjust a proposed ClusterAccessGrant
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `AdjustClusterAccessGrant` operationId).
+	AdjustClusterAccessGrantWithBody(ctx context.Context, org string, id string, grantId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdjustClusterAccessGrant Adjust a proposed ClusterAccessGrant
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `AdjustClusterAccessGrant` operationId).
+	AdjustClusterAccessGrant(ctx context.Context, org string, id string, grantId string, body AdjustClusterAccessGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfirmClusterAccessGrantWithBody Confirm a reviewed ClusterAccessGrant
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId}/confirm (the `ConfirmClusterAccessGrant` operationId).
+	ConfirmClusterAccessGrantWithBody(ctx context.Context, org string, id string, grantId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfirmClusterAccessGrant Confirm a reviewed ClusterAccessGrant
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId}/confirm (the `ConfirmClusterAccessGrant` operationId).
+	ConfirmClusterAccessGrant(ctx context.Context, org string, id string, grantId string, body ConfirmClusterAccessGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetClusterAccessInfo OIDC access info for building a kubelogin kubeconfig (no secrets, no API URL)
 	//
@@ -5645,7 +6233,7 @@ type ClientInterface interface {
 	// ListExemptions List exemptions
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/exemptions (the `ListExemptions` operationId).
-	ListExemptions(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListExemptions(ctx context.Context, org string, params *ListExemptionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RequestExemptionWithBody Request a time-boxed policy exemption
 	//
@@ -5661,14 +6249,14 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/tenants/{org}/exemptions (the `RequestExemption` operationId).
 	RequestExemption(ctx context.Context, org string, body RequestExemptionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DecideExemptionWithBody Approve or reject a pending exemption (platform_engineer only, v1 gate)
+	// DecideExemptionWithBody Approve or reject a pending exemption
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/exemptions/{id}/decide (the `DecideExemption` operationId).
 	DecideExemptionWithBody(ctx context.Context, org string, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DecideExemption Approve or reject a pending exemption (platform_engineer only, v1 gate)
+	// DecideExemption Approve or reject a pending exemption
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -5678,7 +6266,7 @@ type ClientInterface interface {
 	// ListExtensions List extensions
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/extensions (the `ListExtensions` operationId).
-	ListExtensions(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListExtensions(ctx context.Context, org string, params *ListExtensionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RegisterExtensionWithBody Register a backend extension (pending until handshake verifies)
 	//
@@ -5697,7 +6285,7 @@ type ClientInterface interface {
 	// ListUiExtensions List UI extensions (Module Federation remotes)
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/extensions/ui (the `ListUiExtensions` operationId).
-	ListUiExtensions(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListUiExtensions(ctx context.Context, org string, params *ListUiExtensionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RegisterUiExtensionWithBody Register or update a UI extension remote
 	//
@@ -5728,24 +6316,24 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/tenants/{org}/extensions/{id} (the `GetExtension` operationId).
 	GetExtension(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// RotateExtensionIdentity Rotate the extension's gateway identity secret (returned once; also lazily provisions identity for pre-ADR-0008 rows)
+	// RotateExtensionIdentity Rotate the extension's gateway identity secret
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/extensions/{id}/identity/rotate (the `RotateExtensionIdentity` operationId).
 	RotateExtensionIdentity(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DeleteExtensionSession Drop the calling user's third-party session (logout/re-auth)
+	// DeleteExtensionSession Drop the calling user's third-party session
 	//
 	// Corresponds with DELETE /api/v1/tenants/{org}/extensions/{id}/session (the `DeleteExtensionSession` operationId).
 	DeleteExtensionSession(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PutExtensionSessionWithBody Store bootstrapped third-party session material for the calling user (oidc-sso-session)
+	// PutExtensionSessionWithBody Store bootstrapped third-party session material for the calling user
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/extensions/{id}/session (the `PutExtensionSession` operationId).
 	PutExtensionSessionWithBody(ctx context.Context, org string, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PutExtensionSession Store bootstrapped third-party session material for the calling user (oidc-sso-session)
+	// PutExtensionSession Store bootstrapped third-party session material for the calling user
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -5813,7 +6401,7 @@ type ClientInterface interface {
 	// ListGitRepos List the org's registered GitOps repos (team-filtered)
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/git-repos (the `ListGitRepos` operationId).
-	ListGitRepos(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListGitRepos(ctx context.Context, org string, params *ListGitReposParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RegisterGitRepoWithBody Register an existing git repo (validates the GitHub App is installed)
 	//
@@ -5857,6 +6445,181 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/git-repos/{id}/webhook (the `EnsureGitRepoWebhook` operationId).
 	EnsureGitRepoWebhook(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ApplyIAMWithBody applyIAM
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/apply (the `ApplyIAM` operationId).
+	ApplyIAMWithBody(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ApplyIAM applyIAM
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/apply (the `ApplyIAM` operationId).
+	ApplyIAM(ctx context.Context, org string, body ApplyIAMJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// EffectiveIAM effectiveIAM
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/effective (the `EffectiveIAM` operationId).
+	EffectiveIAM(ctx context.Context, org string, params *EffectiveIAMParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PlanIAMWithBody planIAM
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/plan (the `PlanIAM` operationId).
+	PlanIAMWithBody(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PlanIAM planIAM
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/plan (the `PlanIAM` operationId).
+	PlanIAM(ctx context.Context, org string, body PlanIAMJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListIAMPolicies listIAMPolicies
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/policies (the `ListIAMPolicies` operationId).
+	ListIAMPolicies(ctx context.Context, org string, params *ListIAMPoliciesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteIAMPolicy deleteIAMPolicy
+	//
+	// Corresponds with DELETE /api/v1/tenants/{org}/iam/policies/{name} (the `DeleteIAMPolicy` operationId).
+	DeleteIAMPolicy(ctx context.Context, org string, name string, params *DeleteIAMPolicyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetIAMPolicy getIAMPolicy
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/policies/{name} (the `GetIAMPolicy` operationId).
+	GetIAMPolicy(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CloneIAMPolicyWithBody cloneIAMPolicy
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/policies/{name}/clone (the `CloneIAMPolicy` operationId).
+	CloneIAMPolicyWithBody(ctx context.Context, org string, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CloneIAMPolicy cloneIAMPolicy
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/policies/{name}/clone (the `CloneIAMPolicy` operationId).
+	CloneIAMPolicy(ctx context.Context, org string, name string, body CloneIAMPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListIAMPolicyVersions listIAMPolicyVersions
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/policies/{name}/versions (the `ListIAMPolicyVersions` operationId).
+	ListIAMPolicyVersions(ctx context.Context, org string, name string, params *ListIAMPolicyVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetIAMPolicyVersion getIAMPolicyVersion
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/policies/{name}/versions/{version} (the `GetIAMPolicyVersion` operationId).
+	GetIAMPolicyVersion(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetIAMReconciliation getIAMReconciliation
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/reconciliation (the `GetIAMReconciliation` operationId).
+	GetIAMReconciliation(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListIAMResourcePolicies listIAMResourcePolicies
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies (the `ListIAMResourcePolicies` operationId).
+	ListIAMResourcePolicies(ctx context.Context, org string, params *ListIAMResourcePoliciesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteIAMResourcePolicy deleteIAMResourcePolicy
+	//
+	// Corresponds with DELETE /api/v1/tenants/{org}/iam/resource-policies/{name} (the `DeleteIAMResourcePolicy` operationId).
+	DeleteIAMResourcePolicy(ctx context.Context, org string, name string, params *DeleteIAMResourcePolicyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetIAMResourcePolicy getIAMResourcePolicy
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies/{name} (the `GetIAMResourcePolicy` operationId).
+	GetIAMResourcePolicy(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListIAMResourcePolicyVersions listIAMResourcePolicyVersions
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies/{name}/versions (the `ListIAMResourcePolicyVersions` operationId).
+	ListIAMResourcePolicyVersions(ctx context.Context, org string, name string, params *ListIAMResourcePolicyVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetIAMResourcePolicyVersion getIAMResourcePolicyVersion
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies/{name}/versions/{version} (the `GetIAMResourcePolicyVersion` operationId).
+	GetIAMResourcePolicyVersion(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListIAMRoleBindings listIAMRoleBindings
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings (the `ListIAMRoleBindings` operationId).
+	ListIAMRoleBindings(ctx context.Context, org string, params *ListIAMRoleBindingsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetIAMRoleBinding getIAMRoleBinding
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings/{name} (the `GetIAMRoleBinding` operationId).
+	GetIAMRoleBinding(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListIAMRoleBindingVersions listIAMRoleBindingVersions
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings/{name}/versions (the `ListIAMRoleBindingVersions` operationId).
+	ListIAMRoleBindingVersions(ctx context.Context, org string, name string, params *ListIAMRoleBindingVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetIAMRoleBindingVersion getIAMRoleBindingVersion
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings/{name}/versions/{version} (the `GetIAMRoleBindingVersion` operationId).
+	GetIAMRoleBindingVersion(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListIAMRoles listIAMRoles
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/roles (the `ListIAMRoles` operationId).
+	ListIAMRoles(ctx context.Context, org string, params *ListIAMRolesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteIAMRole deleteIAMRole
+	//
+	// Corresponds with DELETE /api/v1/tenants/{org}/iam/roles/{name} (the `DeleteIAMRole` operationId).
+	DeleteIAMRole(ctx context.Context, org string, name string, params *DeleteIAMRoleParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetIAMRole getIAMRole
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/roles/{name} (the `GetIAMRole` operationId).
+	GetIAMRole(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CloneIAMRoleWithBody cloneIAMRole
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/roles/{name}/clone (the `CloneIAMRole` operationId).
+	CloneIAMRoleWithBody(ctx context.Context, org string, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CloneIAMRole cloneIAMRole
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/roles/{name}/clone (the `CloneIAMRole` operationId).
+	CloneIAMRole(ctx context.Context, org string, name string, body CloneIAMRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListIAMRoleVersions listIAMRoleVersions
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/roles/{name}/versions (the `ListIAMRoleVersions` operationId).
+	ListIAMRoleVersions(ctx context.Context, org string, name string, params *ListIAMRoleVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetIAMRoleVersion getIAMRoleVersion
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/roles/{name}/versions/{version} (the `GetIAMRoleVersion` operationId).
+	GetIAMRoleVersion(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SimulateIAMWithBody simulateIAM
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/simulate (the `SimulateIAM` operationId).
+	SimulateIAMWithBody(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SimulateIAM simulateIAM
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/simulate (the `SimulateIAM` operationId).
+	SimulateIAM(ctx context.Context, org string, body SimulateIAMJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListIdentityClients List OIDC clients of a tenant (org admin only)
 	//
@@ -6149,7 +6912,7 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/tenants/{org}/instances/{id}/verification/runs/{runId}/retry (the `RetryInstanceVerificationRun` operationId).
 	RetryInstanceVerificationRun(ctx context.Context, org string, id string, runId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// ListOrgMembers Org-wide member view (highest role + teams)
+	// ListOrgMembers Pure organization membership and teams
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/members (the `ListOrgMembers` operationId).
 	ListOrgMembers(ctx context.Context, org string, params *ListOrgMembersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6159,24 +6922,24 @@ type ClientInterface interface {
 	// Corresponds with DELETE /api/v1/tenants/{org}/members/{subject} (the `RemoveOrgMember` operationId).
 	RemoveOrgMember(ctx context.Context, org string, subject string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// SetMemberRoleWithBody Set a user's org role (org admin only)
+	// InviteOrganizationMemberWithBody Invite an organization member and optionally add teams
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `SetMemberRole` operationId).
-	SetMemberRoleWithBody(ctx context.Context, org string, subject string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `InviteOrganizationMember` operationId).
+	InviteOrganizationMemberWithBody(ctx context.Context, org string, subject string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// SetMemberRole Set a user's org role (org admin only)
+	// InviteOrganizationMember Invite an organization member and optionally add teams
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `SetMemberRole` operationId).
-	SetMemberRole(ctx context.Context, org string, subject string, body SetMemberRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `InviteOrganizationMember` operationId).
+	InviteOrganizationMember(ctx context.Context, org string, subject string, body InviteOrganizationMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListNotificationEndpoints List notification endpoints
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/notification-endpoints (the `ListNotificationEndpoints` operationId).
-	ListNotificationEndpoints(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListNotificationEndpoints(ctx context.Context, org string, params *ListNotificationEndpointsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateNotificationEndpointWithBody Create a notification endpoint (slack|webhook)
 	//
@@ -6221,11 +6984,6 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/tenants/{org}/notification-endpoints/{id}/test (the `TestNotificationEndpoint` operationId).
 	TestNotificationEndpoint(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetPermissionCatalog Static permission catalog for the role editor
-	//
-	// Corresponds with GET /api/v1/tenants/{org}/permissions/catalog (the `GetPermissionCatalog` operationId).
-	GetPermissionCatalog(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// ListPlatformResources List tenant platform resources (keycloak realm/client, dns zone, namespace)
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/platform-resources (the `ListPlatformResources` operationId).
@@ -6244,7 +7002,7 @@ type ClientInterface interface {
 	// ListPolicies List policies (org + platform-global)
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/policies (the `ListPolicies` operationId).
-	ListPolicies(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListPolicies(ctx context.Context, org string, params *ListPoliciesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreatePolicyWithBody Create a policy (rego, target request|render)
 	//
@@ -6284,14 +7042,14 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/tenants/{org}/policies/{id} (the `GetPolicy` operationId).
 	GetPolicy(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdatePolicyWithBody Update a policy (bumps version; exemptions bind the stable ID, so renames/edits keep them valid)
+	// UpdatePolicyWithBody Update a policy
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PUT /api/v1/tenants/{org}/policies/{id} (the `UpdatePolicy` operationId).
 	UpdatePolicyWithBody(ctx context.Context, org string, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdatePolicy Update a policy (bumps version; exemptions bind the stable ID, so renames/edits keep them valid)
+	// UpdatePolicy Update a policy
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -6301,7 +7059,7 @@ type ClientInterface interface {
 	// ListPolicyPacks List policy packs (org + platform-global)
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/policy-packs (the `ListPolicyPacks` operationId).
-	ListPolicyPacks(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListPolicyPacks(ctx context.Context, org string, params *ListPolicyPacksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreatePolicyPackWithBody Create a policy pack (kyverno|cel-vap)
 	//
@@ -6317,7 +7075,7 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/tenants/{org}/policy-packs (the `CreatePolicyPack` operationId).
 	CreatePolicyPack(ctx context.Context, org string, body CreatePolicyPackJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DeletePolicyPack Delete a policy pack (409 while assigned unless force=true)
+	// DeletePolicyPack Delete a policy pack
 	//
 	// Corresponds with DELETE /api/v1/tenants/{org}/policy-packs/{id} (the `DeletePolicyPack` operationId).
 	DeletePolicyPack(ctx context.Context, org string, id string, params *DeletePolicyPackParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6344,31 +7102,12 @@ type ClientInterface interface {
 	// ListPolicyPackAssignments List a policy pack's assignments
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/policy-packs/{id}/assignments (the `ListPolicyPackAssignments` operationId).
-	ListPolicyPackAssignments(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListPolicyPackAssignments(ctx context.Context, org string, id string, params *ListPolicyPackAssignmentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UnassignPolicyPack Remove a policy pack assignment
 	//
 	// Corresponds with DELETE /api/v1/tenants/{org}/policy-packs/{id}/assignments/{assignmentId} (the `UnassignPolicyPack` operationId).
 	UnassignPolicyPack(ctx context.Context, org string, id string, assignmentId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetRBACMatrix RBAC matrix: tenant Keycloak groups × cluster roles with current mappings
-	//
-	// Corresponds with GET /api/v1/tenants/{org}/rbac (the `GetRBACMatrix` operationId).
-	GetRBACMatrix(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PutRBACMappingsWithBody Declarative bulk set of team→role mappings, applied atomically (tenant.rbac.manage)
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/rbac/mappings (the `PutRBACMappings` operationId).
-	PutRBACMappingsWithBody(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PutRBACMappings Declarative bulk set of team→role mappings, applied atomically (tenant.rbac.manage)
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/rbac/mappings (the `PutRBACMappings` operationId).
-	PutRBACMappings(ctx context.Context, org string, body PutRBACMappingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListResourceTargetProviders List resource target provider config and UI schemas
 	//
@@ -6418,72 +7157,10 @@ type ClientInterface interface {
 	// Corresponds with PATCH /api/v1/tenants/{org}/resource-targets/{id} (the `UpdateResourceTarget` operationId).
 	UpdateResourceTarget(ctx context.Context, org string, id string, body UpdateResourceTargetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// RevokeResourceTargetGrant Revoke a team's target grant
-	//
-	// Corresponds with DELETE /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId} (the `RevokeResourceTargetGrant` operationId).
-	RevokeResourceTargetGrant(ctx context.Context, org string, id string, teamId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SetResourceTargetGrantWithBody Set a team's view, use, or provision grant
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId} (the `SetResourceTargetGrant` operationId).
-	SetResourceTargetGrantWithBody(ctx context.Context, org string, id string, teamId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SetResourceTargetGrant Set a team's view, use, or provision grant
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId} (the `SetResourceTargetGrant` operationId).
-	SetResourceTargetGrant(ctx context.Context, org string, id string, teamId string, body SetResourceTargetGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListRoles List org roles (built-in and custom)
-	//
-	// Corresponds with GET /api/v1/tenants/{org}/roles (the `ListRoles` operationId).
-	ListRoles(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateRoleWithBody Create a custom org role (tenant.rbac.manage)
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /api/v1/tenants/{org}/roles (the `CreateRole` operationId).
-	CreateRoleWithBody(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateRole Create a custom org role (tenant.rbac.manage)
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /api/v1/tenants/{org}/roles (the `CreateRole` operationId).
-	CreateRole(ctx context.Context, org string, body CreateRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteRole Delete a custom role (tenant.rbac.manage; built-ins are never deletable)
-	//
-	// Corresponds with DELETE /api/v1/tenants/{org}/roles/{role} (the `DeleteRole` operationId).
-	DeleteRole(ctx context.Context, org string, role string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetRole Get one org role by name or ID
-	//
-	// Corresponds with GET /api/v1/tenants/{org}/roles/{role} (the `GetRole` operationId).
-	GetRole(ctx context.Context, org string, role string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateRoleWithBody Edit a role (tenant.rbac.manage; built-in names are immutable; the tenant.admin guardrail applies)
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /api/v1/tenants/{org}/roles/{role} (the `UpdateRole` operationId).
-	UpdateRoleWithBody(ctx context.Context, org string, role string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateRole Edit a role (tenant.rbac.manage; built-in names are immutable; the tenant.admin guardrail applies)
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /api/v1/tenants/{org}/roles/{role} (the `UpdateRole` operationId).
-	UpdateRole(ctx context.Context, org string, role string, body UpdateRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// ListRollouts List rollouts
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/rollouts (the `ListRollouts` operationId).
-	ListRollouts(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListRollouts(ctx context.Context, org string, params *ListRolloutsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateRolloutWithBody Create a staged fleet rollout
 	//
@@ -6538,17 +7215,17 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/tenants/{org}/rollouts/{id}/targets (the `ListRolloutTargets` operationId).
 	ListRolloutTargets(ctx context.Context, org string, id string, params *ListRolloutTargetsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetScaffoldRun Get a scaffold run with per-phase step states and outputs (UI polls this)
+	// GetScaffoldRun Get an authorized scaffold run
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/scaffold-runs/{runId} (the `GetScaffoldRun` operationId).
 	GetScaffoldRun(ctx context.Context, org string, runId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CancelScaffoldRun Cooperatively cancel a scaffold run (retains already-created outputs)
+	// CancelScaffoldRun Cancel an authorized scaffold run
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/scaffold-runs/{runId}/cancel (the `CancelScaffoldRun` operationId).
 	CancelScaffoldRun(ctx context.Context, org string, runId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// RetryScaffoldRun Resume a failed scaffold run from its first non-completed step
+	// RetryScaffoldRun Retry an authorized failed scaffold run
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/scaffold-runs/{runId}/retry (the `RetryScaffoldRun` operationId).
 	RetryScaffoldRun(ctx context.Context, org string, runId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6556,7 +7233,7 @@ type ClientInterface interface {
 	// ListSecretStores List secret stores (own cluster-scoped plus platform stores)
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/secret-stores (the `ListSecretStores` operationId).
-	ListSecretStores(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListSecretStores(ctx context.Context, org string, params *ListSecretStoresParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateSecretStoreWithBody Register a secret store
 	//
@@ -6606,14 +7283,14 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/tenants/{org}/teams (the `ListTeams` operationId).
 	ListTeams(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CreateTeamWithBody Create a team granting an org role (org admin only)
+	// CreateTeamWithBody Create a pure organization team (org admin only)
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/teams (the `CreateTeam` operationId).
 	CreateTeamWithBody(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CreateTeam Create a team granting an org role (org admin only)
+	// CreateTeam Create a pure organization team (org admin only)
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -6663,24 +7340,24 @@ type ClientInterface interface {
 	// Corresponds with DELETE /api/v1/tenants/{org}/teams/{team}/members/{subject} (the `RemoveMember` operationId).
 	RemoveMember(ctx context.Context, org string, team string, subject string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// ListTemplates List software templates visible to the tenant at their effective versions
+	// ListTemplates List semantically authorized software templates
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/templates (the `ListTemplates` operationId).
-	ListTemplates(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListTemplates(ctx context.Context, org string, params *ListTemplatesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetTemplate Get a template with its values schema and optional uiSchema
+	// GetTemplate Get an authorized software template
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/templates/{name} (the `GetTemplate` operationId).
 	GetTemplate(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CreateScaffoldRunWithBody Create a scaffold run (idempotent: identical resubmits return the existing run)
+	// CreateScaffoldRunWithBody Create a scaffold run from an authorized template
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/templates/{name}/runs (the `CreateScaffoldRun` operationId).
 	CreateScaffoldRunWithBody(ctx context.Context, org string, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CreateScaffoldRun Create a scaffold run (idempotent: identical resubmits return the existing run)
+	// CreateScaffoldRun Create a scaffold run from an authorized template
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -6761,7 +7438,7 @@ type ClientInterface interface {
 	// ListVerificationSuites List admitted suite releases
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/verification-suites (the `ListVerificationSuites` operationId).
-	ListVerificationSuites(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListVerificationSuites(ctx context.Context, org string, params *ListVerificationSuitesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateVerificationSuiteWithBody Import an exact verified suite release
 	//
@@ -6794,7 +7471,7 @@ type ClientInterface interface {
 	// ListTenantZones List tenant zones owned by this org
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/zones (the `ListTenantZones` operationId).
-	ListTenantZones(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	ListTenantZones(ctx context.Context, org string, params *ListTenantZonesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RequestTenantZoneWithBody Request a new tenant zone (approval-gated by default)
 	//
@@ -6850,7 +7527,7 @@ type ClientInterface interface {
 	GetReady(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 }
 
-// ListCatalogSources List catalog source health and last-good snapshots (platform engineer)
+// ListCatalogSources List catalog source health
 //
 // Corresponds with GET /api/v1/admin/catalog/sources (the `ListCatalogSources` operationId).
 func (c *Client) ListCatalogSources(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -6865,7 +7542,7 @@ func (c *Client) ListCatalogSources(ctx context.Context, reqEditors ...RequestEd
 	return c.Client.Do(req)
 }
 
-// SyncCatalog Sync trusted catalog sources independently (platform engineer)
+// SyncCatalog Sync trusted catalog sources
 //
 // Corresponds with POST /api/v1/admin/catalog/sync (the `SyncCatalog` operationId).
 func (c *Client) SyncCatalog(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -6880,75 +7557,7 @@ func (c *Client) SyncCatalog(ctx context.Context, reqEditors ...RequestEditorFn)
 	return c.Client.Do(req)
 }
 
-// SetCatalogVisibilityWithBody Set per-tenant/cluster visibility rules (platform engineer)
-//
-// Takes any type of body and a specified content type.
-//
-// Corresponds with PUT /api/v1/admin/catalog/{item}/visibility (the `SetCatalogVisibility` operationId).
-func (c *Client) SetCatalogVisibilityWithBody(ctx context.Context, item string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSetCatalogVisibilityRequestWithBody(c.Server, item, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// SetCatalogVisibility Set per-tenant/cluster visibility rules (platform engineer)
-//
-// Takes a body of the `application/json` content type.
-//
-// Corresponds with PUT /api/v1/admin/catalog/{item}/visibility (the `SetCatalogVisibility` operationId).
-func (c *Client) SetCatalogVisibility(ctx context.Context, item string, body SetCatalogVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSetCatalogVisibilityRequest(c.Server, item, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// SetSourceCatalogVisibilityWithBody Set visibility for a source-qualified item (platform engineer)
-//
-// Takes any type of body and a specified content type.
-//
-// Corresponds with PUT /api/v1/admin/catalog/{source}/{name}/visibility (the `SetSourceCatalogVisibility` operationId).
-func (c *Client) SetSourceCatalogVisibilityWithBody(ctx context.Context, source string, name string, params *SetSourceCatalogVisibilityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSetSourceCatalogVisibilityRequestWithBody(c.Server, source, name, params, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// SetSourceCatalogVisibility Set visibility for a source-qualified item (platform engineer)
-//
-// Takes a body of the `application/json` content type.
-//
-// Corresponds with PUT /api/v1/admin/catalog/{source}/{name}/visibility (the `SetSourceCatalogVisibility` operationId).
-func (c *Client) SetSourceCatalogVisibility(ctx context.Context, source string, name string, params *SetSourceCatalogVisibilityParams, body SetSourceCatalogVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSetSourceCatalogVisibilityRequest(c.Server, source, name, params, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// ListTemplateSources List template source health and last-good snapshots (platform engineer)
+// ListTemplateSources List template source health
 //
 // Corresponds with GET /api/v1/admin/templates/sources (the `ListTemplateSources` operationId).
 func (c *Client) ListTemplateSources(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -6963,7 +7572,7 @@ func (c *Client) ListTemplateSources(ctx context.Context, reqEditors ...RequestE
 	return c.Client.Do(req)
 }
 
-// SyncTemplates Sync trusted template sources independently (platform engineer)
+// SyncTemplates Sync trusted template sources
 //
 // Corresponds with POST /api/v1/admin/templates/sync (the `SyncTemplates` operationId).
 func (c *Client) SyncTemplates(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -7331,8 +7940,8 @@ func (c *Client) EnableAddonPrune(ctx context.Context, org string, id string, re
 // ListAgentChannels List agent channel pins
 //
 // Corresponds with GET /api/v1/tenants/{org}/agent-channels (the `ListAgentChannels` operationId).
-func (c *Client) ListAgentChannels(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListAgentChannelsRequest(c.Server, org)
+func (c *Client) ListAgentChannels(ctx context.Context, org string, params *ListAgentChannelsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAgentChannelsRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -7686,7 +8295,7 @@ func (c *Client) BulkAssignPolicy(ctx context.Context, org string, body BulkAssi
 	return c.Client.Do(req)
 }
 
-// ListCatalog List catalog items visible to the tenant (optionally per cluster)
+// ListCatalog List semantically authorized catalog items
 //
 // Corresponds with GET /api/v1/tenants/{org}/catalog (the `ListCatalog` operationId).
 func (c *Client) ListCatalog(ctx context.Context, org string, params *ListCatalogParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -7701,90 +8310,7 @@ func (c *Client) ListCatalog(ctx context.Context, org string, params *ListCatalo
 	return c.Client.Do(req)
 }
 
-// ListCatalogVisibility List effective catalog visibility for the tenant (platform rule AND org overlay)
-//
-// Corresponds with GET /api/v1/tenants/{org}/catalog-visibility (the `ListCatalogVisibility` operationId).
-func (c *Client) ListCatalogVisibility(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListCatalogVisibilityRequest(c.Server, org)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// SetCatalogOrgVisibilityWithBody Set the org-level visibility overlay for one catalog item (org admin)
-//
-// Takes any type of body and a specified content type.
-//
-// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{item} (the `SetCatalogOrgVisibility` operationId).
-func (c *Client) SetCatalogOrgVisibilityWithBody(ctx context.Context, org string, item string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSetCatalogOrgVisibilityRequestWithBody(c.Server, org, item, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// SetCatalogOrgVisibility Set the org-level visibility overlay for one catalog item (org admin)
-//
-// Takes a body of the `application/json` content type.
-//
-// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{item} (the `SetCatalogOrgVisibility` operationId).
-func (c *Client) SetCatalogOrgVisibility(ctx context.Context, org string, item string, body SetCatalogOrgVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSetCatalogOrgVisibilityRequest(c.Server, org, item, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// SetSourceCatalogOrgVisibilityWithBody Set org visibility for a source-qualified item
-//
-// Takes any type of body and a specified content type.
-//
-// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{source}/{name} (the `SetSourceCatalogOrgVisibility` operationId).
-func (c *Client) SetSourceCatalogOrgVisibilityWithBody(ctx context.Context, org string, source string, name string, params *SetSourceCatalogOrgVisibilityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSetSourceCatalogOrgVisibilityRequestWithBody(c.Server, org, source, name, params, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// SetSourceCatalogOrgVisibility Set org visibility for a source-qualified item
-//
-// Takes a body of the `application/json` content type.
-//
-// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{source}/{name} (the `SetSourceCatalogOrgVisibility` operationId).
-func (c *Client) SetSourceCatalogOrgVisibility(ctx context.Context, org string, source string, name string, params *SetSourceCatalogOrgVisibilityParams, body SetSourceCatalogOrgVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSetSourceCatalogOrgVisibilityRequest(c.Server, org, source, name, params, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetCatalogItem Get a catalog item with schema, UI hints, and versions
+// GetCatalogItem Get a semantically authorized catalog item
 //
 // Corresponds with GET /api/v1/tenants/{org}/catalog/{item} (the `GetCatalogItem` operationId).
 func (c *Client) GetCatalogItem(ctx context.Context, org string, item string, params *GetCatalogItemParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -7799,7 +8325,7 @@ func (c *Client) GetCatalogItem(ctx context.Context, org string, item string, pa
 	return c.Client.Do(req)
 }
 
-// UnpinCatalogVersion Remove the tenant's version pin
+// UnpinCatalogVersion Remove an authorized catalog version pin
 //
 // Corresponds with DELETE /api/v1/tenants/{org}/catalog/{item}/pin (the `UnpinCatalogVersion` operationId).
 func (c *Client) UnpinCatalogVersion(ctx context.Context, org string, item string, params *UnpinCatalogVersionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -7814,7 +8340,7 @@ func (c *Client) UnpinCatalogVersion(ctx context.Context, org string, item strin
 	return c.Client.Do(req)
 }
 
-// PinCatalogVersionWithBody Pin the tenant to a catalog item version
+// PinCatalogVersionWithBody Pin an authorized catalog item version
 //
 // Takes any type of body and a specified content type.
 //
@@ -7831,7 +8357,7 @@ func (c *Client) PinCatalogVersionWithBody(ctx context.Context, org string, item
 	return c.Client.Do(req)
 }
 
-// PinCatalogVersion Pin the tenant to a catalog item version
+// PinCatalogVersion Pin an authorized catalog item version
 //
 // Takes a body of the `application/json` content type.
 //
@@ -7915,8 +8441,8 @@ func (c *Client) PinSourceCatalogVersion(ctx context.Context, org string, source
 // ListCloudAccounts List cloud accounts of a tenant
 //
 // Corresponds with GET /api/v1/tenants/{org}/cloud-accounts (the `ListCloudAccounts` operationId).
-func (c *Client) ListCloudAccounts(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListCloudAccountsRequest(c.Server, org)
+func (c *Client) ListCloudAccounts(ctx context.Context, org string, params *ListCloudAccountsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListCloudAccountsRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -8024,8 +8550,8 @@ func (c *Client) ValidateCloudAccount(ctx context.Context, org string, id string
 // ListClusterSets List cluster sets
 //
 // Corresponds with GET /api/v1/tenants/{org}/cluster-sets (the `ListClusterSets` operationId).
-func (c *Client) ListClusterSets(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListClusterSetsRequest(c.Server, org)
+func (c *Client) ListClusterSets(ctx context.Context, org string, params *ListClusterSetsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListClusterSetsRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -8137,8 +8663,8 @@ func (c *Client) SetAgentChannel(ctx context.Context, org string, id string, cha
 // ListClusterSetMembers Resolve cluster set members
 //
 // Corresponds with GET /api/v1/tenants/{org}/cluster-sets/{id}/members (the `ListClusterSetMembers` operationId).
-func (c *Client) ListClusterSetMembers(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListClusterSetMembersRequest(c.Server, org, id)
+func (c *Client) ListClusterSetMembers(ctx context.Context, org string, id string, params *ListClusterSetMembersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListClusterSetMembersRequest(c.Server, org, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -8152,8 +8678,8 @@ func (c *Client) ListClusterSetMembers(ctx context.Context, org string, id strin
 // ListClusters List clusters of a tenant with connection health
 //
 // Corresponds with GET /api/v1/tenants/{org}/clusters (the `ListClusters` operationId).
-func (c *Client) ListClusters(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListClustersRequest(c.Server, org)
+func (c *Client) ListClusters(ctx context.Context, org string, params *ListClustersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListClustersRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -8201,8 +8727,8 @@ func (c *Client) CreateCluster(ctx context.Context, org string, body CreateClust
 // ListClusterAddons List discovered + managed addons for a cluster (team-filtered, with available versions)
 //
 // Corresponds with GET /api/v1/tenants/{org}/clusters/{cluster}/addons (the `ListClusterAddons` operationId).
-func (c *Client) ListClusterAddons(ctx context.Context, org string, cluster string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListClusterAddonsRequest(c.Server, org, cluster)
+func (c *Client) ListClusterAddons(ctx context.Context, org string, cluster string, params *ListClusterAddonsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListClusterAddonsRequest(c.Server, org, cluster, params)
 	if err != nil {
 		return nil, err
 	}
@@ -8301,6 +8827,123 @@ func (c *Client) DeleteCluster(ctx context.Context, org string, id string, reqEd
 // Corresponds with GET /api/v1/tenants/{org}/clusters/{id} (the `GetCluster` operationId).
 func (c *Client) GetCluster(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetClusterRequest(c.Server, org, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListClusterAccessGrants Review native ClusterAccessGrants
+//
+// Corresponds with GET /api/v1/tenants/{org}/clusters/{id}/access-grants (the `ListClusterAccessGrants` operationId).
+func (c *Client) ListClusterAccessGrants(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListClusterAccessGrantsRequest(c.Server, org, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeactivateClusterAccessGrantWithBody Deactivate a ClusterAccessGrant
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with DELETE /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `DeactivateClusterAccessGrant` operationId).
+func (c *Client) DeactivateClusterAccessGrantWithBody(ctx context.Context, org string, id string, grantId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeactivateClusterAccessGrantRequestWithBody(c.Server, org, id, grantId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeactivateClusterAccessGrant Deactivate a ClusterAccessGrant
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with DELETE /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `DeactivateClusterAccessGrant` operationId).
+func (c *Client) DeactivateClusterAccessGrant(ctx context.Context, org string, id string, grantId string, body DeactivateClusterAccessGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeactivateClusterAccessGrantRequest(c.Server, org, id, grantId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AdjustClusterAccessGrantWithBody Adjust a proposed ClusterAccessGrant
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `AdjustClusterAccessGrant` operationId).
+func (c *Client) AdjustClusterAccessGrantWithBody(ctx context.Context, org string, id string, grantId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdjustClusterAccessGrantRequestWithBody(c.Server, org, id, grantId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AdjustClusterAccessGrant Adjust a proposed ClusterAccessGrant
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `AdjustClusterAccessGrant` operationId).
+func (c *Client) AdjustClusterAccessGrant(ctx context.Context, org string, id string, grantId string, body AdjustClusterAccessGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdjustClusterAccessGrantRequest(c.Server, org, id, grantId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfirmClusterAccessGrantWithBody Confirm a reviewed ClusterAccessGrant
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId}/confirm (the `ConfirmClusterAccessGrant` operationId).
+func (c *Client) ConfirmClusterAccessGrantWithBody(ctx context.Context, org string, id string, grantId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfirmClusterAccessGrantRequestWithBody(c.Server, org, id, grantId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfirmClusterAccessGrant Confirm a reviewed ClusterAccessGrant
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId}/confirm (the `ConfirmClusterAccessGrant` operationId).
+func (c *Client) ConfirmClusterAccessGrant(ctx context.Context, org string, id string, grantId string, body ConfirmClusterAccessGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfirmClusterAccessGrantRequest(c.Server, org, id, grantId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -8758,8 +9401,8 @@ func (c *Client) ListDrift(ctx context.Context, org string, params *ListDriftPar
 // ListExemptions List exemptions
 //
 // Corresponds with GET /api/v1/tenants/{org}/exemptions (the `ListExemptions` operationId).
-func (c *Client) ListExemptions(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListExemptionsRequest(c.Server, org)
+func (c *Client) ListExemptions(ctx context.Context, org string, params *ListExemptionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListExemptionsRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -8804,7 +9447,7 @@ func (c *Client) RequestExemption(ctx context.Context, org string, body RequestE
 	return c.Client.Do(req)
 }
 
-// DecideExemptionWithBody Approve or reject a pending exemption (platform_engineer only, v1 gate)
+// DecideExemptionWithBody Approve or reject a pending exemption
 //
 // Takes any type of body and a specified content type.
 //
@@ -8821,7 +9464,7 @@ func (c *Client) DecideExemptionWithBody(ctx context.Context, org string, id str
 	return c.Client.Do(req)
 }
 
-// DecideExemption Approve or reject a pending exemption (platform_engineer only, v1 gate)
+// DecideExemption Approve or reject a pending exemption
 //
 // Takes a body of the `application/json` content type.
 //
@@ -8841,8 +9484,8 @@ func (c *Client) DecideExemption(ctx context.Context, org string, id string, bod
 // ListExtensions List extensions
 //
 // Corresponds with GET /api/v1/tenants/{org}/extensions (the `ListExtensions` operationId).
-func (c *Client) ListExtensions(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListExtensionsRequest(c.Server, org)
+func (c *Client) ListExtensions(ctx context.Context, org string, params *ListExtensionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListExtensionsRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -8890,8 +9533,8 @@ func (c *Client) RegisterExtension(ctx context.Context, org string, body Registe
 // ListUiExtensions List UI extensions (Module Federation remotes)
 //
 // Corresponds with GET /api/v1/tenants/{org}/extensions/ui (the `ListUiExtensions` operationId).
-func (c *Client) ListUiExtensions(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListUiExtensionsRequest(c.Server, org)
+func (c *Client) ListUiExtensions(ctx context.Context, org string, params *ListUiExtensionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListUiExtensionsRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -8981,7 +9624,7 @@ func (c *Client) GetExtension(ctx context.Context, org string, id string, reqEdi
 	return c.Client.Do(req)
 }
 
-// RotateExtensionIdentity Rotate the extension's gateway identity secret (returned once; also lazily provisions identity for pre-ADR-0008 rows)
+// RotateExtensionIdentity Rotate the extension's gateway identity secret
 //
 // Corresponds with POST /api/v1/tenants/{org}/extensions/{id}/identity/rotate (the `RotateExtensionIdentity` operationId).
 func (c *Client) RotateExtensionIdentity(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -8996,7 +9639,7 @@ func (c *Client) RotateExtensionIdentity(ctx context.Context, org string, id str
 	return c.Client.Do(req)
 }
 
-// DeleteExtensionSession Drop the calling user's third-party session (logout/re-auth)
+// DeleteExtensionSession Drop the calling user's third-party session
 //
 // Corresponds with DELETE /api/v1/tenants/{org}/extensions/{id}/session (the `DeleteExtensionSession` operationId).
 func (c *Client) DeleteExtensionSession(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -9011,7 +9654,7 @@ func (c *Client) DeleteExtensionSession(ctx context.Context, org string, id stri
 	return c.Client.Do(req)
 }
 
-// PutExtensionSessionWithBody Store bootstrapped third-party session material for the calling user (oidc-sso-session)
+// PutExtensionSessionWithBody Store bootstrapped third-party session material for the calling user
 //
 // Takes any type of body and a specified content type.
 //
@@ -9028,7 +9671,7 @@ func (c *Client) PutExtensionSessionWithBody(ctx context.Context, org string, id
 	return c.Client.Do(req)
 }
 
-// PutExtensionSession Store bootstrapped third-party session material for the calling user (oidc-sso-session)
+// PutExtensionSession Store bootstrapped third-party session material for the calling user
 //
 // Takes a body of the `application/json` content type.
 //
@@ -9206,8 +9849,8 @@ func (c *Client) GitConnectionCallback(ctx context.Context, org string, provider
 // ListGitRepos List the org's registered GitOps repos (team-filtered)
 //
 // Corresponds with GET /api/v1/tenants/{org}/git-repos (the `ListGitRepos` operationId).
-func (c *Client) ListGitRepos(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListGitReposRequest(c.Server, org)
+func (c *Client) ListGitRepos(ctx context.Context, org string, params *ListGitReposParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListGitReposRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -9321,6 +9964,491 @@ func (c *Client) UpdateGitRepo(ctx context.Context, org string, id string, body 
 // Corresponds with POST /api/v1/tenants/{org}/git-repos/{id}/webhook (the `EnsureGitRepoWebhook` operationId).
 func (c *Client) EnsureGitRepoWebhook(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewEnsureGitRepoWebhookRequest(c.Server, org, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ApplyIAMWithBody applyIAM
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/apply (the `ApplyIAM` operationId).
+func (c *Client) ApplyIAMWithBody(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewApplyIAMRequestWithBody(c.Server, org, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ApplyIAM applyIAM
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/apply (the `ApplyIAM` operationId).
+func (c *Client) ApplyIAM(ctx context.Context, org string, body ApplyIAMJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewApplyIAMRequest(c.Server, org, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// EffectiveIAM effectiveIAM
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/effective (the `EffectiveIAM` operationId).
+func (c *Client) EffectiveIAM(ctx context.Context, org string, params *EffectiveIAMParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewEffectiveIAMRequest(c.Server, org, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PlanIAMWithBody planIAM
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/plan (the `PlanIAM` operationId).
+func (c *Client) PlanIAMWithBody(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPlanIAMRequestWithBody(c.Server, org, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PlanIAM planIAM
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/plan (the `PlanIAM` operationId).
+func (c *Client) PlanIAM(ctx context.Context, org string, body PlanIAMJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPlanIAMRequest(c.Server, org, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListIAMPolicies listIAMPolicies
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/policies (the `ListIAMPolicies` operationId).
+func (c *Client) ListIAMPolicies(ctx context.Context, org string, params *ListIAMPoliciesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListIAMPoliciesRequest(c.Server, org, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteIAMPolicy deleteIAMPolicy
+//
+// Corresponds with DELETE /api/v1/tenants/{org}/iam/policies/{name} (the `DeleteIAMPolicy` operationId).
+func (c *Client) DeleteIAMPolicy(ctx context.Context, org string, name string, params *DeleteIAMPolicyParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteIAMPolicyRequest(c.Server, org, name, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetIAMPolicy getIAMPolicy
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/policies/{name} (the `GetIAMPolicy` operationId).
+func (c *Client) GetIAMPolicy(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetIAMPolicyRequest(c.Server, org, name)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CloneIAMPolicyWithBody cloneIAMPolicy
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/policies/{name}/clone (the `CloneIAMPolicy` operationId).
+func (c *Client) CloneIAMPolicyWithBody(ctx context.Context, org string, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCloneIAMPolicyRequestWithBody(c.Server, org, name, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CloneIAMPolicy cloneIAMPolicy
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/policies/{name}/clone (the `CloneIAMPolicy` operationId).
+func (c *Client) CloneIAMPolicy(ctx context.Context, org string, name string, body CloneIAMPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCloneIAMPolicyRequest(c.Server, org, name, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListIAMPolicyVersions listIAMPolicyVersions
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/policies/{name}/versions (the `ListIAMPolicyVersions` operationId).
+func (c *Client) ListIAMPolicyVersions(ctx context.Context, org string, name string, params *ListIAMPolicyVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListIAMPolicyVersionsRequest(c.Server, org, name, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetIAMPolicyVersion getIAMPolicyVersion
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/policies/{name}/versions/{version} (the `GetIAMPolicyVersion` operationId).
+func (c *Client) GetIAMPolicyVersion(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetIAMPolicyVersionRequest(c.Server, org, name, version)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetIAMReconciliation getIAMReconciliation
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/reconciliation (the `GetIAMReconciliation` operationId).
+func (c *Client) GetIAMReconciliation(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetIAMReconciliationRequest(c.Server, org)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListIAMResourcePolicies listIAMResourcePolicies
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies (the `ListIAMResourcePolicies` operationId).
+func (c *Client) ListIAMResourcePolicies(ctx context.Context, org string, params *ListIAMResourcePoliciesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListIAMResourcePoliciesRequest(c.Server, org, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteIAMResourcePolicy deleteIAMResourcePolicy
+//
+// Corresponds with DELETE /api/v1/tenants/{org}/iam/resource-policies/{name} (the `DeleteIAMResourcePolicy` operationId).
+func (c *Client) DeleteIAMResourcePolicy(ctx context.Context, org string, name string, params *DeleteIAMResourcePolicyParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteIAMResourcePolicyRequest(c.Server, org, name, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetIAMResourcePolicy getIAMResourcePolicy
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies/{name} (the `GetIAMResourcePolicy` operationId).
+func (c *Client) GetIAMResourcePolicy(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetIAMResourcePolicyRequest(c.Server, org, name)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListIAMResourcePolicyVersions listIAMResourcePolicyVersions
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies/{name}/versions (the `ListIAMResourcePolicyVersions` operationId).
+func (c *Client) ListIAMResourcePolicyVersions(ctx context.Context, org string, name string, params *ListIAMResourcePolicyVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListIAMResourcePolicyVersionsRequest(c.Server, org, name, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetIAMResourcePolicyVersion getIAMResourcePolicyVersion
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies/{name}/versions/{version} (the `GetIAMResourcePolicyVersion` operationId).
+func (c *Client) GetIAMResourcePolicyVersion(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetIAMResourcePolicyVersionRequest(c.Server, org, name, version)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListIAMRoleBindings listIAMRoleBindings
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings (the `ListIAMRoleBindings` operationId).
+func (c *Client) ListIAMRoleBindings(ctx context.Context, org string, params *ListIAMRoleBindingsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListIAMRoleBindingsRequest(c.Server, org, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetIAMRoleBinding getIAMRoleBinding
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings/{name} (the `GetIAMRoleBinding` operationId).
+func (c *Client) GetIAMRoleBinding(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetIAMRoleBindingRequest(c.Server, org, name)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListIAMRoleBindingVersions listIAMRoleBindingVersions
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings/{name}/versions (the `ListIAMRoleBindingVersions` operationId).
+func (c *Client) ListIAMRoleBindingVersions(ctx context.Context, org string, name string, params *ListIAMRoleBindingVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListIAMRoleBindingVersionsRequest(c.Server, org, name, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetIAMRoleBindingVersion getIAMRoleBindingVersion
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings/{name}/versions/{version} (the `GetIAMRoleBindingVersion` operationId).
+func (c *Client) GetIAMRoleBindingVersion(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetIAMRoleBindingVersionRequest(c.Server, org, name, version)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListIAMRoles listIAMRoles
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/roles (the `ListIAMRoles` operationId).
+func (c *Client) ListIAMRoles(ctx context.Context, org string, params *ListIAMRolesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListIAMRolesRequest(c.Server, org, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteIAMRole deleteIAMRole
+//
+// Corresponds with DELETE /api/v1/tenants/{org}/iam/roles/{name} (the `DeleteIAMRole` operationId).
+func (c *Client) DeleteIAMRole(ctx context.Context, org string, name string, params *DeleteIAMRoleParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteIAMRoleRequest(c.Server, org, name, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetIAMRole getIAMRole
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/roles/{name} (the `GetIAMRole` operationId).
+func (c *Client) GetIAMRole(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetIAMRoleRequest(c.Server, org, name)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CloneIAMRoleWithBody cloneIAMRole
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/roles/{name}/clone (the `CloneIAMRole` operationId).
+func (c *Client) CloneIAMRoleWithBody(ctx context.Context, org string, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCloneIAMRoleRequestWithBody(c.Server, org, name, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CloneIAMRole cloneIAMRole
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/roles/{name}/clone (the `CloneIAMRole` operationId).
+func (c *Client) CloneIAMRole(ctx context.Context, org string, name string, body CloneIAMRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCloneIAMRoleRequest(c.Server, org, name, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListIAMRoleVersions listIAMRoleVersions
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/roles/{name}/versions (the `ListIAMRoleVersions` operationId).
+func (c *Client) ListIAMRoleVersions(ctx context.Context, org string, name string, params *ListIAMRoleVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListIAMRoleVersionsRequest(c.Server, org, name, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetIAMRoleVersion getIAMRoleVersion
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/roles/{name}/versions/{version} (the `GetIAMRoleVersion` operationId).
+func (c *Client) GetIAMRoleVersion(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetIAMRoleVersionRequest(c.Server, org, name, version)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SimulateIAMWithBody simulateIAM
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/simulate (the `SimulateIAM` operationId).
+func (c *Client) SimulateIAMWithBody(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSimulateIAMRequestWithBody(c.Server, org, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SimulateIAM simulateIAM
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/simulate (the `SimulateIAM` operationId).
+func (c *Client) SimulateIAM(ctx context.Context, org string, body SimulateIAMJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSimulateIAMRequest(c.Server, org, body)
 	if err != nil {
 		return nil, err
 	}
@@ -10092,7 +11220,7 @@ func (c *Client) RetryInstanceVerificationRun(ctx context.Context, org string, i
 	return c.Client.Do(req)
 }
 
-// ListOrgMembers Org-wide member view (highest role + teams)
+// ListOrgMembers Pure organization membership and teams
 //
 // Corresponds with GET /api/v1/tenants/{org}/members (the `ListOrgMembers` operationId).
 func (c *Client) ListOrgMembers(ctx context.Context, org string, params *ListOrgMembersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -10122,13 +11250,13 @@ func (c *Client) RemoveOrgMember(ctx context.Context, org string, subject string
 	return c.Client.Do(req)
 }
 
-// SetMemberRoleWithBody Set a user's org role (org admin only)
+// InviteOrganizationMemberWithBody Invite an organization member and optionally add teams
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `SetMemberRole` operationId).
-func (c *Client) SetMemberRoleWithBody(ctx context.Context, org string, subject string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSetMemberRoleRequestWithBody(c.Server, org, subject, contentType, body)
+// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `InviteOrganizationMember` operationId).
+func (c *Client) InviteOrganizationMemberWithBody(ctx context.Context, org string, subject string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInviteOrganizationMemberRequestWithBody(c.Server, org, subject, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -10139,13 +11267,13 @@ func (c *Client) SetMemberRoleWithBody(ctx context.Context, org string, subject 
 	return c.Client.Do(req)
 }
 
-// SetMemberRole Set a user's org role (org admin only)
+// InviteOrganizationMember Invite an organization member and optionally add teams
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `SetMemberRole` operationId).
-func (c *Client) SetMemberRole(ctx context.Context, org string, subject string, body SetMemberRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSetMemberRoleRequest(c.Server, org, subject, body)
+// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `InviteOrganizationMember` operationId).
+func (c *Client) InviteOrganizationMember(ctx context.Context, org string, subject string, body InviteOrganizationMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInviteOrganizationMemberRequest(c.Server, org, subject, body)
 	if err != nil {
 		return nil, err
 	}
@@ -10159,8 +11287,8 @@ func (c *Client) SetMemberRole(ctx context.Context, org string, subject string, 
 // ListNotificationEndpoints List notification endpoints
 //
 // Corresponds with GET /api/v1/tenants/{org}/notification-endpoints (the `ListNotificationEndpoints` operationId).
-func (c *Client) ListNotificationEndpoints(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListNotificationEndpointsRequest(c.Server, org)
+func (c *Client) ListNotificationEndpoints(ctx context.Context, org string, params *ListNotificationEndpointsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListNotificationEndpointsRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -10284,21 +11412,6 @@ func (c *Client) TestNotificationEndpoint(ctx context.Context, org string, id st
 	return c.Client.Do(req)
 }
 
-// GetPermissionCatalog Static permission catalog for the role editor
-//
-// Corresponds with GET /api/v1/tenants/{org}/permissions/catalog (the `GetPermissionCatalog` operationId).
-func (c *Client) GetPermissionCatalog(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetPermissionCatalogRequest(c.Server, org)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 // ListPlatformResources List tenant platform resources (keycloak realm/client, dns zone, namespace)
 //
 // Corresponds with GET /api/v1/tenants/{org}/platform-resources (the `ListPlatformResources` operationId).
@@ -10347,8 +11460,8 @@ func (c *Client) GetPlatformResource(ctx context.Context, org string, id string,
 // ListPolicies List policies (org + platform-global)
 //
 // Corresponds with GET /api/v1/tenants/{org}/policies (the `ListPolicies` operationId).
-func (c *Client) ListPolicies(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListPoliciesRequest(c.Server, org)
+func (c *Client) ListPolicies(ctx context.Context, org string, params *ListPoliciesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListPoliciesRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -10457,7 +11570,7 @@ func (c *Client) GetPolicy(ctx context.Context, org string, id string, reqEditor
 	return c.Client.Do(req)
 }
 
-// UpdatePolicyWithBody Update a policy (bumps version; exemptions bind the stable ID, so renames/edits keep them valid)
+// UpdatePolicyWithBody Update a policy
 //
 // Takes any type of body and a specified content type.
 //
@@ -10474,7 +11587,7 @@ func (c *Client) UpdatePolicyWithBody(ctx context.Context, org string, id string
 	return c.Client.Do(req)
 }
 
-// UpdatePolicy Update a policy (bumps version; exemptions bind the stable ID, so renames/edits keep them valid)
+// UpdatePolicy Update a policy
 //
 // Takes a body of the `application/json` content type.
 //
@@ -10494,8 +11607,8 @@ func (c *Client) UpdatePolicy(ctx context.Context, org string, id string, body U
 // ListPolicyPacks List policy packs (org + platform-global)
 //
 // Corresponds with GET /api/v1/tenants/{org}/policy-packs (the `ListPolicyPacks` operationId).
-func (c *Client) ListPolicyPacks(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListPolicyPacksRequest(c.Server, org)
+func (c *Client) ListPolicyPacks(ctx context.Context, org string, params *ListPolicyPacksParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListPolicyPacksRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -10540,7 +11653,7 @@ func (c *Client) CreatePolicyPack(ctx context.Context, org string, body CreatePo
 	return c.Client.Do(req)
 }
 
-// DeletePolicyPack Delete a policy pack (409 while assigned unless force=true)
+// DeletePolicyPack Delete a policy pack
 //
 // Corresponds with DELETE /api/v1/tenants/{org}/policy-packs/{id} (the `DeletePolicyPack` operationId).
 func (c *Client) DeletePolicyPack(ctx context.Context, org string, id string, params *DeletePolicyPackParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -10607,8 +11720,8 @@ func (c *Client) AssignPolicyPack(ctx context.Context, org string, id string, bo
 // ListPolicyPackAssignments List a policy pack's assignments
 //
 // Corresponds with GET /api/v1/tenants/{org}/policy-packs/{id}/assignments (the `ListPolicyPackAssignments` operationId).
-func (c *Client) ListPolicyPackAssignments(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListPolicyPackAssignmentsRequest(c.Server, org, id)
+func (c *Client) ListPolicyPackAssignments(ctx context.Context, org string, id string, params *ListPolicyPackAssignmentsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListPolicyPackAssignmentsRequest(c.Server, org, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -10624,55 +11737,6 @@ func (c *Client) ListPolicyPackAssignments(ctx context.Context, org string, id s
 // Corresponds with DELETE /api/v1/tenants/{org}/policy-packs/{id}/assignments/{assignmentId} (the `UnassignPolicyPack` operationId).
 func (c *Client) UnassignPolicyPack(ctx context.Context, org string, id string, assignmentId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUnassignPolicyPackRequest(c.Server, org, id, assignmentId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetRBACMatrix RBAC matrix: tenant Keycloak groups × cluster roles with current mappings
-//
-// Corresponds with GET /api/v1/tenants/{org}/rbac (the `GetRBACMatrix` operationId).
-func (c *Client) GetRBACMatrix(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetRBACMatrixRequest(c.Server, org)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PutRBACMappingsWithBody Declarative bulk set of team→role mappings, applied atomically (tenant.rbac.manage)
-//
-// Takes any type of body and a specified content type.
-//
-// Corresponds with PUT /api/v1/tenants/{org}/rbac/mappings (the `PutRBACMappings` operationId).
-func (c *Client) PutRBACMappingsWithBody(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPutRBACMappingsRequestWithBody(c.Server, org, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// PutRBACMappings Declarative bulk set of team→role mappings, applied atomically (tenant.rbac.manage)
-//
-// Takes a body of the `application/json` content type.
-//
-// Corresponds with PUT /api/v1/tenants/{org}/rbac/mappings (the `PutRBACMappings` operationId).
-func (c *Client) PutRBACMappings(ctx context.Context, org string, body PutRBACMappingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPutRBACMappingsRequest(c.Server, org, body)
 	if err != nil {
 		return nil, err
 	}
@@ -10811,173 +11875,11 @@ func (c *Client) UpdateResourceTarget(ctx context.Context, org string, id string
 	return c.Client.Do(req)
 }
 
-// RevokeResourceTargetGrant Revoke a team's target grant
-//
-// Corresponds with DELETE /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId} (the `RevokeResourceTargetGrant` operationId).
-func (c *Client) RevokeResourceTargetGrant(ctx context.Context, org string, id string, teamId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewRevokeResourceTargetGrantRequest(c.Server, org, id, teamId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// SetResourceTargetGrantWithBody Set a team's view, use, or provision grant
-//
-// Takes any type of body and a specified content type.
-//
-// Corresponds with PUT /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId} (the `SetResourceTargetGrant` operationId).
-func (c *Client) SetResourceTargetGrantWithBody(ctx context.Context, org string, id string, teamId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSetResourceTargetGrantRequestWithBody(c.Server, org, id, teamId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// SetResourceTargetGrant Set a team's view, use, or provision grant
-//
-// Takes a body of the `application/json` content type.
-//
-// Corresponds with PUT /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId} (the `SetResourceTargetGrant` operationId).
-func (c *Client) SetResourceTargetGrant(ctx context.Context, org string, id string, teamId string, body SetResourceTargetGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSetResourceTargetGrantRequest(c.Server, org, id, teamId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// ListRoles List org roles (built-in and custom)
-//
-// Corresponds with GET /api/v1/tenants/{org}/roles (the `ListRoles` operationId).
-func (c *Client) ListRoles(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListRolesRequest(c.Server, org)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// CreateRoleWithBody Create a custom org role (tenant.rbac.manage)
-//
-// Takes any type of body and a specified content type.
-//
-// Corresponds with POST /api/v1/tenants/{org}/roles (the `CreateRole` operationId).
-func (c *Client) CreateRoleWithBody(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCreateRoleRequestWithBody(c.Server, org, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// CreateRole Create a custom org role (tenant.rbac.manage)
-//
-// Takes a body of the `application/json` content type.
-//
-// Corresponds with POST /api/v1/tenants/{org}/roles (the `CreateRole` operationId).
-func (c *Client) CreateRole(ctx context.Context, org string, body CreateRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCreateRoleRequest(c.Server, org, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// DeleteRole Delete a custom role (tenant.rbac.manage; built-ins are never deletable)
-//
-// Corresponds with DELETE /api/v1/tenants/{org}/roles/{role} (the `DeleteRole` operationId).
-func (c *Client) DeleteRole(ctx context.Context, org string, role string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteRoleRequest(c.Server, org, role)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// GetRole Get one org role by name or ID
-//
-// Corresponds with GET /api/v1/tenants/{org}/roles/{role} (the `GetRole` operationId).
-func (c *Client) GetRole(ctx context.Context, org string, role string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetRoleRequest(c.Server, org, role)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// UpdateRoleWithBody Edit a role (tenant.rbac.manage; built-in names are immutable; the tenant.admin guardrail applies)
-//
-// Takes any type of body and a specified content type.
-//
-// Corresponds with PATCH /api/v1/tenants/{org}/roles/{role} (the `UpdateRole` operationId).
-func (c *Client) UpdateRoleWithBody(ctx context.Context, org string, role string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateRoleRequestWithBody(c.Server, org, role, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-// UpdateRole Edit a role (tenant.rbac.manage; built-in names are immutable; the tenant.admin guardrail applies)
-//
-// Takes a body of the `application/json` content type.
-//
-// Corresponds with PATCH /api/v1/tenants/{org}/roles/{role} (the `UpdateRole` operationId).
-func (c *Client) UpdateRole(ctx context.Context, org string, role string, body UpdateRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUpdateRoleRequest(c.Server, org, role, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 // ListRollouts List rollouts
 //
 // Corresponds with GET /api/v1/tenants/{org}/rollouts (the `ListRollouts` operationId).
-func (c *Client) ListRollouts(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListRolloutsRequest(c.Server, org)
+func (c *Client) ListRollouts(ctx context.Context, org string, params *ListRolloutsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListRolloutsRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -11131,7 +12033,7 @@ func (c *Client) ListRolloutTargets(ctx context.Context, org string, id string, 
 	return c.Client.Do(req)
 }
 
-// GetScaffoldRun Get a scaffold run with per-phase step states and outputs (UI polls this)
+// GetScaffoldRun Get an authorized scaffold run
 //
 // Corresponds with GET /api/v1/tenants/{org}/scaffold-runs/{runId} (the `GetScaffoldRun` operationId).
 func (c *Client) GetScaffoldRun(ctx context.Context, org string, runId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -11146,7 +12048,7 @@ func (c *Client) GetScaffoldRun(ctx context.Context, org string, runId string, r
 	return c.Client.Do(req)
 }
 
-// CancelScaffoldRun Cooperatively cancel a scaffold run (retains already-created outputs)
+// CancelScaffoldRun Cancel an authorized scaffold run
 //
 // Corresponds with POST /api/v1/tenants/{org}/scaffold-runs/{runId}/cancel (the `CancelScaffoldRun` operationId).
 func (c *Client) CancelScaffoldRun(ctx context.Context, org string, runId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -11161,7 +12063,7 @@ func (c *Client) CancelScaffoldRun(ctx context.Context, org string, runId string
 	return c.Client.Do(req)
 }
 
-// RetryScaffoldRun Resume a failed scaffold run from its first non-completed step
+// RetryScaffoldRun Retry an authorized failed scaffold run
 //
 // Corresponds with POST /api/v1/tenants/{org}/scaffold-runs/{runId}/retry (the `RetryScaffoldRun` operationId).
 func (c *Client) RetryScaffoldRun(ctx context.Context, org string, runId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -11179,8 +12081,8 @@ func (c *Client) RetryScaffoldRun(ctx context.Context, org string, runId string,
 // ListSecretStores List secret stores (own cluster-scoped plus platform stores)
 //
 // Corresponds with GET /api/v1/tenants/{org}/secret-stores (the `ListSecretStores` operationId).
-func (c *Client) ListSecretStores(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListSecretStoresRequest(c.Server, org)
+func (c *Client) ListSecretStores(ctx context.Context, org string, params *ListSecretStoresParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListSecretStoresRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -11319,7 +12221,7 @@ func (c *Client) ListTeams(ctx context.Context, org string, reqEditors ...Reques
 	return c.Client.Do(req)
 }
 
-// CreateTeamWithBody Create a team granting an org role (org admin only)
+// CreateTeamWithBody Create a pure organization team (org admin only)
 //
 // Takes any type of body and a specified content type.
 //
@@ -11336,7 +12238,7 @@ func (c *Client) CreateTeamWithBody(ctx context.Context, org string, contentType
 	return c.Client.Do(req)
 }
 
-// CreateTeam Create a team granting an org role (org admin only)
+// CreateTeam Create a pure organization team (org admin only)
 //
 // Takes a body of the `application/json` content type.
 //
@@ -11466,11 +12368,11 @@ func (c *Client) RemoveMember(ctx context.Context, org string, team string, subj
 	return c.Client.Do(req)
 }
 
-// ListTemplates List software templates visible to the tenant at their effective versions
+// ListTemplates List semantically authorized software templates
 //
 // Corresponds with GET /api/v1/tenants/{org}/templates (the `ListTemplates` operationId).
-func (c *Client) ListTemplates(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListTemplatesRequest(c.Server, org)
+func (c *Client) ListTemplates(ctx context.Context, org string, params *ListTemplatesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTemplatesRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -11481,7 +12383,7 @@ func (c *Client) ListTemplates(ctx context.Context, org string, reqEditors ...Re
 	return c.Client.Do(req)
 }
 
-// GetTemplate Get a template with its values schema and optional uiSchema
+// GetTemplate Get an authorized software template
 //
 // Corresponds with GET /api/v1/tenants/{org}/templates/{name} (the `GetTemplate` operationId).
 func (c *Client) GetTemplate(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -11496,7 +12398,7 @@ func (c *Client) GetTemplate(ctx context.Context, org string, name string, reqEd
 	return c.Client.Do(req)
 }
 
-// CreateScaffoldRunWithBody Create a scaffold run (idempotent: identical resubmits return the existing run)
+// CreateScaffoldRunWithBody Create a scaffold run from an authorized template
 //
 // Takes any type of body and a specified content type.
 //
@@ -11513,7 +12415,7 @@ func (c *Client) CreateScaffoldRunWithBody(ctx context.Context, org string, name
 	return c.Client.Do(req)
 }
 
-// CreateScaffoldRun Create a scaffold run (idempotent: identical resubmits return the existing run)
+// CreateScaffoldRun Create a scaffold run from an authorized template
 //
 // Takes a body of the `application/json` content type.
 //
@@ -11714,8 +12616,8 @@ func (c *Client) RevokeVerificationGrant(ctx context.Context, org string, id str
 // ListVerificationSuites List admitted suite releases
 //
 // Corresponds with GET /api/v1/tenants/{org}/verification-suites (the `ListVerificationSuites` operationId).
-func (c *Client) ListVerificationSuites(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListVerificationSuitesRequest(c.Server, org)
+func (c *Client) ListVerificationSuites(ctx context.Context, org string, params *ListVerificationSuitesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListVerificationSuitesRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -11797,8 +12699,8 @@ func (c *Client) PreviewVerificationSuite(ctx context.Context, org string, body 
 // ListTenantZones List tenant zones owned by this org
 //
 // Corresponds with GET /api/v1/tenants/{org}/zones (the `ListTenantZones` operationId).
-func (c *Client) ListTenantZones(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewListTenantZonesRequest(c.Server, org)
+func (c *Client) ListTenantZones(ctx context.Context, org string, params *ListTenantZonesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTenantZonesRequest(c.Server, org, params)
 	if err != nil {
 		return nil, err
 	}
@@ -12002,134 +12904,6 @@ func NewSyncCatalogRequest(server string) (*http.Request, error) {
 	if err != nil {
 		return nil, err
 	}
-
-	return req, nil
-}
-
-// NewSetCatalogVisibilityRequest calls the generic SetCatalogVisibility builder with application/json body
-func NewSetCatalogVisibilityRequest(server string, item string, body SetCatalogVisibilityJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewSetCatalogVisibilityRequestWithBody(server, item, "application/json", bodyReader)
-}
-
-// NewSetCatalogVisibilityRequestWithBody constructs an http.Request for the SetCatalogVisibility method, with any body, and a specified content type
-func NewSetCatalogVisibilityRequestWithBody(server string, item string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "item", item, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/admin/catalog/%s/visibility", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewSetSourceCatalogVisibilityRequest calls the generic SetSourceCatalogVisibility builder with application/json body
-func NewSetSourceCatalogVisibilityRequest(server string, source string, name string, params *SetSourceCatalogVisibilityParams, body SetSourceCatalogVisibilityJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewSetSourceCatalogVisibilityRequestWithBody(server, source, name, params, "application/json", bodyReader)
-}
-
-// NewSetSourceCatalogVisibilityRequestWithBody constructs an http.Request for the SetSourceCatalogVisibility method, with any body, and a specified content type
-func NewSetSourceCatalogVisibilityRequestWithBody(server string, source string, name string, params *SetSourceCatalogVisibilityParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "source", source, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/admin/catalog/%s/%s/visibility", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Cluster != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cluster", *params.Cluster, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -12831,7 +13605,7 @@ func NewEnableAddonPruneRequest(server string, org string, id string) (*http.Req
 }
 
 // NewListAgentChannelsRequest constructs an http.Request for the ListAgentChannels method
-func NewListAgentChannelsRequest(server string, org string) (*http.Request, error) {
+func NewListAgentChannelsRequest(server string, org string, params *ListAgentChannelsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -12854,6 +13628,45 @@ func NewListAgentChannelsRequest(server string, org string) (*http.Request, erro
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -12995,6 +13808,30 @@ func NewListApprovalsRequest(server string, org string, params *ListApprovalsPar
 		if params.Requester != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "requester", *params.Requester, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -13834,182 +14671,6 @@ func NewListCatalogRequest(server string, org string, params *ListCatalogParams)
 	return req, nil
 }
 
-// NewListCatalogVisibilityRequest constructs an http.Request for the ListCatalogVisibility method
-func NewListCatalogVisibilityRequest(server string, org string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/tenants/%s/catalog-visibility", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewSetCatalogOrgVisibilityRequest calls the generic SetCatalogOrgVisibility builder with application/json body
-func NewSetCatalogOrgVisibilityRequest(server string, org string, item string, body SetCatalogOrgVisibilityJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewSetCatalogOrgVisibilityRequestWithBody(server, org, item, "application/json", bodyReader)
-}
-
-// NewSetCatalogOrgVisibilityRequestWithBody constructs an http.Request for the SetCatalogOrgVisibility method, with any body, and a specified content type
-func NewSetCatalogOrgVisibilityRequestWithBody(server string, org string, item string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "item", item, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/tenants/%s/catalog-visibility/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewSetSourceCatalogOrgVisibilityRequest calls the generic SetSourceCatalogOrgVisibility builder with application/json body
-func NewSetSourceCatalogOrgVisibilityRequest(server string, org string, source string, name string, params *SetSourceCatalogOrgVisibilityParams, body SetSourceCatalogOrgVisibilityJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewSetSourceCatalogOrgVisibilityRequestWithBody(server, org, source, name, params, "application/json", bodyReader)
-}
-
-// NewSetSourceCatalogOrgVisibilityRequestWithBody constructs an http.Request for the SetSourceCatalogOrgVisibility method, with any body, and a specified content type
-func NewSetSourceCatalogOrgVisibilityRequestWithBody(server string, org string, source string, name string, params *SetSourceCatalogOrgVisibilityParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "source", source, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/tenants/%s/catalog-visibility/%s/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Cluster != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cluster", *params.Cluster, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
 // NewGetCatalogItemRequest constructs an http.Request for the GetCatalogItem method
 func NewGetCatalogItemRequest(server string, org string, item string, params *GetCatalogItemParams) (*http.Request, error) {
 	var err error
@@ -14439,7 +15100,7 @@ func NewPinSourceCatalogVersionRequestWithBody(server string, org string, source
 }
 
 // NewListCloudAccountsRequest constructs an http.Request for the ListCloudAccounts method
-func NewListCloudAccountsRequest(server string, org string) (*http.Request, error) {
+func NewListCloudAccountsRequest(server string, org string, params *ListCloudAccountsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -14462,6 +15123,45 @@ func NewListCloudAccountsRequest(server string, org string) (*http.Request, erro
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -14707,7 +15407,7 @@ func NewValidateCloudAccountRequest(server string, org string, id string) (*http
 }
 
 // NewListClusterSetsRequest constructs an http.Request for the ListClusterSets method
-func NewListClusterSetsRequest(server string, org string) (*http.Request, error) {
+func NewListClusterSetsRequest(server string, org string, params *ListClusterSetsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -14730,6 +15430,45 @@ func NewListClusterSetsRequest(server string, org string) (*http.Request, error)
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -14931,7 +15670,7 @@ func NewSetAgentChannelRequestWithBody(server string, org string, id string, cha
 }
 
 // NewListClusterSetMembersRequest constructs an http.Request for the ListClusterSetMembers method
-func NewListClusterSetMembersRequest(server string, org string, id string) (*http.Request, error) {
+func NewListClusterSetMembersRequest(server string, org string, id string, params *ListClusterSetMembersParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -14963,6 +15702,45 @@ func NewListClusterSetMembersRequest(server string, org string, id string) (*htt
 		return nil, err
 	}
 
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
@@ -14972,7 +15750,7 @@ func NewListClusterSetMembersRequest(server string, org string, id string) (*htt
 }
 
 // NewListClustersRequest constructs an http.Request for the ListClusters method
-func NewListClustersRequest(server string, org string) (*http.Request, error) {
+func NewListClustersRequest(server string, org string, params *ListClustersParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -14995,6 +15773,45 @@ func NewListClustersRequest(server string, org string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -15053,7 +15870,7 @@ func NewCreateClusterRequestWithBody(server string, org string, contentType stri
 }
 
 // NewListClusterAddonsRequest constructs an http.Request for the ListClusterAddons method
-func NewListClusterAddonsRequest(server string, org string, cluster string) (*http.Request, error) {
+func NewListClusterAddonsRequest(server string, org string, cluster string, params *ListClusterAddonsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -15083,6 +15900,45 @@ func NewListClusterAddonsRequest(server string, org string, cluster string) (*ht
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -15300,6 +16156,230 @@ func NewGetClusterRequest(server string, org string, id string) (*http.Request, 
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewListClusterAccessGrantsRequest constructs an http.Request for the ListClusterAccessGrants method
+func NewListClusterAccessGrantsRequest(server string, org string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/clusters/%s/access-grants", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeactivateClusterAccessGrantRequest calls the generic DeactivateClusterAccessGrant builder with application/json body
+func NewDeactivateClusterAccessGrantRequest(server string, org string, id string, grantId string, body DeactivateClusterAccessGrantJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDeactivateClusterAccessGrantRequestWithBody(server, org, id, grantId, "application/json", bodyReader)
+}
+
+// NewDeactivateClusterAccessGrantRequestWithBody constructs an http.Request for the DeactivateClusterAccessGrant method, with any body, and a specified content type
+func NewDeactivateClusterAccessGrantRequestWithBody(server string, org string, id string, grantId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "grantId", grantId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/clusters/%s/access-grants/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAdjustClusterAccessGrantRequest calls the generic AdjustClusterAccessGrant builder with application/json body
+func NewAdjustClusterAccessGrantRequest(server string, org string, id string, grantId string, body AdjustClusterAccessGrantJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdjustClusterAccessGrantRequestWithBody(server, org, id, grantId, "application/json", bodyReader)
+}
+
+// NewAdjustClusterAccessGrantRequestWithBody constructs an http.Request for the AdjustClusterAccessGrant method, with any body, and a specified content type
+func NewAdjustClusterAccessGrantRequestWithBody(server string, org string, id string, grantId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "grantId", grantId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/clusters/%s/access-grants/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewConfirmClusterAccessGrantRequest calls the generic ConfirmClusterAccessGrant builder with application/json body
+func NewConfirmClusterAccessGrantRequest(server string, org string, id string, grantId string, body ConfirmClusterAccessGrantJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewConfirmClusterAccessGrantRequestWithBody(server, org, id, grantId, "application/json", bodyReader)
+}
+
+// NewConfirmClusterAccessGrantRequestWithBody constructs an http.Request for the ConfirmClusterAccessGrant method, with any body, and a specified content type
+func NewConfirmClusterAccessGrantRequestWithBody(server string, org string, id string, grantId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "grantId", grantId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/clusters/%s/access-grants/%s/confirm", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -16339,6 +17419,30 @@ func NewListDriftRequest(server string, org string, params *ListDriftParams) (*h
 
 		}
 
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -16354,7 +17458,7 @@ func NewListDriftRequest(server string, org string, params *ListDriftParams) (*h
 }
 
 // NewListExemptionsRequest constructs an http.Request for the ListExemptions method
-func NewListExemptionsRequest(server string, org string) (*http.Request, error) {
+func NewListExemptionsRequest(server string, org string, params *ListExemptionsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -16377,6 +17481,45 @@ func NewListExemptionsRequest(server string, org string) (*http.Request, error) 
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -16489,7 +17632,7 @@ func NewDecideExemptionRequestWithBody(server string, org string, id string, con
 }
 
 // NewListExtensionsRequest constructs an http.Request for the ListExtensions method
-func NewListExtensionsRequest(server string, org string) (*http.Request, error) {
+func NewListExtensionsRequest(server string, org string, params *ListExtensionsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -16512,6 +17655,45 @@ func NewListExtensionsRequest(server string, org string) (*http.Request, error) 
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -16570,7 +17752,7 @@ func NewRegisterExtensionRequestWithBody(server string, org string, contentType 
 }
 
 // NewListUiExtensionsRequest constructs an http.Request for the ListUiExtensions method
-func NewListUiExtensionsRequest(server string, org string) (*http.Request, error) {
+func NewListUiExtensionsRequest(server string, org string, params *ListUiExtensionsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -16593,6 +17775,45 @@ func NewListUiExtensionsRequest(server string, org string) (*http.Request, error
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -17312,7 +18533,7 @@ func NewGitConnectionCallbackRequest(server string, org string, provider string,
 }
 
 // NewListGitReposRequest constructs an http.Request for the ListGitRepos method
-func NewListGitReposRequest(server string, org string) (*http.Request, error) {
+func NewListGitReposRequest(server string, org string, params *ListGitReposParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -17335,6 +18556,45 @@ func NewListGitReposRequest(server string, org string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -17604,6 +18864,1609 @@ func NewEnsureGitRepoWebhookRequest(server string, org string, id string) (*http
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewApplyIAMRequest calls the generic ApplyIAM builder with application/json body
+func NewApplyIAMRequest(server string, org string, body ApplyIAMJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewApplyIAMRequestWithBody(server, org, "application/json", bodyReader)
+}
+
+// NewApplyIAMRequestWithBody constructs an http.Request for the ApplyIAM method, with any body, and a specified content type
+func NewApplyIAMRequestWithBody(server string, org string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/apply", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewEffectiveIAMRequest constructs an http.Request for the EffectiveIAM method
+func NewEffectiveIAMRequest(server string, org string, params *EffectiveIAMParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/effective", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.SubjectUserId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "subjectUserId", *params.SubjectUserId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Action != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "action", *params.Action, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ResourceIrn != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "resourceIrn", *params.ResourceIrn, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ClusterId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "clusterId", *params.ClusterId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.After != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "after", *params.After, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPlanIAMRequest calls the generic PlanIAM builder with application/json body
+func NewPlanIAMRequest(server string, org string, body PlanIAMJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPlanIAMRequestWithBody(server, org, "application/json", bodyReader)
+}
+
+// NewPlanIAMRequestWithBody constructs an http.Request for the PlanIAM method, with any body, and a specified content type
+func NewPlanIAMRequestWithBody(server string, org string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/plan", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListIAMPoliciesRequest constructs an http.Request for the ListIAMPolicies method
+func NewListIAMPoliciesRequest(server string, org string, params *ListIAMPoliciesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/policies", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.After != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "after", *params.After, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeleteIAMPolicyRequest constructs an http.Request for the DeleteIAMPolicy method
+func NewDeleteIAMPolicyRequest(server string, org string, name string, params *DeleteIAMPolicyParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/policies/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", false, "expectedRevision", params.ExpectedRevision, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewGetIAMPolicyRequest constructs an http.Request for the GetIAMPolicy method
+func NewGetIAMPolicyRequest(server string, org string, name string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/policies/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCloneIAMPolicyRequest calls the generic CloneIAMPolicy builder with application/json body
+func NewCloneIAMPolicyRequest(server string, org string, name string, body CloneIAMPolicyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCloneIAMPolicyRequestWithBody(server, org, name, "application/json", bodyReader)
+}
+
+// NewCloneIAMPolicyRequestWithBody constructs an http.Request for the CloneIAMPolicy method, with any body, and a specified content type
+func NewCloneIAMPolicyRequestWithBody(server string, org string, name string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/policies/%s/clone", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListIAMPolicyVersionsRequest constructs an http.Request for the ListIAMPolicyVersions method
+func NewListIAMPolicyVersionsRequest(server string, org string, name string, params *ListIAMPolicyVersionsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/policies/%s/versions", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.After != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "after", *params.After, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetIAMPolicyVersionRequest constructs an http.Request for the GetIAMPolicyVersion method
+func NewGetIAMPolicyVersionRequest(server string, org string, name string, version int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "version", version, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/policies/%s/versions/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetIAMReconciliationRequest constructs an http.Request for the GetIAMReconciliation method
+func NewGetIAMReconciliationRequest(server string, org string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/reconciliation", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListIAMResourcePoliciesRequest constructs an http.Request for the ListIAMResourcePolicies method
+func NewListIAMResourcePoliciesRequest(server string, org string, params *ListIAMResourcePoliciesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/resource-policies", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.After != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "after", *params.After, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeleteIAMResourcePolicyRequest constructs an http.Request for the DeleteIAMResourcePolicy method
+func NewDeleteIAMResourcePolicyRequest(server string, org string, name string, params *DeleteIAMResourcePolicyParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/resource-policies/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", false, "expectedRevision", params.ExpectedRevision, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewGetIAMResourcePolicyRequest constructs an http.Request for the GetIAMResourcePolicy method
+func NewGetIAMResourcePolicyRequest(server string, org string, name string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/resource-policies/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListIAMResourcePolicyVersionsRequest constructs an http.Request for the ListIAMResourcePolicyVersions method
+func NewListIAMResourcePolicyVersionsRequest(server string, org string, name string, params *ListIAMResourcePolicyVersionsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/resource-policies/%s/versions", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.After != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "after", *params.After, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetIAMResourcePolicyVersionRequest constructs an http.Request for the GetIAMResourcePolicyVersion method
+func NewGetIAMResourcePolicyVersionRequest(server string, org string, name string, version int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "version", version, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/resource-policies/%s/versions/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListIAMRoleBindingsRequest constructs an http.Request for the ListIAMRoleBindings method
+func NewListIAMRoleBindingsRequest(server string, org string, params *ListIAMRoleBindingsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/role-bindings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.After != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "after", *params.After, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetIAMRoleBindingRequest constructs an http.Request for the GetIAMRoleBinding method
+func NewGetIAMRoleBindingRequest(server string, org string, name string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/role-bindings/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListIAMRoleBindingVersionsRequest constructs an http.Request for the ListIAMRoleBindingVersions method
+func NewListIAMRoleBindingVersionsRequest(server string, org string, name string, params *ListIAMRoleBindingVersionsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/role-bindings/%s/versions", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.After != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "after", *params.After, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetIAMRoleBindingVersionRequest constructs an http.Request for the GetIAMRoleBindingVersion method
+func NewGetIAMRoleBindingVersionRequest(server string, org string, name string, version int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "version", version, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/role-bindings/%s/versions/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListIAMRolesRequest constructs an http.Request for the ListIAMRoles method
+func NewListIAMRolesRequest(server string, org string, params *ListIAMRolesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/roles", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.After != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "after", *params.After, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeleteIAMRoleRequest constructs an http.Request for the DeleteIAMRole method
+func NewDeleteIAMRoleRequest(server string, org string, name string, params *DeleteIAMRoleParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/roles/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", false, "expectedRevision", params.ExpectedRevision, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewGetIAMRoleRequest constructs an http.Request for the GetIAMRole method
+func NewGetIAMRoleRequest(server string, org string, name string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/roles/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCloneIAMRoleRequest calls the generic CloneIAMRole builder with application/json body
+func NewCloneIAMRoleRequest(server string, org string, name string, body CloneIAMRoleJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCloneIAMRoleRequestWithBody(server, org, name, "application/json", bodyReader)
+}
+
+// NewCloneIAMRoleRequestWithBody constructs an http.Request for the CloneIAMRole method, with any body, and a specified content type
+func NewCloneIAMRoleRequestWithBody(server string, org string, name string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/roles/%s/clone", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListIAMRoleVersionsRequest constructs an http.Request for the ListIAMRoleVersions method
+func NewListIAMRoleVersionsRequest(server string, org string, name string, params *ListIAMRoleVersionsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/roles/%s/versions", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.After != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "after", *params.After, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetIAMRoleVersionRequest constructs an http.Request for the GetIAMRoleVersion method
+func NewGetIAMRoleVersionRequest(server string, org string, name string, version int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "name", name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "version", version, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/roles/%s/versions/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSimulateIAMRequest calls the generic SimulateIAM builder with application/json body
+func NewSimulateIAMRequest(server string, org string, body SimulateIAMJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSimulateIAMRequestWithBody(server, org, "application/json", bodyReader)
+}
+
+// NewSimulateIAMRequestWithBody constructs an http.Request for the SimulateIAM method, with any body, and a specified content type
+func NewSimulateIAMRequestWithBody(server string, org string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/tenants/%s/iam/simulate", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -18245,6 +21108,30 @@ func NewListInstancesRequest(server string, org string, params *ListInstancesPar
 		if params.OwnerTeam != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "ownerTeam", *params.OwnerTeam, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -19064,6 +21951,18 @@ func NewListInstanceVerificationRunsRequest(server string, org string, id string
 
 		}
 
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -19330,19 +22229,19 @@ func NewRemoveOrgMemberRequest(server string, org string, subject string) (*http
 	return req, nil
 }
 
-// NewSetMemberRoleRequest calls the generic SetMemberRole builder with application/json body
-func NewSetMemberRoleRequest(server string, org string, subject string, body SetMemberRoleJSONRequestBody) (*http.Request, error) {
+// NewInviteOrganizationMemberRequest calls the generic InviteOrganizationMember builder with application/json body
+func NewInviteOrganizationMemberRequest(server string, org string, subject string, body InviteOrganizationMemberJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewSetMemberRoleRequestWithBody(server, org, subject, "application/json", bodyReader)
+	return NewInviteOrganizationMemberRequestWithBody(server, org, subject, "application/json", bodyReader)
 }
 
-// NewSetMemberRoleRequestWithBody constructs an http.Request for the SetMemberRole method, with any body, and a specified content type
-func NewSetMemberRoleRequestWithBody(server string, org string, subject string, contentType string, body io.Reader) (*http.Request, error) {
+// NewInviteOrganizationMemberRequestWithBody constructs an http.Request for the InviteOrganizationMember method, with any body, and a specified content type
+func NewInviteOrganizationMemberRequestWithBody(server string, org string, subject string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -19385,7 +22284,7 @@ func NewSetMemberRoleRequestWithBody(server string, org string, subject string, 
 }
 
 // NewListNotificationEndpointsRequest constructs an http.Request for the ListNotificationEndpoints method
-func NewListNotificationEndpointsRequest(server string, org string) (*http.Request, error) {
+func NewListNotificationEndpointsRequest(server string, org string, params *ListNotificationEndpointsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -19408,6 +22307,45 @@ func NewListNotificationEndpointsRequest(server string, org string) (*http.Reque
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -19642,40 +22580,6 @@ func NewTestNotificationEndpointRequest(server string, org string, id string) (*
 	return req, nil
 }
 
-// NewGetPermissionCatalogRequest constructs an http.Request for the GetPermissionCatalog method
-func NewGetPermissionCatalogRequest(server string, org string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/tenants/%s/permissions/catalog", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewListPlatformResourcesRequest constructs an http.Request for the ListPlatformResources method
 func NewListPlatformResourcesRequest(server string, org string) (*http.Request, error) {
 	var err error
@@ -19786,7 +22690,7 @@ func NewGetPlatformResourceRequest(server string, org string, id string) (*http.
 }
 
 // NewListPoliciesRequest constructs an http.Request for the ListPolicies method
-func NewListPoliciesRequest(server string, org string) (*http.Request, error) {
+func NewListPoliciesRequest(server string, org string, params *ListPoliciesParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -19809,6 +22713,45 @@ func NewListPoliciesRequest(server string, org string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -20050,7 +22993,7 @@ func NewUpdatePolicyRequestWithBody(server string, org string, id string, conten
 }
 
 // NewListPolicyPacksRequest constructs an http.Request for the ListPolicyPacks method
-func NewListPolicyPacksRequest(server string, org string) (*http.Request, error) {
+func NewListPolicyPacksRequest(server string, org string, params *ListPolicyPacksParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -20073,6 +23016,45 @@ func NewListPolicyPacksRequest(server string, org string) (*http.Request, error)
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -20294,7 +23276,7 @@ func NewAssignPolicyPackRequestWithBody(server string, org string, id string, co
 }
 
 // NewListPolicyPackAssignmentsRequest constructs an http.Request for the ListPolicyPackAssignments method
-func NewListPolicyPackAssignmentsRequest(server string, org string, id string) (*http.Request, error) {
+func NewListPolicyPackAssignmentsRequest(server string, org string, id string, params *ListPolicyPackAssignmentsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -20324,6 +23306,45 @@ func NewListPolicyPackAssignmentsRequest(server string, org string, id string) (
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -20378,87 +23399,6 @@ func NewUnassignPolicyPackRequest(server string, org string, id string, assignme
 	if err != nil {
 		return nil, err
 	}
-
-	return req, nil
-}
-
-// NewGetRBACMatrixRequest constructs an http.Request for the GetRBACMatrix method
-func NewGetRBACMatrixRequest(server string, org string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/tenants/%s/rbac", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPutRBACMappingsRequest calls the generic PutRBACMappings builder with application/json body
-func NewPutRBACMappingsRequest(server string, org string, body PutRBACMappingsJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPutRBACMappingsRequestWithBody(server, org, "application/json", bodyReader)
-}
-
-// NewPutRBACMappingsRequestWithBody constructs an http.Request for the PutRBACMappings method, with any body, and a specified content type
-func NewPutRBACMappingsRequestWithBody(server string, org string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/tenants/%s/rbac/mappings", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -20583,6 +23523,30 @@ func NewListResourceTargetsRequest(server string, org string, params *ListResour
 		if params.IncludeUnavailable != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "includeUnavailable", *params.IncludeUnavailable, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -20789,334 +23753,8 @@ func NewUpdateResourceTargetRequestWithBody(server string, org string, id string
 	return req, nil
 }
 
-// NewRevokeResourceTargetGrantRequest constructs an http.Request for the RevokeResourceTargetGrant method
-func NewRevokeResourceTargetGrantRequest(server string, org string, id string, teamId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "teamId", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/tenants/%s/resource-targets/%s/grants/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewSetResourceTargetGrantRequest calls the generic SetResourceTargetGrant builder with application/json body
-func NewSetResourceTargetGrantRequest(server string, org string, id string, teamId string, body SetResourceTargetGrantJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewSetResourceTargetGrantRequestWithBody(server, org, id, teamId, "application/json", bodyReader)
-}
-
-// NewSetResourceTargetGrantRequestWithBody constructs an http.Request for the SetResourceTargetGrant method, with any body, and a specified content type
-func NewSetResourceTargetGrantRequestWithBody(server string, org string, id string, teamId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "teamId", teamId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/tenants/%s/resource-targets/%s/grants/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewListRolesRequest constructs an http.Request for the ListRoles method
-func NewListRolesRequest(server string, org string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/tenants/%s/roles", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewCreateRoleRequest calls the generic CreateRole builder with application/json body
-func NewCreateRoleRequest(server string, org string, body CreateRoleJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateRoleRequestWithBody(server, org, "application/json", bodyReader)
-}
-
-// NewCreateRoleRequestWithBody constructs an http.Request for the CreateRole method, with any body, and a specified content type
-func NewCreateRoleRequestWithBody(server string, org string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/tenants/%s/roles", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewDeleteRoleRequest constructs an http.Request for the DeleteRole method
-func NewDeleteRoleRequest(server string, org string, role string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "role", role, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/tenants/%s/roles/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewGetRoleRequest constructs an http.Request for the GetRole method
-func NewGetRoleRequest(server string, org string, role string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "role", role, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/tenants/%s/roles/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewUpdateRoleRequest calls the generic UpdateRole builder with application/json body
-func NewUpdateRoleRequest(server string, org string, role string, body UpdateRoleJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdateRoleRequestWithBody(server, org, role, "application/json", bodyReader)
-}
-
-// NewUpdateRoleRequestWithBody constructs an http.Request for the UpdateRole method, with any body, and a specified content type
-func NewUpdateRoleRequestWithBody(server string, org string, role string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org", org, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "role", role, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/tenants/%s/roles/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
 // NewListRolloutsRequest constructs an http.Request for the ListRollouts method
-func NewListRolloutsRequest(server string, org string) (*http.Request, error) {
+func NewListRolloutsRequest(server string, org string, params *ListRolloutsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -21139,6 +23777,45 @@ func NewListRolloutsRequest(server string, org string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -21468,6 +24145,30 @@ func NewListRolloutTargetsRequest(server string, org string, id string, params *
 
 		}
 
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if encoded := queryValues.Encode(); encoded != "" {
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
@@ -21606,7 +24307,7 @@ func NewRetryScaffoldRunRequest(server string, org string, runId string) (*http.
 }
 
 // NewListSecretStoresRequest constructs an http.Request for the ListSecretStores method
-func NewListSecretStoresRequest(server string, org string) (*http.Request, error) {
+func NewListSecretStoresRequest(server string, org string, params *ListSecretStoresParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -21629,6 +24330,45 @@ func NewListSecretStoresRequest(server string, org string) (*http.Request, error
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -22210,7 +24950,7 @@ func NewRemoveMemberRequest(server string, org string, team string, subject stri
 }
 
 // NewListTemplatesRequest constructs an http.Request for the ListTemplates method
-func NewListTemplatesRequest(server string, org string) (*http.Request, error) {
+func NewListTemplatesRequest(server string, org string, params *ListTemplatesParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -22233,6 +24973,45 @@ func NewListTemplatesRequest(server string, org string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Offset != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -22692,7 +25471,7 @@ func NewRevokeVerificationGrantRequest(server string, org string, id string) (*h
 }
 
 // NewListVerificationSuitesRequest constructs an http.Request for the ListVerificationSuites method
-func NewListVerificationSuitesRequest(server string, org string) (*http.Request, error) {
+func NewListVerificationSuitesRequest(server string, org string, params *ListVerificationSuitesParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -22715,6 +25494,45 @@ func NewListVerificationSuitesRequest(server string, org string) (*http.Request,
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -22820,7 +25638,7 @@ func NewPreviewVerificationSuiteRequestWithBody(server string, org string, conte
 }
 
 // NewListTenantZonesRequest constructs an http.Request for the ListTenantZones method
-func NewListTenantZonesRequest(server string, org string) (*http.Request, error) {
+func NewListTenantZonesRequest(server string, org string, params *ListTenantZonesParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -22843,6 +25661,45 @@ func NewListTenantZonesRequest(server string, org string) (*http.Request, error)
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", false, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -23216,56 +26073,28 @@ func WithBaseURL(baseURL string) ClientOption {
 // ClientWithResponsesInterface is the interface specification for the client with responses above.
 type ClientWithResponsesInterface interface {
 
-	// ListCatalogSourcesWithResponse List catalog source health and last-good snapshots (platform engineer)
+	// ListCatalogSourcesWithResponse List catalog source health
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/admin/catalog/sources (the `ListCatalogSources` operationId).
 	ListCatalogSourcesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListCatalogSourcesResponse, error)
 
-	// SyncCatalogWithResponse Sync trusted catalog sources independently (platform engineer)
+	// SyncCatalogWithResponse Sync trusted catalog sources
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/v1/admin/catalog/sync (the `SyncCatalog` operationId).
 	SyncCatalogWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*SyncCatalogResponse, error)
 
-	// SetCatalogVisibilityWithBodyWithResponse Set per-tenant/cluster visibility rules (platform engineer)
-	//
-	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PUT /api/v1/admin/catalog/{item}/visibility (the `SetCatalogVisibility` operationId).
-	SetCatalogVisibilityWithBodyWithResponse(ctx context.Context, item string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetCatalogVisibilityResponse, error)
-
-	// SetCatalogVisibilityWithResponse Set per-tenant/cluster visibility rules (platform engineer)
-	//
-	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PUT /api/v1/admin/catalog/{item}/visibility (the `SetCatalogVisibility` operationId).
-	SetCatalogVisibilityWithResponse(ctx context.Context, item string, body SetCatalogVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*SetCatalogVisibilityResponse, error)
-
-	// SetSourceCatalogVisibilityWithBodyWithResponse Set visibility for a source-qualified item (platform engineer)
-	//
-	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PUT /api/v1/admin/catalog/{source}/{name}/visibility (the `SetSourceCatalogVisibility` operationId).
-	SetSourceCatalogVisibilityWithBodyWithResponse(ctx context.Context, source string, name string, params *SetSourceCatalogVisibilityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetSourceCatalogVisibilityResponse, error)
-
-	// SetSourceCatalogVisibilityWithResponse Set visibility for a source-qualified item (platform engineer)
-	//
-	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PUT /api/v1/admin/catalog/{source}/{name}/visibility (the `SetSourceCatalogVisibility` operationId).
-	SetSourceCatalogVisibilityWithResponse(ctx context.Context, source string, name string, params *SetSourceCatalogVisibilityParams, body SetSourceCatalogVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*SetSourceCatalogVisibilityResponse, error)
-
-	// ListTemplateSourcesWithResponse List template source health and last-good snapshots (platform engineer)
+	// ListTemplateSourcesWithResponse List template source health
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/admin/templates/sources (the `ListTemplateSources` operationId).
 	ListTemplateSourcesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListTemplateSourcesResponse, error)
 
-	// SyncTemplatesWithResponse Sync trusted template sources independently (platform engineer)
+	// SyncTemplatesWithResponse Sync trusted template sources
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -23431,7 +26260,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/agent-channels (the `ListAgentChannels` operationId).
-	ListAgentChannelsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListAgentChannelsResponse, error)
+	ListAgentChannelsWithResponse(ctx context.Context, org string, params *ListAgentChannelsParams, reqEditors ...RequestEditorFn) (*ListAgentChannelsResponse, error)
 
 	// GetApprovalConfigWithResponse Get the org's effective approval policy config
 	//
@@ -23580,70 +26409,35 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/tenants/{org}/bulk/policy:assign (the `BulkAssignPolicy` operationId).
 	BulkAssignPolicyWithResponse(ctx context.Context, org string, body BulkAssignPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*BulkAssignPolicyResponse, error)
 
-	// ListCatalogWithResponse List catalog items visible to the tenant (optionally per cluster)
+	// ListCatalogWithResponse List semantically authorized catalog items
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/catalog (the `ListCatalog` operationId).
 	ListCatalogWithResponse(ctx context.Context, org string, params *ListCatalogParams, reqEditors ...RequestEditorFn) (*ListCatalogResponse, error)
 
-	// ListCatalogVisibilityWithResponse List effective catalog visibility for the tenant (platform rule AND org overlay)
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /api/v1/tenants/{org}/catalog-visibility (the `ListCatalogVisibility` operationId).
-	ListCatalogVisibilityWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListCatalogVisibilityResponse, error)
-
-	// SetCatalogOrgVisibilityWithBodyWithResponse Set the org-level visibility overlay for one catalog item (org admin)
-	//
-	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{item} (the `SetCatalogOrgVisibility` operationId).
-	SetCatalogOrgVisibilityWithBodyWithResponse(ctx context.Context, org string, item string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetCatalogOrgVisibilityResponse, error)
-
-	// SetCatalogOrgVisibilityWithResponse Set the org-level visibility overlay for one catalog item (org admin)
-	//
-	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{item} (the `SetCatalogOrgVisibility` operationId).
-	SetCatalogOrgVisibilityWithResponse(ctx context.Context, org string, item string, body SetCatalogOrgVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*SetCatalogOrgVisibilityResponse, error)
-
-	// SetSourceCatalogOrgVisibilityWithBodyWithResponse Set org visibility for a source-qualified item
-	//
-	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{source}/{name} (the `SetSourceCatalogOrgVisibility` operationId).
-	SetSourceCatalogOrgVisibilityWithBodyWithResponse(ctx context.Context, org string, source string, name string, params *SetSourceCatalogOrgVisibilityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetSourceCatalogOrgVisibilityResponse, error)
-
-	// SetSourceCatalogOrgVisibilityWithResponse Set org visibility for a source-qualified item
-	//
-	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{source}/{name} (the `SetSourceCatalogOrgVisibility` operationId).
-	SetSourceCatalogOrgVisibilityWithResponse(ctx context.Context, org string, source string, name string, params *SetSourceCatalogOrgVisibilityParams, body SetSourceCatalogOrgVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*SetSourceCatalogOrgVisibilityResponse, error)
-
-	// GetCatalogItemWithResponse Get a catalog item with schema, UI hints, and versions
+	// GetCatalogItemWithResponse Get a semantically authorized catalog item
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/catalog/{item} (the `GetCatalogItem` operationId).
 	GetCatalogItemWithResponse(ctx context.Context, org string, item string, params *GetCatalogItemParams, reqEditors ...RequestEditorFn) (*GetCatalogItemResponse, error)
 
-	// UnpinCatalogVersionWithResponse Remove the tenant's version pin
+	// UnpinCatalogVersionWithResponse Remove an authorized catalog version pin
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /api/v1/tenants/{org}/catalog/{item}/pin (the `UnpinCatalogVersion` operationId).
 	UnpinCatalogVersionWithResponse(ctx context.Context, org string, item string, params *UnpinCatalogVersionParams, reqEditors ...RequestEditorFn) (*UnpinCatalogVersionResponse, error)
 
-	// PinCatalogVersionWithBodyWithResponse Pin the tenant to a catalog item version
+	// PinCatalogVersionWithBodyWithResponse Pin an authorized catalog item version
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /api/v1/tenants/{org}/catalog/{item}/pin (the `PinCatalogVersion` operationId).
 	PinCatalogVersionWithBodyWithResponse(ctx context.Context, org string, item string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PinCatalogVersionResponse, error)
 
-	// PinCatalogVersionWithResponse Pin the tenant to a catalog item version
+	// PinCatalogVersionWithResponse Pin an authorized catalog item version
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -23683,7 +26477,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/cloud-accounts (the `ListCloudAccounts` operationId).
-	ListCloudAccountsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListCloudAccountsResponse, error)
+	ListCloudAccountsWithResponse(ctx context.Context, org string, params *ListCloudAccountsParams, reqEditors ...RequestEditorFn) (*ListCloudAccountsResponse, error)
 
 	// RegisterCloudAccountWithBodyWithResponse Register a cloud account (role ARN + external ID, never keys)
 	//
@@ -23732,7 +26526,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/cluster-sets (the `ListClusterSets` operationId).
-	ListClusterSetsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListClusterSetsResponse, error)
+	ListClusterSetsWithResponse(ctx context.Context, org string, params *ListClusterSetsParams, reqEditors ...RequestEditorFn) (*ListClusterSetsResponse, error)
 
 	// CreateClusterSetWithBodyWithResponse Create a cluster set
 	//
@@ -23781,14 +26575,14 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/cluster-sets/{id}/members (the `ListClusterSetMembers` operationId).
-	ListClusterSetMembersWithResponse(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*ListClusterSetMembersResponse, error)
+	ListClusterSetMembersWithResponse(ctx context.Context, org string, id string, params *ListClusterSetMembersParams, reqEditors ...RequestEditorFn) (*ListClusterSetMembersResponse, error)
 
 	// ListClustersWithResponse List clusters of a tenant with connection health
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/clusters (the `ListClusters` operationId).
-	ListClustersWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListClustersResponse, error)
+	ListClustersWithResponse(ctx context.Context, org string, params *ListClustersParams, reqEditors ...RequestEditorFn) (*ListClustersResponse, error)
 
 	// CreateClusterWithBodyWithResponse Register a new cluster record
 	//
@@ -23809,7 +26603,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/clusters/{cluster}/addons (the `ListClusterAddons` operationId).
-	ListClusterAddonsWithResponse(ctx context.Context, org string, cluster string, reqEditors ...RequestEditorFn) (*ListClusterAddonsResponse, error)
+	ListClusterAddonsWithResponse(ctx context.Context, org string, cluster string, params *ListClusterAddonsParams, reqEditors ...RequestEditorFn) (*ListClusterAddonsResponse, error)
 
 	// AdoptAddonWithBodyWithResponse Adopt a (discovered or declared) addon into GitOps management
 	//
@@ -23852,6 +26646,55 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/clusters/{id} (the `GetCluster` operationId).
 	GetClusterWithResponse(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*GetClusterResponse, error)
+
+	// ListClusterAccessGrantsWithResponse Review native ClusterAccessGrants
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/clusters/{id}/access-grants (the `ListClusterAccessGrants` operationId).
+	ListClusterAccessGrantsWithResponse(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*ListClusterAccessGrantsResponse, error)
+
+	// DeactivateClusterAccessGrantWithBodyWithResponse Deactivate a ClusterAccessGrant
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `DeactivateClusterAccessGrant` operationId).
+	DeactivateClusterAccessGrantWithBodyWithResponse(ctx context.Context, org string, id string, grantId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeactivateClusterAccessGrantResponse, error)
+
+	// DeactivateClusterAccessGrantWithResponse Deactivate a ClusterAccessGrant
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `DeactivateClusterAccessGrant` operationId).
+	DeactivateClusterAccessGrantWithResponse(ctx context.Context, org string, id string, grantId string, body DeactivateClusterAccessGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*DeactivateClusterAccessGrantResponse, error)
+
+	// AdjustClusterAccessGrantWithBodyWithResponse Adjust a proposed ClusterAccessGrant
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `AdjustClusterAccessGrant` operationId).
+	AdjustClusterAccessGrantWithBodyWithResponse(ctx context.Context, org string, id string, grantId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdjustClusterAccessGrantResponse, error)
+
+	// AdjustClusterAccessGrantWithResponse Adjust a proposed ClusterAccessGrant
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `AdjustClusterAccessGrant` operationId).
+	AdjustClusterAccessGrantWithResponse(ctx context.Context, org string, id string, grantId string, body AdjustClusterAccessGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*AdjustClusterAccessGrantResponse, error)
+
+	// ConfirmClusterAccessGrantWithBodyWithResponse Confirm a reviewed ClusterAccessGrant
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId}/confirm (the `ConfirmClusterAccessGrant` operationId).
+	ConfirmClusterAccessGrantWithBodyWithResponse(ctx context.Context, org string, id string, grantId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmClusterAccessGrantResponse, error)
+
+	// ConfirmClusterAccessGrantWithResponse Confirm a reviewed ClusterAccessGrant
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId}/confirm (the `ConfirmClusterAccessGrant` operationId).
+	ConfirmClusterAccessGrantWithResponse(ctx context.Context, org string, id string, grantId string, body ConfirmClusterAccessGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*ConfirmClusterAccessGrantResponse, error)
 
 	// GetClusterAccessInfoWithResponse OIDC access info for building a kubelogin kubeconfig (no secrets, no API URL)
 	//
@@ -24054,7 +26897,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/exemptions (the `ListExemptions` operationId).
-	ListExemptionsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListExemptionsResponse, error)
+	ListExemptionsWithResponse(ctx context.Context, org string, params *ListExemptionsParams, reqEditors ...RequestEditorFn) (*ListExemptionsResponse, error)
 
 	// RequestExemptionWithBodyWithResponse Request a time-boxed policy exemption
 	//
@@ -24070,14 +26913,14 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/tenants/{org}/exemptions (the `RequestExemption` operationId).
 	RequestExemptionWithResponse(ctx context.Context, org string, body RequestExemptionJSONRequestBody, reqEditors ...RequestEditorFn) (*RequestExemptionResponse, error)
 
-	// DecideExemptionWithBodyWithResponse Approve or reject a pending exemption (platform_engineer only, v1 gate)
+	// DecideExemptionWithBodyWithResponse Approve or reject a pending exemption
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/exemptions/{id}/decide (the `DecideExemption` operationId).
 	DecideExemptionWithBodyWithResponse(ctx context.Context, org string, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DecideExemptionResponse, error)
 
-	// DecideExemptionWithResponse Approve or reject a pending exemption (platform_engineer only, v1 gate)
+	// DecideExemptionWithResponse Approve or reject a pending exemption
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -24089,7 +26932,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/extensions (the `ListExtensions` operationId).
-	ListExtensionsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListExtensionsResponse, error)
+	ListExtensionsWithResponse(ctx context.Context, org string, params *ListExtensionsParams, reqEditors ...RequestEditorFn) (*ListExtensionsResponse, error)
 
 	// RegisterExtensionWithBodyWithResponse Register a backend extension (pending until handshake verifies)
 	//
@@ -24110,7 +26953,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/extensions/ui (the `ListUiExtensions` operationId).
-	ListUiExtensionsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListUiExtensionsResponse, error)
+	ListUiExtensionsWithResponse(ctx context.Context, org string, params *ListUiExtensionsParams, reqEditors ...RequestEditorFn) (*ListUiExtensionsResponse, error)
 
 	// RegisterUiExtensionWithBodyWithResponse Register or update a UI extension remote
 	//
@@ -24147,28 +26990,28 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/tenants/{org}/extensions/{id} (the `GetExtension` operationId).
 	GetExtensionWithResponse(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*GetExtensionResponse, error)
 
-	// RotateExtensionIdentityWithResponse Rotate the extension's gateway identity secret (returned once; also lazily provisions identity for pre-ADR-0008 rows)
+	// RotateExtensionIdentityWithResponse Rotate the extension's gateway identity secret
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/extensions/{id}/identity/rotate (the `RotateExtensionIdentity` operationId).
 	RotateExtensionIdentityWithResponse(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*RotateExtensionIdentityResponse, error)
 
-	// DeleteExtensionSessionWithResponse Drop the calling user's third-party session (logout/re-auth)
+	// DeleteExtensionSessionWithResponse Drop the calling user's third-party session
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /api/v1/tenants/{org}/extensions/{id}/session (the `DeleteExtensionSession` operationId).
 	DeleteExtensionSessionWithResponse(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*DeleteExtensionSessionResponse, error)
 
-	// PutExtensionSessionWithBodyWithResponse Store bootstrapped third-party session material for the calling user (oidc-sso-session)
+	// PutExtensionSessionWithBodyWithResponse Store bootstrapped third-party session material for the calling user
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/extensions/{id}/session (the `PutExtensionSession` operationId).
 	PutExtensionSessionWithBodyWithResponse(ctx context.Context, org string, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutExtensionSessionResponse, error)
 
-	// PutExtensionSessionWithResponse Store bootstrapped third-party session material for the calling user (oidc-sso-session)
+	// PutExtensionSessionWithResponse Store bootstrapped third-party session material for the calling user
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -24250,7 +27093,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/git-repos (the `ListGitRepos` operationId).
-	ListGitReposWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListGitReposResponse, error)
+	ListGitReposWithResponse(ctx context.Context, org string, params *ListGitReposParams, reqEditors ...RequestEditorFn) (*ListGitReposResponse, error)
 
 	// RegisterGitRepoWithBodyWithResponse Register an existing git repo (validates the GitHub App is installed)
 	//
@@ -24300,6 +27143,223 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/git-repos/{id}/webhook (the `EnsureGitRepoWebhook` operationId).
 	EnsureGitRepoWebhookWithResponse(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*EnsureGitRepoWebhookResponse, error)
+
+	// ApplyIAMWithBodyWithResponse applyIAM
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/apply (the `ApplyIAM` operationId).
+	ApplyIAMWithBodyWithResponse(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ApplyIAMResponse, error)
+
+	// ApplyIAMWithResponse applyIAM
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/apply (the `ApplyIAM` operationId).
+	ApplyIAMWithResponse(ctx context.Context, org string, body ApplyIAMJSONRequestBody, reqEditors ...RequestEditorFn) (*ApplyIAMResponse, error)
+
+	// EffectiveIAMWithResponse effectiveIAM
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/effective (the `EffectiveIAM` operationId).
+	EffectiveIAMWithResponse(ctx context.Context, org string, params *EffectiveIAMParams, reqEditors ...RequestEditorFn) (*EffectiveIAMResponse, error)
+
+	// PlanIAMWithBodyWithResponse planIAM
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/plan (the `PlanIAM` operationId).
+	PlanIAMWithBodyWithResponse(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PlanIAMResponse, error)
+
+	// PlanIAMWithResponse planIAM
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/plan (the `PlanIAM` operationId).
+	PlanIAMWithResponse(ctx context.Context, org string, body PlanIAMJSONRequestBody, reqEditors ...RequestEditorFn) (*PlanIAMResponse, error)
+
+	// ListIAMPoliciesWithResponse listIAMPolicies
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/policies (the `ListIAMPolicies` operationId).
+	ListIAMPoliciesWithResponse(ctx context.Context, org string, params *ListIAMPoliciesParams, reqEditors ...RequestEditorFn) (*ListIAMPoliciesResponse, error)
+
+	// DeleteIAMPolicyWithResponse deleteIAMPolicy
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/tenants/{org}/iam/policies/{name} (the `DeleteIAMPolicy` operationId).
+	DeleteIAMPolicyWithResponse(ctx context.Context, org string, name string, params *DeleteIAMPolicyParams, reqEditors ...RequestEditorFn) (*DeleteIAMPolicyResponse, error)
+
+	// GetIAMPolicyWithResponse getIAMPolicy
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/policies/{name} (the `GetIAMPolicy` operationId).
+	GetIAMPolicyWithResponse(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*GetIAMPolicyResponse, error)
+
+	// CloneIAMPolicyWithBodyWithResponse cloneIAMPolicy
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/policies/{name}/clone (the `CloneIAMPolicy` operationId).
+	CloneIAMPolicyWithBodyWithResponse(ctx context.Context, org string, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CloneIAMPolicyResponse, error)
+
+	// CloneIAMPolicyWithResponse cloneIAMPolicy
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/policies/{name}/clone (the `CloneIAMPolicy` operationId).
+	CloneIAMPolicyWithResponse(ctx context.Context, org string, name string, body CloneIAMPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*CloneIAMPolicyResponse, error)
+
+	// ListIAMPolicyVersionsWithResponse listIAMPolicyVersions
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/policies/{name}/versions (the `ListIAMPolicyVersions` operationId).
+	ListIAMPolicyVersionsWithResponse(ctx context.Context, org string, name string, params *ListIAMPolicyVersionsParams, reqEditors ...RequestEditorFn) (*ListIAMPolicyVersionsResponse, error)
+
+	// GetIAMPolicyVersionWithResponse getIAMPolicyVersion
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/policies/{name}/versions/{version} (the `GetIAMPolicyVersion` operationId).
+	GetIAMPolicyVersionWithResponse(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*GetIAMPolicyVersionResponse, error)
+
+	// GetIAMReconciliationWithResponse getIAMReconciliation
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/reconciliation (the `GetIAMReconciliation` operationId).
+	GetIAMReconciliationWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*GetIAMReconciliationResponse, error)
+
+	// ListIAMResourcePoliciesWithResponse listIAMResourcePolicies
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies (the `ListIAMResourcePolicies` operationId).
+	ListIAMResourcePoliciesWithResponse(ctx context.Context, org string, params *ListIAMResourcePoliciesParams, reqEditors ...RequestEditorFn) (*ListIAMResourcePoliciesResponse, error)
+
+	// DeleteIAMResourcePolicyWithResponse deleteIAMResourcePolicy
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/tenants/{org}/iam/resource-policies/{name} (the `DeleteIAMResourcePolicy` operationId).
+	DeleteIAMResourcePolicyWithResponse(ctx context.Context, org string, name string, params *DeleteIAMResourcePolicyParams, reqEditors ...RequestEditorFn) (*DeleteIAMResourcePolicyResponse, error)
+
+	// GetIAMResourcePolicyWithResponse getIAMResourcePolicy
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies/{name} (the `GetIAMResourcePolicy` operationId).
+	GetIAMResourcePolicyWithResponse(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*GetIAMResourcePolicyResponse, error)
+
+	// ListIAMResourcePolicyVersionsWithResponse listIAMResourcePolicyVersions
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies/{name}/versions (the `ListIAMResourcePolicyVersions` operationId).
+	ListIAMResourcePolicyVersionsWithResponse(ctx context.Context, org string, name string, params *ListIAMResourcePolicyVersionsParams, reqEditors ...RequestEditorFn) (*ListIAMResourcePolicyVersionsResponse, error)
+
+	// GetIAMResourcePolicyVersionWithResponse getIAMResourcePolicyVersion
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies/{name}/versions/{version} (the `GetIAMResourcePolicyVersion` operationId).
+	GetIAMResourcePolicyVersionWithResponse(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*GetIAMResourcePolicyVersionResponse, error)
+
+	// ListIAMRoleBindingsWithResponse listIAMRoleBindings
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings (the `ListIAMRoleBindings` operationId).
+	ListIAMRoleBindingsWithResponse(ctx context.Context, org string, params *ListIAMRoleBindingsParams, reqEditors ...RequestEditorFn) (*ListIAMRoleBindingsResponse, error)
+
+	// GetIAMRoleBindingWithResponse getIAMRoleBinding
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings/{name} (the `GetIAMRoleBinding` operationId).
+	GetIAMRoleBindingWithResponse(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*GetIAMRoleBindingResponse, error)
+
+	// ListIAMRoleBindingVersionsWithResponse listIAMRoleBindingVersions
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings/{name}/versions (the `ListIAMRoleBindingVersions` operationId).
+	ListIAMRoleBindingVersionsWithResponse(ctx context.Context, org string, name string, params *ListIAMRoleBindingVersionsParams, reqEditors ...RequestEditorFn) (*ListIAMRoleBindingVersionsResponse, error)
+
+	// GetIAMRoleBindingVersionWithResponse getIAMRoleBindingVersion
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings/{name}/versions/{version} (the `GetIAMRoleBindingVersion` operationId).
+	GetIAMRoleBindingVersionWithResponse(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*GetIAMRoleBindingVersionResponse, error)
+
+	// ListIAMRolesWithResponse listIAMRoles
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/roles (the `ListIAMRoles` operationId).
+	ListIAMRolesWithResponse(ctx context.Context, org string, params *ListIAMRolesParams, reqEditors ...RequestEditorFn) (*ListIAMRolesResponse, error)
+
+	// DeleteIAMRoleWithResponse deleteIAMRole
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /api/v1/tenants/{org}/iam/roles/{name} (the `DeleteIAMRole` operationId).
+	DeleteIAMRoleWithResponse(ctx context.Context, org string, name string, params *DeleteIAMRoleParams, reqEditors ...RequestEditorFn) (*DeleteIAMRoleResponse, error)
+
+	// GetIAMRoleWithResponse getIAMRole
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/roles/{name} (the `GetIAMRole` operationId).
+	GetIAMRoleWithResponse(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*GetIAMRoleResponse, error)
+
+	// CloneIAMRoleWithBodyWithResponse cloneIAMRole
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/roles/{name}/clone (the `CloneIAMRole` operationId).
+	CloneIAMRoleWithBodyWithResponse(ctx context.Context, org string, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CloneIAMRoleResponse, error)
+
+	// CloneIAMRoleWithResponse cloneIAMRole
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/roles/{name}/clone (the `CloneIAMRole` operationId).
+	CloneIAMRoleWithResponse(ctx context.Context, org string, name string, body CloneIAMRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*CloneIAMRoleResponse, error)
+
+	// ListIAMRoleVersionsWithResponse listIAMRoleVersions
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/roles/{name}/versions (the `ListIAMRoleVersions` operationId).
+	ListIAMRoleVersionsWithResponse(ctx context.Context, org string, name string, params *ListIAMRoleVersionsParams, reqEditors ...RequestEditorFn) (*ListIAMRoleVersionsResponse, error)
+
+	// GetIAMRoleVersionWithResponse getIAMRoleVersion
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{org}/iam/roles/{name}/versions/{version} (the `GetIAMRoleVersion` operationId).
+	GetIAMRoleVersionWithResponse(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*GetIAMRoleVersionResponse, error)
+
+	// SimulateIAMWithBodyWithResponse simulateIAM
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/simulate (the `SimulateIAM` operationId).
+	SimulateIAMWithBodyWithResponse(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SimulateIAMResponse, error)
+
+	// SimulateIAMWithResponse simulateIAM
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/tenants/{org}/iam/simulate (the `SimulateIAM` operationId).
+	SimulateIAMWithResponse(ctx context.Context, org string, body SimulateIAMJSONRequestBody, reqEditors ...RequestEditorFn) (*SimulateIAMResponse, error)
 
 	// ListIdentityClientsWithResponse List OIDC clients of a tenant (org admin only)
 	//
@@ -24630,7 +27690,7 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/tenants/{org}/instances/{id}/verification/runs/{runId}/retry (the `RetryInstanceVerificationRun` operationId).
 	RetryInstanceVerificationRunWithResponse(ctx context.Context, org string, id string, runId string, reqEditors ...RequestEditorFn) (*RetryInstanceVerificationRunResponse, error)
 
-	// ListOrgMembersWithResponse Org-wide member view (highest role + teams)
+	// ListOrgMembersWithResponse Pure organization membership and teams
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -24644,26 +27704,26 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with DELETE /api/v1/tenants/{org}/members/{subject} (the `RemoveOrgMember` operationId).
 	RemoveOrgMemberWithResponse(ctx context.Context, org string, subject string, reqEditors ...RequestEditorFn) (*RemoveOrgMemberResponse, error)
 
-	// SetMemberRoleWithBodyWithResponse Set a user's org role (org admin only)
+	// InviteOrganizationMemberWithBodyWithResponse Invite an organization member and optionally add teams
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `SetMemberRole` operationId).
-	SetMemberRoleWithBodyWithResponse(ctx context.Context, org string, subject string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetMemberRoleResponse, error)
+	// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `InviteOrganizationMember` operationId).
+	InviteOrganizationMemberWithBodyWithResponse(ctx context.Context, org string, subject string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*InviteOrganizationMemberResponse, error)
 
-	// SetMemberRoleWithResponse Set a user's org role (org admin only)
+	// InviteOrganizationMemberWithResponse Invite an organization member and optionally add teams
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `SetMemberRole` operationId).
-	SetMemberRoleWithResponse(ctx context.Context, org string, subject string, body SetMemberRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*SetMemberRoleResponse, error)
+	// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `InviteOrganizationMember` operationId).
+	InviteOrganizationMemberWithResponse(ctx context.Context, org string, subject string, body InviteOrganizationMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*InviteOrganizationMemberResponse, error)
 
 	// ListNotificationEndpointsWithResponse List notification endpoints
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/notification-endpoints (the `ListNotificationEndpoints` operationId).
-	ListNotificationEndpointsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListNotificationEndpointsResponse, error)
+	ListNotificationEndpointsWithResponse(ctx context.Context, org string, params *ListNotificationEndpointsParams, reqEditors ...RequestEditorFn) (*ListNotificationEndpointsResponse, error)
 
 	// CreateNotificationEndpointWithBodyWithResponse Create a notification endpoint (slack|webhook)
 	//
@@ -24714,13 +27774,6 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/tenants/{org}/notification-endpoints/{id}/test (the `TestNotificationEndpoint` operationId).
 	TestNotificationEndpointWithResponse(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*TestNotificationEndpointResponse, error)
 
-	// GetPermissionCatalogWithResponse Static permission catalog for the role editor
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /api/v1/tenants/{org}/permissions/catalog (the `GetPermissionCatalog` operationId).
-	GetPermissionCatalogWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*GetPermissionCatalogResponse, error)
-
 	// ListPlatformResourcesWithResponse List tenant platform resources (keycloak realm/client, dns zone, namespace)
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -24747,7 +27800,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/policies (the `ListPolicies` operationId).
-	ListPoliciesWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListPoliciesResponse, error)
+	ListPoliciesWithResponse(ctx context.Context, org string, params *ListPoliciesParams, reqEditors ...RequestEditorFn) (*ListPoliciesResponse, error)
 
 	// CreatePolicyWithBodyWithResponse Create a policy (rego, target request|render)
 	//
@@ -24791,14 +27844,14 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/tenants/{org}/policies/{id} (the `GetPolicy` operationId).
 	GetPolicyWithResponse(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*GetPolicyResponse, error)
 
-	// UpdatePolicyWithBodyWithResponse Update a policy (bumps version; exemptions bind the stable ID, so renames/edits keep them valid)
+	// UpdatePolicyWithBodyWithResponse Update a policy
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /api/v1/tenants/{org}/policies/{id} (the `UpdatePolicy` operationId).
 	UpdatePolicyWithBodyWithResponse(ctx context.Context, org string, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdatePolicyResponse, error)
 
-	// UpdatePolicyWithResponse Update a policy (bumps version; exemptions bind the stable ID, so renames/edits keep them valid)
+	// UpdatePolicyWithResponse Update a policy
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -24810,7 +27863,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/policy-packs (the `ListPolicyPacks` operationId).
-	ListPolicyPacksWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListPolicyPacksResponse, error)
+	ListPolicyPacksWithResponse(ctx context.Context, org string, params *ListPolicyPacksParams, reqEditors ...RequestEditorFn) (*ListPolicyPacksResponse, error)
 
 	// CreatePolicyPackWithBodyWithResponse Create a policy pack (kyverno|cel-vap)
 	//
@@ -24826,7 +27879,7 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/tenants/{org}/policy-packs (the `CreatePolicyPack` operationId).
 	CreatePolicyPackWithResponse(ctx context.Context, org string, body CreatePolicyPackJSONRequestBody, reqEditors ...RequestEditorFn) (*CreatePolicyPackResponse, error)
 
-	// DeletePolicyPackWithResponse Delete a policy pack (409 while assigned unless force=true)
+	// DeletePolicyPackWithResponse Delete a policy pack
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -24859,7 +27912,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/policy-packs/{id}/assignments (the `ListPolicyPackAssignments` operationId).
-	ListPolicyPackAssignmentsWithResponse(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*ListPolicyPackAssignmentsResponse, error)
+	ListPolicyPackAssignmentsWithResponse(ctx context.Context, org string, id string, params *ListPolicyPackAssignmentsParams, reqEditors ...RequestEditorFn) (*ListPolicyPackAssignmentsResponse, error)
 
 	// UnassignPolicyPackWithResponse Remove a policy pack assignment
 	//
@@ -24867,27 +27920,6 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with DELETE /api/v1/tenants/{org}/policy-packs/{id}/assignments/{assignmentId} (the `UnassignPolicyPack` operationId).
 	UnassignPolicyPackWithResponse(ctx context.Context, org string, id string, assignmentId string, reqEditors ...RequestEditorFn) (*UnassignPolicyPackResponse, error)
-
-	// GetRBACMatrixWithResponse RBAC matrix: tenant Keycloak groups × cluster roles with current mappings
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /api/v1/tenants/{org}/rbac (the `GetRBACMatrix` operationId).
-	GetRBACMatrixWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*GetRBACMatrixResponse, error)
-
-	// PutRBACMappingsWithBodyWithResponse Declarative bulk set of team→role mappings, applied atomically (tenant.rbac.manage)
-	//
-	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/rbac/mappings (the `PutRBACMappings` operationId).
-	PutRBACMappingsWithBodyWithResponse(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutRBACMappingsResponse, error)
-
-	// PutRBACMappingsWithResponse Declarative bulk set of team→role mappings, applied atomically (tenant.rbac.manage)
-	//
-	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/rbac/mappings (the `PutRBACMappings` operationId).
-	PutRBACMappingsWithResponse(ctx context.Context, org string, body PutRBACMappingsJSONRequestBody, reqEditors ...RequestEditorFn) (*PutRBACMappingsResponse, error)
 
 	// ListResourceTargetProvidersWithResponse List resource target provider config and UI schemas
 	//
@@ -24945,82 +27977,12 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /api/v1/tenants/{org}/resource-targets/{id} (the `UpdateResourceTarget` operationId).
 	UpdateResourceTargetWithResponse(ctx context.Context, org string, id string, body UpdateResourceTargetJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateResourceTargetResponse, error)
 
-	// RevokeResourceTargetGrantWithResponse Revoke a team's target grant
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with DELETE /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId} (the `RevokeResourceTargetGrant` operationId).
-	RevokeResourceTargetGrantWithResponse(ctx context.Context, org string, id string, teamId string, reqEditors ...RequestEditorFn) (*RevokeResourceTargetGrantResponse, error)
-
-	// SetResourceTargetGrantWithBodyWithResponse Set a team's view, use, or provision grant
-	//
-	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId} (the `SetResourceTargetGrant` operationId).
-	SetResourceTargetGrantWithBodyWithResponse(ctx context.Context, org string, id string, teamId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetResourceTargetGrantResponse, error)
-
-	// SetResourceTargetGrantWithResponse Set a team's view, use, or provision grant
-	//
-	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PUT /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId} (the `SetResourceTargetGrant` operationId).
-	SetResourceTargetGrantWithResponse(ctx context.Context, org string, id string, teamId string, body SetResourceTargetGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*SetResourceTargetGrantResponse, error)
-
-	// ListRolesWithResponse List org roles (built-in and custom)
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /api/v1/tenants/{org}/roles (the `ListRoles` operationId).
-	ListRolesWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListRolesResponse, error)
-
-	// CreateRoleWithBodyWithResponse Create a custom org role (tenant.rbac.manage)
-	//
-	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /api/v1/tenants/{org}/roles (the `CreateRole` operationId).
-	CreateRoleWithBodyWithResponse(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateRoleResponse, error)
-
-	// CreateRoleWithResponse Create a custom org role (tenant.rbac.manage)
-	//
-	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with POST /api/v1/tenants/{org}/roles (the `CreateRole` operationId).
-	CreateRoleWithResponse(ctx context.Context, org string, body CreateRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateRoleResponse, error)
-
-	// DeleteRoleWithResponse Delete a custom role (tenant.rbac.manage; built-ins are never deletable)
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with DELETE /api/v1/tenants/{org}/roles/{role} (the `DeleteRole` operationId).
-	DeleteRoleWithResponse(ctx context.Context, org string, role string, reqEditors ...RequestEditorFn) (*DeleteRoleResponse, error)
-
-	// GetRoleWithResponse Get one org role by name or ID
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /api/v1/tenants/{org}/roles/{role} (the `GetRole` operationId).
-	GetRoleWithResponse(ctx context.Context, org string, role string, reqEditors ...RequestEditorFn) (*GetRoleResponse, error)
-
-	// UpdateRoleWithBodyWithResponse Edit a role (tenant.rbac.manage; built-in names are immutable; the tenant.admin guardrail applies)
-	//
-	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PATCH /api/v1/tenants/{org}/roles/{role} (the `UpdateRole` operationId).
-	UpdateRoleWithBodyWithResponse(ctx context.Context, org string, role string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateRoleResponse, error)
-
-	// UpdateRoleWithResponse Edit a role (tenant.rbac.manage; built-in names are immutable; the tenant.admin guardrail applies)
-	//
-	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with PATCH /api/v1/tenants/{org}/roles/{role} (the `UpdateRole` operationId).
-	UpdateRoleWithResponse(ctx context.Context, org string, role string, body UpdateRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateRoleResponse, error)
-
 	// ListRolloutsWithResponse List rollouts
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/rollouts (the `ListRollouts` operationId).
-	ListRolloutsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListRolloutsResponse, error)
+	ListRolloutsWithResponse(ctx context.Context, org string, params *ListRolloutsParams, reqEditors ...RequestEditorFn) (*ListRolloutsResponse, error)
 
 	// CreateRolloutWithBodyWithResponse Create a staged fleet rollout
 	//
@@ -25085,21 +28047,21 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/tenants/{org}/rollouts/{id}/targets (the `ListRolloutTargets` operationId).
 	ListRolloutTargetsWithResponse(ctx context.Context, org string, id string, params *ListRolloutTargetsParams, reqEditors ...RequestEditorFn) (*ListRolloutTargetsResponse, error)
 
-	// GetScaffoldRunWithResponse Get a scaffold run with per-phase step states and outputs (UI polls this)
+	// GetScaffoldRunWithResponse Get an authorized scaffold run
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/scaffold-runs/{runId} (the `GetScaffoldRun` operationId).
 	GetScaffoldRunWithResponse(ctx context.Context, org string, runId string, reqEditors ...RequestEditorFn) (*GetScaffoldRunResponse, error)
 
-	// CancelScaffoldRunWithResponse Cooperatively cancel a scaffold run (retains already-created outputs)
+	// CancelScaffoldRunWithResponse Cancel an authorized scaffold run
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/scaffold-runs/{runId}/cancel (the `CancelScaffoldRun` operationId).
 	CancelScaffoldRunWithResponse(ctx context.Context, org string, runId string, reqEditors ...RequestEditorFn) (*CancelScaffoldRunResponse, error)
 
-	// RetryScaffoldRunWithResponse Resume a failed scaffold run from its first non-completed step
+	// RetryScaffoldRunWithResponse Retry an authorized failed scaffold run
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -25111,7 +28073,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/secret-stores (the `ListSecretStores` operationId).
-	ListSecretStoresWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListSecretStoresResponse, error)
+	ListSecretStoresWithResponse(ctx context.Context, org string, params *ListSecretStoresParams, reqEditors ...RequestEditorFn) (*ListSecretStoresResponse, error)
 
 	// CreateSecretStoreWithBodyWithResponse Register a secret store
 	//
@@ -25169,14 +28131,14 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/tenants/{org}/teams (the `ListTeams` operationId).
 	ListTeamsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListTeamsResponse, error)
 
-	// CreateTeamWithBodyWithResponse Create a team granting an org role (org admin only)
+	// CreateTeamWithBodyWithResponse Create a pure organization team (org admin only)
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/teams (the `CreateTeam` operationId).
 	CreateTeamWithBodyWithResponse(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateTeamResponse, error)
 
-	// CreateTeamWithResponse Create a team granting an org role (org admin only)
+	// CreateTeamWithResponse Create a pure organization team (org admin only)
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -25232,28 +28194,28 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with DELETE /api/v1/tenants/{org}/teams/{team}/members/{subject} (the `RemoveMember` operationId).
 	RemoveMemberWithResponse(ctx context.Context, org string, team string, subject string, reqEditors ...RequestEditorFn) (*RemoveMemberResponse, error)
 
-	// ListTemplatesWithResponse List software templates visible to the tenant at their effective versions
+	// ListTemplatesWithResponse List semantically authorized software templates
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/templates (the `ListTemplates` operationId).
-	ListTemplatesWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListTemplatesResponse, error)
+	ListTemplatesWithResponse(ctx context.Context, org string, params *ListTemplatesParams, reqEditors ...RequestEditorFn) (*ListTemplatesResponse, error)
 
-	// GetTemplateWithResponse Get a template with its values schema and optional uiSchema
+	// GetTemplateWithResponse Get an authorized software template
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/templates/{name} (the `GetTemplate` operationId).
 	GetTemplateWithResponse(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*GetTemplateResponse, error)
 
-	// CreateScaffoldRunWithBodyWithResponse Create a scaffold run (idempotent: identical resubmits return the existing run)
+	// CreateScaffoldRunWithBodyWithResponse Create a scaffold run from an authorized template
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /api/v1/tenants/{org}/templates/{name}/runs (the `CreateScaffoldRun` operationId).
 	CreateScaffoldRunWithBodyWithResponse(ctx context.Context, org string, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateScaffoldRunResponse, error)
 
-	// CreateScaffoldRunWithResponse Create a scaffold run (idempotent: identical resubmits return the existing run)
+	// CreateScaffoldRunWithResponse Create a scaffold run from an authorized template
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -25342,7 +28304,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/verification-suites (the `ListVerificationSuites` operationId).
-	ListVerificationSuitesWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListVerificationSuitesResponse, error)
+	ListVerificationSuitesWithResponse(ctx context.Context, org string, params *ListVerificationSuitesParams, reqEditors ...RequestEditorFn) (*ListVerificationSuitesResponse, error)
 
 	// CreateVerificationSuiteWithBodyWithResponse Import an exact verified suite release
 	//
@@ -25377,7 +28339,7 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /api/v1/tenants/{org}/zones (the `ListTenantZones` operationId).
-	ListTenantZonesWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListTenantZonesResponse, error)
+	ListTenantZonesWithResponse(ctx context.Context, org string, params *ListTenantZonesParams, reqEditors ...RequestEditorFn) (*ListTenantZonesResponse, error)
 
 	// RequestTenantZoneWithBodyWithResponse Request a new tenant zone (approval-gated by default)
 	//
@@ -25533,144 +28495,6 @@ func (r SyncCatalogResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SyncCatalogResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type SetCatalogVisibilityResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
-	ApplicationproblemJSON401 *ErrorModel
-	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
-	ApplicationproblemJSON403 *ErrorModel
-	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
-	ApplicationproblemJSON404 *ErrorModel
-	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
-	ApplicationproblemJSON422 *ErrorModel
-	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
-	ApplicationproblemJSON500 *ErrorModel
-}
-
-// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
-func (r SetCatalogVisibilityResponse) GetApplicationproblemJSON401() *ErrorModel {
-	return r.ApplicationproblemJSON401
-}
-
-// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
-func (r SetCatalogVisibilityResponse) GetApplicationproblemJSON403() *ErrorModel {
-	return r.ApplicationproblemJSON403
-}
-
-// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
-func (r SetCatalogVisibilityResponse) GetApplicationproblemJSON404() *ErrorModel {
-	return r.ApplicationproblemJSON404
-}
-
-// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
-func (r SetCatalogVisibilityResponse) GetApplicationproblemJSON422() *ErrorModel {
-	return r.ApplicationproblemJSON422
-}
-
-// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
-func (r SetCatalogVisibilityResponse) GetApplicationproblemJSON500() *ErrorModel {
-	return r.ApplicationproblemJSON500
-}
-
-// GetBody returns the raw response body bytes
-func (r SetCatalogVisibilityResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r SetCatalogVisibilityResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r SetCatalogVisibilityResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r SetCatalogVisibilityResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type SetSourceCatalogVisibilityResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
-	ApplicationproblemJSON401 *ErrorModel
-	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
-	ApplicationproblemJSON403 *ErrorModel
-	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
-	ApplicationproblemJSON404 *ErrorModel
-	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
-	ApplicationproblemJSON422 *ErrorModel
-	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
-	ApplicationproblemJSON500 *ErrorModel
-}
-
-// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
-func (r SetSourceCatalogVisibilityResponse) GetApplicationproblemJSON401() *ErrorModel {
-	return r.ApplicationproblemJSON401
-}
-
-// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
-func (r SetSourceCatalogVisibilityResponse) GetApplicationproblemJSON403() *ErrorModel {
-	return r.ApplicationproblemJSON403
-}
-
-// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
-func (r SetSourceCatalogVisibilityResponse) GetApplicationproblemJSON404() *ErrorModel {
-	return r.ApplicationproblemJSON404
-}
-
-// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
-func (r SetSourceCatalogVisibilityResponse) GetApplicationproblemJSON422() *ErrorModel {
-	return r.ApplicationproblemJSON422
-}
-
-// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
-func (r SetSourceCatalogVisibilityResponse) GetApplicationproblemJSON500() *ErrorModel {
-	return r.ApplicationproblemJSON500
-}
-
-// GetBody returns the raw response body bytes
-func (r SetSourceCatalogVisibilityResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r SetSourceCatalogVisibilityResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r SetSourceCatalogVisibilityResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r SetSourceCatalogVisibilityResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -26712,13 +29536,13 @@ type ListAgentChannelsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListChannelsOutputBody
+	JSON200 *SemanticChannelListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListAgentChannelsResponse) GetJSON200() *ListChannelsOutputBody {
+func (r ListAgentChannelsResponse) GetJSON200() *SemanticChannelListOutputBody {
 	return r.JSON200
 }
 
@@ -26856,13 +29680,13 @@ type ListApprovalsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListOutputBody
+	JSON200 *SemanticApprovalListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListApprovalsResponse) GetJSON200() *ListOutputBody {
+func (r ListApprovalsResponse) GetJSON200() *SemanticApprovalListOutputBody {
 	return r.JSON200
 }
 
@@ -27628,13 +30452,13 @@ type ListCatalogResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListCatalogOutputBody
+	JSON200 *SemanticListCatalogOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListCatalogResponse) GetJSON200() *ListCatalogOutputBody {
+func (r ListCatalogResponse) GetJSON200() *SemanticListCatalogOutputBody {
 	return r.JSON200
 }
 
@@ -27666,136 +30490,6 @@ func (r ListCatalogResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ListCatalogResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type ListCatalogVisibilityResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListOrgVisibilityOutputBody
-	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
-	ApplicationproblemJSONDefault *ErrorModel
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListCatalogVisibilityResponse) GetJSON200() *ListOrgVisibilityOutputBody {
-	return r.JSON200
-}
-
-// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
-func (r ListCatalogVisibilityResponse) GetApplicationproblemJSONDefault() *ErrorModel {
-	return r.ApplicationproblemJSONDefault
-}
-
-// GetBody returns the raw response body bytes
-func (r ListCatalogVisibilityResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r ListCatalogVisibilityResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ListCatalogVisibilityResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r ListCatalogVisibilityResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type SetCatalogOrgVisibilityResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
-	ApplicationproblemJSONDefault *ErrorModel
-}
-
-// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
-func (r SetCatalogOrgVisibilityResponse) GetApplicationproblemJSONDefault() *ErrorModel {
-	return r.ApplicationproblemJSONDefault
-}
-
-// GetBody returns the raw response body bytes
-func (r SetCatalogOrgVisibilityResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r SetCatalogOrgVisibilityResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r SetCatalogOrgVisibilityResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r SetCatalogOrgVisibilityResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type SetSourceCatalogOrgVisibilityResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
-	ApplicationproblemJSONDefault *ErrorModel
-}
-
-// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
-func (r SetSourceCatalogOrgVisibilityResponse) GetApplicationproblemJSONDefault() *ErrorModel {
-	return r.ApplicationproblemJSONDefault
-}
-
-// GetBody returns the raw response body bytes
-func (r SetSourceCatalogOrgVisibilityResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r SetSourceCatalogOrgVisibilityResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r SetSourceCatalogOrgVisibilityResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r SetSourceCatalogOrgVisibilityResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -28066,13 +30760,13 @@ type ListCloudAccountsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListAccountsOutputBody
+	JSON200 *SemanticAccountListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListCloudAccountsResponse) GetJSON200() *ListAccountsOutputBody {
+func (r ListCloudAccountsResponse) GetJSON200() *SemanticAccountListOutputBody {
 	return r.JSON200
 }
 
@@ -28354,13 +31048,13 @@ type ListClusterSetsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListClusterSetsOutputBody
+	JSON200 *SemanticSetListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListClusterSetsResponse) GetJSON200() *ListClusterSetsOutputBody {
+func (r ListClusterSetsResponse) GetJSON200() *SemanticSetListOutputBody {
 	return r.JSON200
 }
 
@@ -28622,13 +31316,13 @@ type ListClusterSetMembersResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *MembersOutputBody
+	JSON200 *SemanticMembersOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListClusterSetMembersResponse) GetJSON200() *MembersOutputBody {
+func (r ListClusterSetMembersResponse) GetJSON200() *SemanticMembersOutputBody {
 	return r.JSON200
 }
 
@@ -28670,13 +31364,13 @@ type ListClustersResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListClustersOutputBody
+	JSON200 *SemanticClusterListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListClustersResponse) GetJSON200() *ListClustersOutputBody {
+func (r ListClustersResponse) GetJSON200() *SemanticClusterListOutputBody {
 	return r.JSON200
 }
 
@@ -28766,13 +31460,13 @@ type ListClusterAddonsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListAddonsOutputBody
+	JSON200 *SemanticAddonListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListClusterAddonsResponse) GetJSON200() *ListAddonsOutputBody {
+func (r ListClusterAddonsResponse) GetJSON200() *SemanticAddonListOutputBody {
 	return r.JSON200
 }
 
@@ -28989,6 +31683,198 @@ func (r GetClusterResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetClusterResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListClusterAccessGrantsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ClusterAccessGrantListOutputBody
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListClusterAccessGrantsResponse) GetJSON200() *ClusterAccessGrantListOutputBody {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r ListClusterAccessGrantsResponse) GetApplicationproblemJSONDefault() *ErrorModel {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListClusterAccessGrantsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListClusterAccessGrantsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListClusterAccessGrantsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListClusterAccessGrantsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeactivateClusterAccessGrantResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ClusterAccessGrantOutputBody
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeactivateClusterAccessGrantResponse) GetJSON200() *ClusterAccessGrantOutputBody {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r DeactivateClusterAccessGrantResponse) GetApplicationproblemJSONDefault() *ErrorModel {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DeactivateClusterAccessGrantResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeactivateClusterAccessGrantResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeactivateClusterAccessGrantResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeactivateClusterAccessGrantResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AdjustClusterAccessGrantResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ClusterAccessGrantOutputBody
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AdjustClusterAccessGrantResponse) GetJSON200() *ClusterAccessGrantOutputBody {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r AdjustClusterAccessGrantResponse) GetApplicationproblemJSONDefault() *ErrorModel {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r AdjustClusterAccessGrantResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AdjustClusterAccessGrantResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdjustClusterAccessGrantResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AdjustClusterAccessGrantResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ConfirmClusterAccessGrantResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ClusterAccessGrantOutputBody
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ConfirmClusterAccessGrantResponse) GetJSON200() *ClusterAccessGrantOutputBody {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r ConfirmClusterAccessGrantResponse) GetApplicationproblemJSONDefault() *ErrorModel {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ConfirmClusterAccessGrantResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ConfirmClusterAccessGrantResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ConfirmClusterAccessGrantResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ConfirmClusterAccessGrantResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -29986,13 +32872,13 @@ type ListDriftResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListDriftOutputBody
+	JSON200 *SemanticDriftListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListDriftResponse) GetJSON200() *ListDriftOutputBody {
+func (r ListDriftResponse) GetJSON200() *SemanticDriftListOutputBody {
 	return r.JSON200
 }
 
@@ -30034,13 +32920,13 @@ type ListExemptionsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListExemptionsOutputBody
+	JSON200 *SemanticExemptionListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListExemptionsResponse) GetJSON200() *ListExemptionsOutputBody {
+func (r ListExemptionsResponse) GetJSON200() *SemanticExemptionListOutputBody {
 	return r.JSON200
 }
 
@@ -30178,13 +33064,13 @@ type ListExtensionsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListOutputBody7
+	JSON200 *SemanticExtensionListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListExtensionsResponse) GetJSON200() *ListOutputBody7 {
+func (r ListExtensionsResponse) GetJSON200() *SemanticExtensionListOutputBody {
 	return r.JSON200
 }
 
@@ -30274,13 +33160,13 @@ type ListUiExtensionsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListUiOutputBody
+	JSON200 *SemanticUIListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListUiExtensionsResponse) GetJSON200() *ListUiOutputBody {
+func (r ListUiExtensionsResponse) GetJSON200() *SemanticUIListOutputBody {
 	return r.JSON200
 }
 
@@ -31028,13 +33914,13 @@ type ListGitReposResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListOutputBody3
+	JSON200 *SemanticGitRepoListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListGitReposResponse) GetJSON200() *ListOutputBody3 {
+func (r ListGitReposResponse) GetJSON200() *SemanticGitRepoListOutputBody {
 	return r.JSON200
 }
 
@@ -31306,6 +34192,2346 @@ func (r EnsureGitRepoWebhookResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r EnsureGitRepoWebhookResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ApplyIAMResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMApplyOutcome
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ApplyIAMResponse) GetJSON200() *IAMApplyOutcome {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ApplyIAMResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ApplyIAMResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ApplyIAMResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r ApplyIAMResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r ApplyIAMResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r ApplyIAMResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r ApplyIAMResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ApplyIAMResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ApplyIAMResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ApplyIAMResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ApplyIAMResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type EffectiveIAMResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMEffectivePage
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r EffectiveIAMResponse) GetJSON200() *IAMEffectivePage {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r EffectiveIAMResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r EffectiveIAMResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r EffectiveIAMResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r EffectiveIAMResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r EffectiveIAMResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r EffectiveIAMResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r EffectiveIAMResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r EffectiveIAMResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r EffectiveIAMResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r EffectiveIAMResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r EffectiveIAMResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PlanIAMResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMPlan
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PlanIAMResponse) GetJSON200() *IAMPlan {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PlanIAMResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PlanIAMResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PlanIAMResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PlanIAMResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PlanIAMResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r PlanIAMResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r PlanIAMResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r PlanIAMResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PlanIAMResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PlanIAMResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PlanIAMResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListIAMPoliciesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMPolicyPage
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListIAMPoliciesResponse) GetJSON200() *IAMPolicyPage {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ListIAMPoliciesResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ListIAMPoliciesResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ListIAMPoliciesResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r ListIAMPoliciesResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r ListIAMPoliciesResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r ListIAMPoliciesResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r ListIAMPoliciesResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ListIAMPoliciesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListIAMPoliciesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListIAMPoliciesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListIAMPoliciesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteIAMPolicyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMApplyOutcome
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteIAMPolicyResponse) GetJSON200() *IAMApplyOutcome {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r DeleteIAMPolicyResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r DeleteIAMPolicyResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r DeleteIAMPolicyResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r DeleteIAMPolicyResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r DeleteIAMPolicyResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r DeleteIAMPolicyResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r DeleteIAMPolicyResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteIAMPolicyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteIAMPolicyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteIAMPolicyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteIAMPolicyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetIAMPolicyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMPolicyDetail
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetIAMPolicyResponse) GetJSON200() *IAMPolicyDetail {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r GetIAMPolicyResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetIAMPolicyResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r GetIAMPolicyResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r GetIAMPolicyResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r GetIAMPolicyResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r GetIAMPolicyResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r GetIAMPolicyResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetIAMPolicyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetIAMPolicyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetIAMPolicyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetIAMPolicyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CloneIAMPolicyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMPlan
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CloneIAMPolicyResponse) GetJSON200() *IAMPlan {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r CloneIAMPolicyResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r CloneIAMPolicyResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r CloneIAMPolicyResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r CloneIAMPolicyResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r CloneIAMPolicyResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r CloneIAMPolicyResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r CloneIAMPolicyResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r CloneIAMPolicyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CloneIAMPolicyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CloneIAMPolicyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CloneIAMPolicyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListIAMPolicyVersionsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMVersionPage
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListIAMPolicyVersionsResponse) GetJSON200() *IAMVersionPage {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ListIAMPolicyVersionsResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ListIAMPolicyVersionsResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ListIAMPolicyVersionsResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r ListIAMPolicyVersionsResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r ListIAMPolicyVersionsResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r ListIAMPolicyVersionsResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r ListIAMPolicyVersionsResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ListIAMPolicyVersionsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListIAMPolicyVersionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListIAMPolicyVersionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListIAMPolicyVersionsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetIAMPolicyVersionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMStoredPolicyVersion
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetIAMPolicyVersionResponse) GetJSON200() *IAMStoredPolicyVersion {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r GetIAMPolicyVersionResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetIAMPolicyVersionResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r GetIAMPolicyVersionResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r GetIAMPolicyVersionResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r GetIAMPolicyVersionResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r GetIAMPolicyVersionResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r GetIAMPolicyVersionResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetIAMPolicyVersionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetIAMPolicyVersionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetIAMPolicyVersionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetIAMPolicyVersionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetIAMReconciliationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMProjectionStatus
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetIAMReconciliationResponse) GetJSON200() *IAMProjectionStatus {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r GetIAMReconciliationResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetIAMReconciliationResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r GetIAMReconciliationResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r GetIAMReconciliationResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r GetIAMReconciliationResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r GetIAMReconciliationResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r GetIAMReconciliationResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetIAMReconciliationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetIAMReconciliationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetIAMReconciliationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetIAMReconciliationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListIAMResourcePoliciesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMResourcePolicyPage
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListIAMResourcePoliciesResponse) GetJSON200() *IAMResourcePolicyPage {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ListIAMResourcePoliciesResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ListIAMResourcePoliciesResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ListIAMResourcePoliciesResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r ListIAMResourcePoliciesResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r ListIAMResourcePoliciesResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r ListIAMResourcePoliciesResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r ListIAMResourcePoliciesResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ListIAMResourcePoliciesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListIAMResourcePoliciesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListIAMResourcePoliciesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListIAMResourcePoliciesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteIAMResourcePolicyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMApplyOutcome
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteIAMResourcePolicyResponse) GetJSON200() *IAMApplyOutcome {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r DeleteIAMResourcePolicyResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r DeleteIAMResourcePolicyResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r DeleteIAMResourcePolicyResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r DeleteIAMResourcePolicyResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r DeleteIAMResourcePolicyResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r DeleteIAMResourcePolicyResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r DeleteIAMResourcePolicyResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteIAMResourcePolicyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteIAMResourcePolicyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteIAMResourcePolicyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteIAMResourcePolicyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetIAMResourcePolicyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMResourcePolicyDetail
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetIAMResourcePolicyResponse) GetJSON200() *IAMResourcePolicyDetail {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r GetIAMResourcePolicyResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetIAMResourcePolicyResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r GetIAMResourcePolicyResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r GetIAMResourcePolicyResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r GetIAMResourcePolicyResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r GetIAMResourcePolicyResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r GetIAMResourcePolicyResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetIAMResourcePolicyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetIAMResourcePolicyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetIAMResourcePolicyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetIAMResourcePolicyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListIAMResourcePolicyVersionsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMVersionPage
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListIAMResourcePolicyVersionsResponse) GetJSON200() *IAMVersionPage {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ListIAMResourcePolicyVersionsResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ListIAMResourcePolicyVersionsResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ListIAMResourcePolicyVersionsResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r ListIAMResourcePolicyVersionsResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r ListIAMResourcePolicyVersionsResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r ListIAMResourcePolicyVersionsResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r ListIAMResourcePolicyVersionsResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ListIAMResourcePolicyVersionsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListIAMResourcePolicyVersionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListIAMResourcePolicyVersionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListIAMResourcePolicyVersionsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetIAMResourcePolicyVersionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMStoredResourcePolicyVersion
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetIAMResourcePolicyVersionResponse) GetJSON200() *IAMStoredResourcePolicyVersion {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r GetIAMResourcePolicyVersionResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetIAMResourcePolicyVersionResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r GetIAMResourcePolicyVersionResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r GetIAMResourcePolicyVersionResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r GetIAMResourcePolicyVersionResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r GetIAMResourcePolicyVersionResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r GetIAMResourcePolicyVersionResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetIAMResourcePolicyVersionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetIAMResourcePolicyVersionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetIAMResourcePolicyVersionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetIAMResourcePolicyVersionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListIAMRoleBindingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMRoleBindingPage
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListIAMRoleBindingsResponse) GetJSON200() *IAMRoleBindingPage {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ListIAMRoleBindingsResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ListIAMRoleBindingsResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ListIAMRoleBindingsResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r ListIAMRoleBindingsResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r ListIAMRoleBindingsResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r ListIAMRoleBindingsResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r ListIAMRoleBindingsResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ListIAMRoleBindingsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListIAMRoleBindingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListIAMRoleBindingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListIAMRoleBindingsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetIAMRoleBindingResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMRoleBindingDetail
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetIAMRoleBindingResponse) GetJSON200() *IAMRoleBindingDetail {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r GetIAMRoleBindingResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetIAMRoleBindingResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r GetIAMRoleBindingResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r GetIAMRoleBindingResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r GetIAMRoleBindingResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r GetIAMRoleBindingResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r GetIAMRoleBindingResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetIAMRoleBindingResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetIAMRoleBindingResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetIAMRoleBindingResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetIAMRoleBindingResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListIAMRoleBindingVersionsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMVersionPage
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListIAMRoleBindingVersionsResponse) GetJSON200() *IAMVersionPage {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ListIAMRoleBindingVersionsResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ListIAMRoleBindingVersionsResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ListIAMRoleBindingVersionsResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r ListIAMRoleBindingVersionsResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r ListIAMRoleBindingVersionsResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r ListIAMRoleBindingVersionsResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r ListIAMRoleBindingVersionsResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ListIAMRoleBindingVersionsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListIAMRoleBindingVersionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListIAMRoleBindingVersionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListIAMRoleBindingVersionsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetIAMRoleBindingVersionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMStoredRoleBindingVersion
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetIAMRoleBindingVersionResponse) GetJSON200() *IAMStoredRoleBindingVersion {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r GetIAMRoleBindingVersionResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetIAMRoleBindingVersionResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r GetIAMRoleBindingVersionResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r GetIAMRoleBindingVersionResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r GetIAMRoleBindingVersionResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r GetIAMRoleBindingVersionResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r GetIAMRoleBindingVersionResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetIAMRoleBindingVersionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetIAMRoleBindingVersionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetIAMRoleBindingVersionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetIAMRoleBindingVersionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListIAMRolesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMRolePage
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListIAMRolesResponse) GetJSON200() *IAMRolePage {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ListIAMRolesResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ListIAMRolesResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ListIAMRolesResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r ListIAMRolesResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r ListIAMRolesResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r ListIAMRolesResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r ListIAMRolesResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ListIAMRolesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListIAMRolesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListIAMRolesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListIAMRolesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteIAMRoleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMApplyOutcome
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeleteIAMRoleResponse) GetJSON200() *IAMApplyOutcome {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r DeleteIAMRoleResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r DeleteIAMRoleResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r DeleteIAMRoleResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r DeleteIAMRoleResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r DeleteIAMRoleResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r DeleteIAMRoleResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r DeleteIAMRoleResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteIAMRoleResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteIAMRoleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteIAMRoleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteIAMRoleResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetIAMRoleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMRoleDetail
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetIAMRoleResponse) GetJSON200() *IAMRoleDetail {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r GetIAMRoleResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetIAMRoleResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r GetIAMRoleResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r GetIAMRoleResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r GetIAMRoleResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r GetIAMRoleResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r GetIAMRoleResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetIAMRoleResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetIAMRoleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetIAMRoleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetIAMRoleResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CloneIAMRoleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMPlan
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CloneIAMRoleResponse) GetJSON200() *IAMPlan {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r CloneIAMRoleResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r CloneIAMRoleResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r CloneIAMRoleResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r CloneIAMRoleResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r CloneIAMRoleResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r CloneIAMRoleResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r CloneIAMRoleResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r CloneIAMRoleResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CloneIAMRoleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CloneIAMRoleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CloneIAMRoleResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListIAMRoleVersionsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMVersionPage
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListIAMRoleVersionsResponse) GetJSON200() *IAMVersionPage {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ListIAMRoleVersionsResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ListIAMRoleVersionsResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ListIAMRoleVersionsResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r ListIAMRoleVersionsResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r ListIAMRoleVersionsResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r ListIAMRoleVersionsResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r ListIAMRoleVersionsResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ListIAMRoleVersionsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListIAMRoleVersionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListIAMRoleVersionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListIAMRoleVersionsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetIAMRoleVersionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMStoredRoleVersion
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetIAMRoleVersionResponse) GetJSON200() *IAMStoredRoleVersion {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r GetIAMRoleVersionResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetIAMRoleVersionResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r GetIAMRoleVersionResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r GetIAMRoleVersionResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r GetIAMRoleVersionResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r GetIAMRoleVersionResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r GetIAMRoleVersionResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetIAMRoleVersionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetIAMRoleVersionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetIAMRoleVersionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetIAMRoleVersionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SimulateIAMResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *IAMExplanation
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ErrorModel
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ErrorModel
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ErrorModel
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ErrorModel
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ErrorModel
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ErrorModel
+	// ApplicationproblemJSON500 the response for an HTTP 500 `application/problem+json` response
+	ApplicationproblemJSON500 *ErrorModel
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SimulateIAMResponse) GetJSON200() *IAMExplanation {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r SimulateIAMResponse) GetApplicationproblemJSON400() *ErrorModel {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r SimulateIAMResponse) GetApplicationproblemJSON401() *ErrorModel {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r SimulateIAMResponse) GetApplicationproblemJSON403() *ErrorModel {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r SimulateIAMResponse) GetApplicationproblemJSON404() *ErrorModel {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r SimulateIAMResponse) GetApplicationproblemJSON409() *ErrorModel {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r SimulateIAMResponse) GetApplicationproblemJSON422() *ErrorModel {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON500 returns the response for an HTTP 500 `application/problem+json` response
+func (r SimulateIAMResponse) GetApplicationproblemJSON500() *ErrorModel {
+	return r.ApplicationproblemJSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r SimulateIAMResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SimulateIAMResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SimulateIAMResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SimulateIAMResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -32010,13 +37236,13 @@ type ListInstancesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListOutputBody1
+	JSON200 *SemanticListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListInstancesResponse) GetJSON200() *ListOutputBody1 {
+func (r ListInstancesResponse) GetJSON200() *SemanticListOutputBody {
 	return r.JSON200
 }
 
@@ -32778,13 +38004,13 @@ type ListInstanceVerificationRunsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *RunListOutputBody
+	JSON200 *SemanticRunListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListInstanceVerificationRunsResponse) GetJSON200() *RunListOutputBody {
+func (r ListInstanceVerificationRunsResponse) GetJSON200() *SemanticRunListOutputBody {
 	return r.JSON200
 }
 
@@ -33055,7 +38281,7 @@ func (r RemoveOrgMemberResponse) ContentType() string {
 	return ""
 }
 
-type SetMemberRoleResponse struct {
+type InviteOrganizationMemberResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
@@ -33063,17 +38289,17 @@ type SetMemberRoleResponse struct {
 }
 
 // GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
-func (r SetMemberRoleResponse) GetApplicationproblemJSONDefault() *ErrorModel {
+func (r InviteOrganizationMemberResponse) GetApplicationproblemJSONDefault() *ErrorModel {
 	return r.ApplicationproblemJSONDefault
 }
 
 // GetBody returns the raw response body bytes
-func (r SetMemberRoleResponse) GetBody() []byte {
+func (r InviteOrganizationMemberResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r SetMemberRoleResponse) Status() string {
+func (r InviteOrganizationMemberResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -33081,7 +38307,7 @@ func (r SetMemberRoleResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r SetMemberRoleResponse) StatusCode() int {
+func (r InviteOrganizationMemberResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -33089,7 +38315,7 @@ func (r SetMemberRoleResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r SetMemberRoleResponse) ContentType() string {
+func (r InviteOrganizationMemberResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -33100,13 +38326,13 @@ type ListNotificationEndpointsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListOutputBody5
+	JSON200 *SemanticNotificationListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListNotificationEndpointsResponse) GetJSON200() *ListOutputBody5 {
+func (r ListNotificationEndpointsResponse) GetJSON200() *SemanticNotificationListOutputBody {
 	return r.JSON200
 }
 
@@ -33377,65 +38603,17 @@ func (r TestNotificationEndpointResponse) ContentType() string {
 	return ""
 }
 
-type GetPermissionCatalogResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *PermissionCatalogOutputBody
-	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
-	ApplicationproblemJSONDefault *ErrorModel
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetPermissionCatalogResponse) GetJSON200() *PermissionCatalogOutputBody {
-	return r.JSON200
-}
-
-// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
-func (r GetPermissionCatalogResponse) GetApplicationproblemJSONDefault() *ErrorModel {
-	return r.ApplicationproblemJSONDefault
-}
-
-// GetBody returns the raw response body bytes
-func (r GetPermissionCatalogResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetPermissionCatalogResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetPermissionCatalogResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetPermissionCatalogResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type ListPlatformResourcesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListOutputBody2
+	JSON200 *ListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListPlatformResourcesResponse) GetJSON200() *ListOutputBody2 {
+func (r ListPlatformResourcesResponse) GetJSON200() *ListOutputBody {
 	return r.JSON200
 }
 
@@ -33573,13 +38751,13 @@ type ListPoliciesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListPoliciesOutputBody
+	JSON200 *SemanticPolicyListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListPoliciesResponse) GetJSON200() *ListPoliciesOutputBody {
+func (r ListPoliciesResponse) GetJSON200() *SemanticPolicyListOutputBody {
 	return r.JSON200
 }
 
@@ -33854,13 +39032,13 @@ type ListPolicyPacksResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListPacksOutputBody
+	JSON200 *SemanticPackListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListPolicyPacksResponse) GetJSON200() *ListPacksOutputBody {
+func (r ListPolicyPacksResponse) GetJSON200() *SemanticPackListOutputBody {
 	return r.JSON200
 }
 
@@ -34087,13 +39265,13 @@ type ListPolicyPackAssignmentsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListPackAssignmentsOutputBody
+	JSON200 *SemanticAssignmentListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListPolicyPackAssignmentsResponse) GetJSON200() *ListPackAssignmentsOutputBody {
+func (r ListPolicyPackAssignmentsResponse) GetJSON200() *SemanticAssignmentListOutputBody {
 	return r.JSON200
 }
 
@@ -34172,102 +39350,6 @@ func (r UnassignPolicyPackResponse) ContentType() string {
 	return ""
 }
 
-type GetRBACMatrixResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *GetRBACMatrixOutputBody
-	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
-	ApplicationproblemJSONDefault *ErrorModel
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetRBACMatrixResponse) GetJSON200() *GetRBACMatrixOutputBody {
-	return r.JSON200
-}
-
-// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
-func (r GetRBACMatrixResponse) GetApplicationproblemJSONDefault() *ErrorModel {
-	return r.ApplicationproblemJSONDefault
-}
-
-// GetBody returns the raw response body bytes
-func (r GetRBACMatrixResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetRBACMatrixResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetRBACMatrixResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetRBACMatrixResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PutRBACMappingsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *PutRBACMappingsOutputBody
-	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
-	ApplicationproblemJSONDefault *ErrorModel
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r PutRBACMappingsResponse) GetJSON200() *PutRBACMappingsOutputBody {
-	return r.JSON200
-}
-
-// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
-func (r PutRBACMappingsResponse) GetApplicationproblemJSONDefault() *ErrorModel {
-	return r.ApplicationproblemJSONDefault
-}
-
-// GetBody returns the raw response body bytes
-func (r PutRBACMappingsResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PutRBACMappingsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PutRBACMappingsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PutRBACMappingsResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type ListResourceTargetProvidersResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -34320,13 +39402,13 @@ type ListResourceTargetsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListOutputBody4
+	JSON200 *SemanticListOutputBody1
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListResourceTargetsResponse) GetJSON200() *ListOutputBody4 {
+func (r ListResourceTargetsResponse) GetJSON200() *SemanticListOutputBody1 {
 	return r.JSON200
 }
 
@@ -34556,346 +39638,17 @@ func (r UpdateResourceTargetResponse) ContentType() string {
 	return ""
 }
 
-type RevokeResourceTargetGrantResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *DeleteOutputBody
-	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
-	ApplicationproblemJSONDefault *ErrorModel
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r RevokeResourceTargetGrantResponse) GetJSON200() *DeleteOutputBody {
-	return r.JSON200
-}
-
-// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
-func (r RevokeResourceTargetGrantResponse) GetApplicationproblemJSONDefault() *ErrorModel {
-	return r.ApplicationproblemJSONDefault
-}
-
-// GetBody returns the raw response body bytes
-func (r RevokeResourceTargetGrantResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r RevokeResourceTargetGrantResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r RevokeResourceTargetGrantResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r RevokeResourceTargetGrantResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type SetResourceTargetGrantResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *GrantOutputBody
-	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
-	ApplicationproblemJSONDefault *ErrorModel
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r SetResourceTargetGrantResponse) GetJSON200() *GrantOutputBody {
-	return r.JSON200
-}
-
-// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
-func (r SetResourceTargetGrantResponse) GetApplicationproblemJSONDefault() *ErrorModel {
-	return r.ApplicationproblemJSONDefault
-}
-
-// GetBody returns the raw response body bytes
-func (r SetResourceTargetGrantResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r SetResourceTargetGrantResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r SetResourceTargetGrantResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r SetResourceTargetGrantResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type ListRolesResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListRolesOutputBody
-	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
-	ApplicationproblemJSONDefault *ErrorModel
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListRolesResponse) GetJSON200() *ListRolesOutputBody {
-	return r.JSON200
-}
-
-// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
-func (r ListRolesResponse) GetApplicationproblemJSONDefault() *ErrorModel {
-	return r.ApplicationproblemJSONDefault
-}
-
-// GetBody returns the raw response body bytes
-func (r ListRolesResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r ListRolesResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ListRolesResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r ListRolesResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type CreateRoleResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *RoleOutputBody
-	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
-	ApplicationproblemJSONDefault *ErrorModel
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r CreateRoleResponse) GetJSON200() *RoleOutputBody {
-	return r.JSON200
-}
-
-// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
-func (r CreateRoleResponse) GetApplicationproblemJSONDefault() *ErrorModel {
-	return r.ApplicationproblemJSONDefault
-}
-
-// GetBody returns the raw response body bytes
-func (r CreateRoleResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r CreateRoleResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r CreateRoleResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r CreateRoleResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type DeleteRoleResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
-	ApplicationproblemJSONDefault *ErrorModel
-}
-
-// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
-func (r DeleteRoleResponse) GetApplicationproblemJSONDefault() *ErrorModel {
-	return r.ApplicationproblemJSONDefault
-}
-
-// GetBody returns the raw response body bytes
-func (r DeleteRoleResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r DeleteRoleResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r DeleteRoleResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteRoleResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type GetRoleResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *RoleOutputBody
-	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
-	ApplicationproblemJSONDefault *ErrorModel
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetRoleResponse) GetJSON200() *RoleOutputBody {
-	return r.JSON200
-}
-
-// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
-func (r GetRoleResponse) GetApplicationproblemJSONDefault() *ErrorModel {
-	return r.ApplicationproblemJSONDefault
-}
-
-// GetBody returns the raw response body bytes
-func (r GetRoleResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r GetRoleResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r GetRoleResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetRoleResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type UpdateRoleResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *RoleOutputBody
-	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
-	ApplicationproblemJSONDefault *ErrorModel
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r UpdateRoleResponse) GetJSON200() *RoleOutputBody {
-	return r.JSON200
-}
-
-// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
-func (r UpdateRoleResponse) GetApplicationproblemJSONDefault() *ErrorModel {
-	return r.ApplicationproblemJSONDefault
-}
-
-// GetBody returns the raw response body bytes
-func (r UpdateRoleResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r UpdateRoleResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r UpdateRoleResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r UpdateRoleResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
 type ListRolloutsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListRolloutsOutputBody
+	JSON200 *SemanticRolloutListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListRolloutsResponse) GetJSON200() *ListRolloutsOutputBody {
+func (r ListRolloutsResponse) GetJSON200() *SemanticRolloutListOutputBody {
 	return r.JSON200
 }
 
@@ -35225,13 +39978,13 @@ type ListRolloutTargetsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *TargetsOutputBody
+	JSON200 *SemanticTargetsOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListRolloutTargetsResponse) GetJSON200() *TargetsOutputBody {
+func (r ListRolloutTargetsResponse) GetJSON200() *SemanticTargetsOutputBody {
 	return r.JSON200
 }
 
@@ -35410,13 +40163,13 @@ type ListSecretStoresResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListOutputBody6
+	JSON200 *SemanticSecretStoreListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListSecretStoresResponse) GetJSON200() *ListOutputBody6 {
+func (r ListSecretStoresResponse) GetJSON200() *SemanticSecretStoreListOutputBody {
 	return r.JSON200
 }
 
@@ -36006,13 +40759,13 @@ type ListTemplatesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListTemplatesOutputBody
+	JSON200 *SemanticListTemplatesOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListTemplatesResponse) GetJSON200() *ListTemplatesOutputBody {
+func (r ListTemplatesResponse) GetJSON200() *SemanticListTemplatesOutputBody {
 	return r.JSON200
 }
 
@@ -36486,13 +41239,13 @@ type ListVerificationSuitesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *SuiteListOutputBody
+	JSON200 *SemanticSuiteListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListVerificationSuitesResponse) GetJSON200() *SuiteListOutputBody {
+func (r ListVerificationSuitesResponse) GetJSON200() *SemanticSuiteListOutputBody {
 	return r.JSON200
 }
 
@@ -36630,13 +41383,13 @@ type ListTenantZonesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *ListZonesOutputBody
+	JSON200 *SemanticZoneListOutputBody
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *ErrorModel
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListTenantZonesResponse) GetJSON200() *ListZonesOutputBody {
+func (r ListTenantZonesResponse) GetJSON200() *SemanticZoneListOutputBody {
 	return r.JSON200
 }
 
@@ -36996,7 +41749,7 @@ func (r GetReadyResponse) ContentType() string {
 	return ""
 }
 
-// ListCatalogSourcesWithResponse List catalog source health and last-good snapshots (platform engineer)
+// ListCatalogSourcesWithResponse List catalog source health
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -37009,7 +41762,7 @@ func (c *ClientWithResponses) ListCatalogSourcesWithResponse(ctx context.Context
 	return ParseListCatalogSourcesResponse(rsp)
 }
 
-// SyncCatalogWithResponse Sync trusted catalog sources independently (platform engineer)
+// SyncCatalogWithResponse Sync trusted catalog sources
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -37022,59 +41775,7 @@ func (c *ClientWithResponses) SyncCatalogWithResponse(ctx context.Context, reqEd
 	return ParseSyncCatalogResponse(rsp)
 }
 
-// SetCatalogVisibilityWithBodyWithResponse Set per-tenant/cluster visibility rules (platform engineer)
-//
-// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PUT /api/v1/admin/catalog/{item}/visibility (the `SetCatalogVisibility` operationId).
-func (c *ClientWithResponses) SetCatalogVisibilityWithBodyWithResponse(ctx context.Context, item string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetCatalogVisibilityResponse, error) {
-	rsp, err := c.SetCatalogVisibilityWithBody(ctx, item, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseSetCatalogVisibilityResponse(rsp)
-}
-
-// SetCatalogVisibilityWithResponse Set per-tenant/cluster visibility rules (platform engineer)
-//
-// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PUT /api/v1/admin/catalog/{item}/visibility (the `SetCatalogVisibility` operationId).
-func (c *ClientWithResponses) SetCatalogVisibilityWithResponse(ctx context.Context, item string, body SetCatalogVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*SetCatalogVisibilityResponse, error) {
-	rsp, err := c.SetCatalogVisibility(ctx, item, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseSetCatalogVisibilityResponse(rsp)
-}
-
-// SetSourceCatalogVisibilityWithBodyWithResponse Set visibility for a source-qualified item (platform engineer)
-//
-// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PUT /api/v1/admin/catalog/{source}/{name}/visibility (the `SetSourceCatalogVisibility` operationId).
-func (c *ClientWithResponses) SetSourceCatalogVisibilityWithBodyWithResponse(ctx context.Context, source string, name string, params *SetSourceCatalogVisibilityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetSourceCatalogVisibilityResponse, error) {
-	rsp, err := c.SetSourceCatalogVisibilityWithBody(ctx, source, name, params, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseSetSourceCatalogVisibilityResponse(rsp)
-}
-
-// SetSourceCatalogVisibilityWithResponse Set visibility for a source-qualified item (platform engineer)
-//
-// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PUT /api/v1/admin/catalog/{source}/{name}/visibility (the `SetSourceCatalogVisibility` operationId).
-func (c *ClientWithResponses) SetSourceCatalogVisibilityWithResponse(ctx context.Context, source string, name string, params *SetSourceCatalogVisibilityParams, body SetSourceCatalogVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*SetSourceCatalogVisibilityResponse, error) {
-	rsp, err := c.SetSourceCatalogVisibility(ctx, source, name, params, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseSetSourceCatalogVisibilityResponse(rsp)
-}
-
-// ListTemplateSourcesWithResponse List template source health and last-good snapshots (platform engineer)
+// ListTemplateSourcesWithResponse List template source health
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -37087,7 +41788,7 @@ func (c *ClientWithResponses) ListTemplateSourcesWithResponse(ctx context.Contex
 	return ParseListTemplateSourcesResponse(rsp)
 }
 
-// SyncTemplatesWithResponse Sync trusted template sources independently (platform engineer)
+// SyncTemplatesWithResponse Sync trusted template sources
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -37391,8 +42092,8 @@ func (c *ClientWithResponses) EnableAddonPruneWithResponse(ctx context.Context, 
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/agent-channels (the `ListAgentChannels` operationId).
-func (c *ClientWithResponses) ListAgentChannelsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListAgentChannelsResponse, error) {
-	rsp, err := c.ListAgentChannels(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListAgentChannelsWithResponse(ctx context.Context, org string, params *ListAgentChannelsParams, reqEditors ...RequestEditorFn) (*ListAgentChannelsResponse, error) {
+	rsp, err := c.ListAgentChannels(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -37672,7 +42373,7 @@ func (c *ClientWithResponses) BulkAssignPolicyWithResponse(ctx context.Context, 
 	return ParseBulkAssignPolicyResponse(rsp)
 }
 
-// ListCatalogWithResponse List catalog items visible to the tenant (optionally per cluster)
+// ListCatalogWithResponse List semantically authorized catalog items
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -37685,72 +42386,7 @@ func (c *ClientWithResponses) ListCatalogWithResponse(ctx context.Context, org s
 	return ParseListCatalogResponse(rsp)
 }
 
-// ListCatalogVisibilityWithResponse List effective catalog visibility for the tenant (platform rule AND org overlay)
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /api/v1/tenants/{org}/catalog-visibility (the `ListCatalogVisibility` operationId).
-func (c *ClientWithResponses) ListCatalogVisibilityWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListCatalogVisibilityResponse, error) {
-	rsp, err := c.ListCatalogVisibility(ctx, org, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseListCatalogVisibilityResponse(rsp)
-}
-
-// SetCatalogOrgVisibilityWithBodyWithResponse Set the org-level visibility overlay for one catalog item (org admin)
-//
-// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{item} (the `SetCatalogOrgVisibility` operationId).
-func (c *ClientWithResponses) SetCatalogOrgVisibilityWithBodyWithResponse(ctx context.Context, org string, item string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetCatalogOrgVisibilityResponse, error) {
-	rsp, err := c.SetCatalogOrgVisibilityWithBody(ctx, org, item, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseSetCatalogOrgVisibilityResponse(rsp)
-}
-
-// SetCatalogOrgVisibilityWithResponse Set the org-level visibility overlay for one catalog item (org admin)
-//
-// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{item} (the `SetCatalogOrgVisibility` operationId).
-func (c *ClientWithResponses) SetCatalogOrgVisibilityWithResponse(ctx context.Context, org string, item string, body SetCatalogOrgVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*SetCatalogOrgVisibilityResponse, error) {
-	rsp, err := c.SetCatalogOrgVisibility(ctx, org, item, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseSetCatalogOrgVisibilityResponse(rsp)
-}
-
-// SetSourceCatalogOrgVisibilityWithBodyWithResponse Set org visibility for a source-qualified item
-//
-// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{source}/{name} (the `SetSourceCatalogOrgVisibility` operationId).
-func (c *ClientWithResponses) SetSourceCatalogOrgVisibilityWithBodyWithResponse(ctx context.Context, org string, source string, name string, params *SetSourceCatalogOrgVisibilityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetSourceCatalogOrgVisibilityResponse, error) {
-	rsp, err := c.SetSourceCatalogOrgVisibilityWithBody(ctx, org, source, name, params, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseSetSourceCatalogOrgVisibilityResponse(rsp)
-}
-
-// SetSourceCatalogOrgVisibilityWithResponse Set org visibility for a source-qualified item
-//
-// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PUT /api/v1/tenants/{org}/catalog-visibility/{source}/{name} (the `SetSourceCatalogOrgVisibility` operationId).
-func (c *ClientWithResponses) SetSourceCatalogOrgVisibilityWithResponse(ctx context.Context, org string, source string, name string, params *SetSourceCatalogOrgVisibilityParams, body SetSourceCatalogOrgVisibilityJSONRequestBody, reqEditors ...RequestEditorFn) (*SetSourceCatalogOrgVisibilityResponse, error) {
-	rsp, err := c.SetSourceCatalogOrgVisibility(ctx, org, source, name, params, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseSetSourceCatalogOrgVisibilityResponse(rsp)
-}
-
-// GetCatalogItemWithResponse Get a catalog item with schema, UI hints, and versions
+// GetCatalogItemWithResponse Get a semantically authorized catalog item
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -37763,7 +42399,7 @@ func (c *ClientWithResponses) GetCatalogItemWithResponse(ctx context.Context, or
 	return ParseGetCatalogItemResponse(rsp)
 }
 
-// UnpinCatalogVersionWithResponse Remove the tenant's version pin
+// UnpinCatalogVersionWithResponse Remove an authorized catalog version pin
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -37776,7 +42412,7 @@ func (c *ClientWithResponses) UnpinCatalogVersionWithResponse(ctx context.Contex
 	return ParseUnpinCatalogVersionResponse(rsp)
 }
 
-// PinCatalogVersionWithBodyWithResponse Pin the tenant to a catalog item version
+// PinCatalogVersionWithBodyWithResponse Pin an authorized catalog item version
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -37789,7 +42425,7 @@ func (c *ClientWithResponses) PinCatalogVersionWithBodyWithResponse(ctx context.
 	return ParsePinCatalogVersionResponse(rsp)
 }
 
-// PinCatalogVersionWithResponse Pin the tenant to a catalog item version
+// PinCatalogVersionWithResponse Pin an authorized catalog item version
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -37859,8 +42495,8 @@ func (c *ClientWithResponses) PinSourceCatalogVersionWithResponse(ctx context.Co
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/cloud-accounts (the `ListCloudAccounts` operationId).
-func (c *ClientWithResponses) ListCloudAccountsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListCloudAccountsResponse, error) {
-	rsp, err := c.ListCloudAccounts(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListCloudAccountsWithResponse(ctx context.Context, org string, params *ListCloudAccountsParams, reqEditors ...RequestEditorFn) (*ListCloudAccountsResponse, error) {
+	rsp, err := c.ListCloudAccounts(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -37950,8 +42586,8 @@ func (c *ClientWithResponses) ValidateCloudAccountWithResponse(ctx context.Conte
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/cluster-sets (the `ListClusterSets` operationId).
-func (c *ClientWithResponses) ListClusterSetsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListClusterSetsResponse, error) {
-	rsp, err := c.ListClusterSets(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListClusterSetsWithResponse(ctx context.Context, org string, params *ListClusterSetsParams, reqEditors ...RequestEditorFn) (*ListClusterSetsResponse, error) {
+	rsp, err := c.ListClusterSets(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -38041,8 +42677,8 @@ func (c *ClientWithResponses) SetAgentChannelWithResponse(ctx context.Context, o
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/cluster-sets/{id}/members (the `ListClusterSetMembers` operationId).
-func (c *ClientWithResponses) ListClusterSetMembersWithResponse(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*ListClusterSetMembersResponse, error) {
-	rsp, err := c.ListClusterSetMembers(ctx, org, id, reqEditors...)
+func (c *ClientWithResponses) ListClusterSetMembersWithResponse(ctx context.Context, org string, id string, params *ListClusterSetMembersParams, reqEditors ...RequestEditorFn) (*ListClusterSetMembersResponse, error) {
+	rsp, err := c.ListClusterSetMembers(ctx, org, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -38054,8 +42690,8 @@ func (c *ClientWithResponses) ListClusterSetMembersWithResponse(ctx context.Cont
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/clusters (the `ListClusters` operationId).
-func (c *ClientWithResponses) ListClustersWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListClustersResponse, error) {
-	rsp, err := c.ListClusters(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListClustersWithResponse(ctx context.Context, org string, params *ListClustersParams, reqEditors ...RequestEditorFn) (*ListClustersResponse, error) {
+	rsp, err := c.ListClusters(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -38093,8 +42729,8 @@ func (c *ClientWithResponses) CreateClusterWithResponse(ctx context.Context, org
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/clusters/{cluster}/addons (the `ListClusterAddons` operationId).
-func (c *ClientWithResponses) ListClusterAddonsWithResponse(ctx context.Context, org string, cluster string, reqEditors ...RequestEditorFn) (*ListClusterAddonsResponse, error) {
-	rsp, err := c.ListClusterAddons(ctx, org, cluster, reqEditors...)
+func (c *ClientWithResponses) ListClusterAddonsWithResponse(ctx context.Context, org string, cluster string, params *ListClusterAddonsParams, reqEditors ...RequestEditorFn) (*ListClusterAddonsResponse, error) {
+	rsp, err := c.ListClusterAddons(ctx, org, cluster, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -38177,6 +42813,97 @@ func (c *ClientWithResponses) GetClusterWithResponse(ctx context.Context, org st
 		return nil, err
 	}
 	return ParseGetClusterResponse(rsp)
+}
+
+// ListClusterAccessGrantsWithResponse Review native ClusterAccessGrants
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/clusters/{id}/access-grants (the `ListClusterAccessGrants` operationId).
+func (c *ClientWithResponses) ListClusterAccessGrantsWithResponse(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*ListClusterAccessGrantsResponse, error) {
+	rsp, err := c.ListClusterAccessGrants(ctx, org, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListClusterAccessGrantsResponse(rsp)
+}
+
+// DeactivateClusterAccessGrantWithBodyWithResponse Deactivate a ClusterAccessGrant
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `DeactivateClusterAccessGrant` operationId).
+func (c *ClientWithResponses) DeactivateClusterAccessGrantWithBodyWithResponse(ctx context.Context, org string, id string, grantId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeactivateClusterAccessGrantResponse, error) {
+	rsp, err := c.DeactivateClusterAccessGrantWithBody(ctx, org, id, grantId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeactivateClusterAccessGrantResponse(rsp)
+}
+
+// DeactivateClusterAccessGrantWithResponse Deactivate a ClusterAccessGrant
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `DeactivateClusterAccessGrant` operationId).
+func (c *ClientWithResponses) DeactivateClusterAccessGrantWithResponse(ctx context.Context, org string, id string, grantId string, body DeactivateClusterAccessGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*DeactivateClusterAccessGrantResponse, error) {
+	rsp, err := c.DeactivateClusterAccessGrant(ctx, org, id, grantId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeactivateClusterAccessGrantResponse(rsp)
+}
+
+// AdjustClusterAccessGrantWithBodyWithResponse Adjust a proposed ClusterAccessGrant
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `AdjustClusterAccessGrant` operationId).
+func (c *ClientWithResponses) AdjustClusterAccessGrantWithBodyWithResponse(ctx context.Context, org string, id string, grantId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdjustClusterAccessGrantResponse, error) {
+	rsp, err := c.AdjustClusterAccessGrantWithBody(ctx, org, id, grantId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdjustClusterAccessGrantResponse(rsp)
+}
+
+// AdjustClusterAccessGrantWithResponse Adjust a proposed ClusterAccessGrant
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId} (the `AdjustClusterAccessGrant` operationId).
+func (c *ClientWithResponses) AdjustClusterAccessGrantWithResponse(ctx context.Context, org string, id string, grantId string, body AdjustClusterAccessGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*AdjustClusterAccessGrantResponse, error) {
+	rsp, err := c.AdjustClusterAccessGrant(ctx, org, id, grantId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdjustClusterAccessGrantResponse(rsp)
+}
+
+// ConfirmClusterAccessGrantWithBodyWithResponse Confirm a reviewed ClusterAccessGrant
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId}/confirm (the `ConfirmClusterAccessGrant` operationId).
+func (c *ClientWithResponses) ConfirmClusterAccessGrantWithBodyWithResponse(ctx context.Context, org string, id string, grantId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmClusterAccessGrantResponse, error) {
+	rsp, err := c.ConfirmClusterAccessGrantWithBody(ctx, org, id, grantId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfirmClusterAccessGrantResponse(rsp)
+}
+
+// ConfirmClusterAccessGrantWithResponse Confirm a reviewed ClusterAccessGrant
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId}/confirm (the `ConfirmClusterAccessGrant` operationId).
+func (c *ClientWithResponses) ConfirmClusterAccessGrantWithResponse(ctx context.Context, org string, id string, grantId string, body ConfirmClusterAccessGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*ConfirmClusterAccessGrantResponse, error) {
+	rsp, err := c.ConfirmClusterAccessGrant(ctx, org, id, grantId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfirmClusterAccessGrantResponse(rsp)
 }
 
 // GetClusterAccessInfoWithResponse OIDC access info for building a kubelogin kubeconfig (no secrets, no API URL)
@@ -38548,8 +43275,8 @@ func (c *ClientWithResponses) ListDriftWithResponse(ctx context.Context, org str
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/exemptions (the `ListExemptions` operationId).
-func (c *ClientWithResponses) ListExemptionsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListExemptionsResponse, error) {
-	rsp, err := c.ListExemptions(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListExemptionsWithResponse(ctx context.Context, org string, params *ListExemptionsParams, reqEditors ...RequestEditorFn) (*ListExemptionsResponse, error) {
+	rsp, err := c.ListExemptions(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -38582,7 +43309,7 @@ func (c *ClientWithResponses) RequestExemptionWithResponse(ctx context.Context, 
 	return ParseRequestExemptionResponse(rsp)
 }
 
-// DecideExemptionWithBodyWithResponse Approve or reject a pending exemption (platform_engineer only, v1 gate)
+// DecideExemptionWithBodyWithResponse Approve or reject a pending exemption
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -38595,7 +43322,7 @@ func (c *ClientWithResponses) DecideExemptionWithBodyWithResponse(ctx context.Co
 	return ParseDecideExemptionResponse(rsp)
 }
 
-// DecideExemptionWithResponse Approve or reject a pending exemption (platform_engineer only, v1 gate)
+// DecideExemptionWithResponse Approve or reject a pending exemption
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -38613,8 +43340,8 @@ func (c *ClientWithResponses) DecideExemptionWithResponse(ctx context.Context, o
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/extensions (the `ListExtensions` operationId).
-func (c *ClientWithResponses) ListExtensionsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListExtensionsResponse, error) {
-	rsp, err := c.ListExtensions(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListExtensionsWithResponse(ctx context.Context, org string, params *ListExtensionsParams, reqEditors ...RequestEditorFn) (*ListExtensionsResponse, error) {
+	rsp, err := c.ListExtensions(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -38652,8 +43379,8 @@ func (c *ClientWithResponses) RegisterExtensionWithResponse(ctx context.Context,
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/extensions/ui (the `ListUiExtensions` operationId).
-func (c *ClientWithResponses) ListUiExtensionsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListUiExtensionsResponse, error) {
-	rsp, err := c.ListUiExtensions(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListUiExtensionsWithResponse(ctx context.Context, org string, params *ListUiExtensionsParams, reqEditors ...RequestEditorFn) (*ListUiExtensionsResponse, error) {
+	rsp, err := c.ListUiExtensions(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -38725,7 +43452,7 @@ func (c *ClientWithResponses) GetExtensionWithResponse(ctx context.Context, org 
 	return ParseGetExtensionResponse(rsp)
 }
 
-// RotateExtensionIdentityWithResponse Rotate the extension's gateway identity secret (returned once; also lazily provisions identity for pre-ADR-0008 rows)
+// RotateExtensionIdentityWithResponse Rotate the extension's gateway identity secret
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -38738,7 +43465,7 @@ func (c *ClientWithResponses) RotateExtensionIdentityWithResponse(ctx context.Co
 	return ParseRotateExtensionIdentityResponse(rsp)
 }
 
-// DeleteExtensionSessionWithResponse Drop the calling user's third-party session (logout/re-auth)
+// DeleteExtensionSessionWithResponse Drop the calling user's third-party session
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -38751,7 +43478,7 @@ func (c *ClientWithResponses) DeleteExtensionSessionWithResponse(ctx context.Con
 	return ParseDeleteExtensionSessionResponse(rsp)
 }
 
-// PutExtensionSessionWithBodyWithResponse Store bootstrapped third-party session material for the calling user (oidc-sso-session)
+// PutExtensionSessionWithBodyWithResponse Store bootstrapped third-party session material for the calling user
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -38764,7 +43491,7 @@ func (c *ClientWithResponses) PutExtensionSessionWithBodyWithResponse(ctx contex
 	return ParsePutExtensionSessionResponse(rsp)
 }
 
-// PutExtensionSessionWithResponse Store bootstrapped third-party session material for the calling user (oidc-sso-session)
+// PutExtensionSessionWithResponse Store bootstrapped third-party session material for the calling user
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -38912,8 +43639,8 @@ func (c *ClientWithResponses) GitConnectionCallbackWithResponse(ctx context.Cont
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/git-repos (the `ListGitRepos` operationId).
-func (c *ClientWithResponses) ListGitReposWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListGitReposResponse, error) {
-	rsp, err := c.ListGitRepos(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListGitReposWithResponse(ctx context.Context, org string, params *ListGitReposParams, reqEditors ...RequestEditorFn) (*ListGitReposResponse, error) {
+	rsp, err := c.ListGitRepos(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -39009,6 +43736,409 @@ func (c *ClientWithResponses) EnsureGitRepoWebhookWithResponse(ctx context.Conte
 		return nil, err
 	}
 	return ParseEnsureGitRepoWebhookResponse(rsp)
+}
+
+// ApplyIAMWithBodyWithResponse applyIAM
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/apply (the `ApplyIAM` operationId).
+func (c *ClientWithResponses) ApplyIAMWithBodyWithResponse(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ApplyIAMResponse, error) {
+	rsp, err := c.ApplyIAMWithBody(ctx, org, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseApplyIAMResponse(rsp)
+}
+
+// ApplyIAMWithResponse applyIAM
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/apply (the `ApplyIAM` operationId).
+func (c *ClientWithResponses) ApplyIAMWithResponse(ctx context.Context, org string, body ApplyIAMJSONRequestBody, reqEditors ...RequestEditorFn) (*ApplyIAMResponse, error) {
+	rsp, err := c.ApplyIAM(ctx, org, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseApplyIAMResponse(rsp)
+}
+
+// EffectiveIAMWithResponse effectiveIAM
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/effective (the `EffectiveIAM` operationId).
+func (c *ClientWithResponses) EffectiveIAMWithResponse(ctx context.Context, org string, params *EffectiveIAMParams, reqEditors ...RequestEditorFn) (*EffectiveIAMResponse, error) {
+	rsp, err := c.EffectiveIAM(ctx, org, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseEffectiveIAMResponse(rsp)
+}
+
+// PlanIAMWithBodyWithResponse planIAM
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/plan (the `PlanIAM` operationId).
+func (c *ClientWithResponses) PlanIAMWithBodyWithResponse(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PlanIAMResponse, error) {
+	rsp, err := c.PlanIAMWithBody(ctx, org, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePlanIAMResponse(rsp)
+}
+
+// PlanIAMWithResponse planIAM
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/plan (the `PlanIAM` operationId).
+func (c *ClientWithResponses) PlanIAMWithResponse(ctx context.Context, org string, body PlanIAMJSONRequestBody, reqEditors ...RequestEditorFn) (*PlanIAMResponse, error) {
+	rsp, err := c.PlanIAM(ctx, org, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePlanIAMResponse(rsp)
+}
+
+// ListIAMPoliciesWithResponse listIAMPolicies
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/policies (the `ListIAMPolicies` operationId).
+func (c *ClientWithResponses) ListIAMPoliciesWithResponse(ctx context.Context, org string, params *ListIAMPoliciesParams, reqEditors ...RequestEditorFn) (*ListIAMPoliciesResponse, error) {
+	rsp, err := c.ListIAMPolicies(ctx, org, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListIAMPoliciesResponse(rsp)
+}
+
+// DeleteIAMPolicyWithResponse deleteIAMPolicy
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/tenants/{org}/iam/policies/{name} (the `DeleteIAMPolicy` operationId).
+func (c *ClientWithResponses) DeleteIAMPolicyWithResponse(ctx context.Context, org string, name string, params *DeleteIAMPolicyParams, reqEditors ...RequestEditorFn) (*DeleteIAMPolicyResponse, error) {
+	rsp, err := c.DeleteIAMPolicy(ctx, org, name, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteIAMPolicyResponse(rsp)
+}
+
+// GetIAMPolicyWithResponse getIAMPolicy
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/policies/{name} (the `GetIAMPolicy` operationId).
+func (c *ClientWithResponses) GetIAMPolicyWithResponse(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*GetIAMPolicyResponse, error) {
+	rsp, err := c.GetIAMPolicy(ctx, org, name, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetIAMPolicyResponse(rsp)
+}
+
+// CloneIAMPolicyWithBodyWithResponse cloneIAMPolicy
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/policies/{name}/clone (the `CloneIAMPolicy` operationId).
+func (c *ClientWithResponses) CloneIAMPolicyWithBodyWithResponse(ctx context.Context, org string, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CloneIAMPolicyResponse, error) {
+	rsp, err := c.CloneIAMPolicyWithBody(ctx, org, name, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCloneIAMPolicyResponse(rsp)
+}
+
+// CloneIAMPolicyWithResponse cloneIAMPolicy
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/policies/{name}/clone (the `CloneIAMPolicy` operationId).
+func (c *ClientWithResponses) CloneIAMPolicyWithResponse(ctx context.Context, org string, name string, body CloneIAMPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*CloneIAMPolicyResponse, error) {
+	rsp, err := c.CloneIAMPolicy(ctx, org, name, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCloneIAMPolicyResponse(rsp)
+}
+
+// ListIAMPolicyVersionsWithResponse listIAMPolicyVersions
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/policies/{name}/versions (the `ListIAMPolicyVersions` operationId).
+func (c *ClientWithResponses) ListIAMPolicyVersionsWithResponse(ctx context.Context, org string, name string, params *ListIAMPolicyVersionsParams, reqEditors ...RequestEditorFn) (*ListIAMPolicyVersionsResponse, error) {
+	rsp, err := c.ListIAMPolicyVersions(ctx, org, name, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListIAMPolicyVersionsResponse(rsp)
+}
+
+// GetIAMPolicyVersionWithResponse getIAMPolicyVersion
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/policies/{name}/versions/{version} (the `GetIAMPolicyVersion` operationId).
+func (c *ClientWithResponses) GetIAMPolicyVersionWithResponse(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*GetIAMPolicyVersionResponse, error) {
+	rsp, err := c.GetIAMPolicyVersion(ctx, org, name, version, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetIAMPolicyVersionResponse(rsp)
+}
+
+// GetIAMReconciliationWithResponse getIAMReconciliation
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/reconciliation (the `GetIAMReconciliation` operationId).
+func (c *ClientWithResponses) GetIAMReconciliationWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*GetIAMReconciliationResponse, error) {
+	rsp, err := c.GetIAMReconciliation(ctx, org, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetIAMReconciliationResponse(rsp)
+}
+
+// ListIAMResourcePoliciesWithResponse listIAMResourcePolicies
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies (the `ListIAMResourcePolicies` operationId).
+func (c *ClientWithResponses) ListIAMResourcePoliciesWithResponse(ctx context.Context, org string, params *ListIAMResourcePoliciesParams, reqEditors ...RequestEditorFn) (*ListIAMResourcePoliciesResponse, error) {
+	rsp, err := c.ListIAMResourcePolicies(ctx, org, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListIAMResourcePoliciesResponse(rsp)
+}
+
+// DeleteIAMResourcePolicyWithResponse deleteIAMResourcePolicy
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/tenants/{org}/iam/resource-policies/{name} (the `DeleteIAMResourcePolicy` operationId).
+func (c *ClientWithResponses) DeleteIAMResourcePolicyWithResponse(ctx context.Context, org string, name string, params *DeleteIAMResourcePolicyParams, reqEditors ...RequestEditorFn) (*DeleteIAMResourcePolicyResponse, error) {
+	rsp, err := c.DeleteIAMResourcePolicy(ctx, org, name, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteIAMResourcePolicyResponse(rsp)
+}
+
+// GetIAMResourcePolicyWithResponse getIAMResourcePolicy
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies/{name} (the `GetIAMResourcePolicy` operationId).
+func (c *ClientWithResponses) GetIAMResourcePolicyWithResponse(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*GetIAMResourcePolicyResponse, error) {
+	rsp, err := c.GetIAMResourcePolicy(ctx, org, name, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetIAMResourcePolicyResponse(rsp)
+}
+
+// ListIAMResourcePolicyVersionsWithResponse listIAMResourcePolicyVersions
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies/{name}/versions (the `ListIAMResourcePolicyVersions` operationId).
+func (c *ClientWithResponses) ListIAMResourcePolicyVersionsWithResponse(ctx context.Context, org string, name string, params *ListIAMResourcePolicyVersionsParams, reqEditors ...RequestEditorFn) (*ListIAMResourcePolicyVersionsResponse, error) {
+	rsp, err := c.ListIAMResourcePolicyVersions(ctx, org, name, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListIAMResourcePolicyVersionsResponse(rsp)
+}
+
+// GetIAMResourcePolicyVersionWithResponse getIAMResourcePolicyVersion
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/resource-policies/{name}/versions/{version} (the `GetIAMResourcePolicyVersion` operationId).
+func (c *ClientWithResponses) GetIAMResourcePolicyVersionWithResponse(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*GetIAMResourcePolicyVersionResponse, error) {
+	rsp, err := c.GetIAMResourcePolicyVersion(ctx, org, name, version, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetIAMResourcePolicyVersionResponse(rsp)
+}
+
+// ListIAMRoleBindingsWithResponse listIAMRoleBindings
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings (the `ListIAMRoleBindings` operationId).
+func (c *ClientWithResponses) ListIAMRoleBindingsWithResponse(ctx context.Context, org string, params *ListIAMRoleBindingsParams, reqEditors ...RequestEditorFn) (*ListIAMRoleBindingsResponse, error) {
+	rsp, err := c.ListIAMRoleBindings(ctx, org, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListIAMRoleBindingsResponse(rsp)
+}
+
+// GetIAMRoleBindingWithResponse getIAMRoleBinding
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings/{name} (the `GetIAMRoleBinding` operationId).
+func (c *ClientWithResponses) GetIAMRoleBindingWithResponse(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*GetIAMRoleBindingResponse, error) {
+	rsp, err := c.GetIAMRoleBinding(ctx, org, name, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetIAMRoleBindingResponse(rsp)
+}
+
+// ListIAMRoleBindingVersionsWithResponse listIAMRoleBindingVersions
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings/{name}/versions (the `ListIAMRoleBindingVersions` operationId).
+func (c *ClientWithResponses) ListIAMRoleBindingVersionsWithResponse(ctx context.Context, org string, name string, params *ListIAMRoleBindingVersionsParams, reqEditors ...RequestEditorFn) (*ListIAMRoleBindingVersionsResponse, error) {
+	rsp, err := c.ListIAMRoleBindingVersions(ctx, org, name, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListIAMRoleBindingVersionsResponse(rsp)
+}
+
+// GetIAMRoleBindingVersionWithResponse getIAMRoleBindingVersion
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/role-bindings/{name}/versions/{version} (the `GetIAMRoleBindingVersion` operationId).
+func (c *ClientWithResponses) GetIAMRoleBindingVersionWithResponse(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*GetIAMRoleBindingVersionResponse, error) {
+	rsp, err := c.GetIAMRoleBindingVersion(ctx, org, name, version, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetIAMRoleBindingVersionResponse(rsp)
+}
+
+// ListIAMRolesWithResponse listIAMRoles
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/roles (the `ListIAMRoles` operationId).
+func (c *ClientWithResponses) ListIAMRolesWithResponse(ctx context.Context, org string, params *ListIAMRolesParams, reqEditors ...RequestEditorFn) (*ListIAMRolesResponse, error) {
+	rsp, err := c.ListIAMRoles(ctx, org, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListIAMRolesResponse(rsp)
+}
+
+// DeleteIAMRoleWithResponse deleteIAMRole
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /api/v1/tenants/{org}/iam/roles/{name} (the `DeleteIAMRole` operationId).
+func (c *ClientWithResponses) DeleteIAMRoleWithResponse(ctx context.Context, org string, name string, params *DeleteIAMRoleParams, reqEditors ...RequestEditorFn) (*DeleteIAMRoleResponse, error) {
+	rsp, err := c.DeleteIAMRole(ctx, org, name, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteIAMRoleResponse(rsp)
+}
+
+// GetIAMRoleWithResponse getIAMRole
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/roles/{name} (the `GetIAMRole` operationId).
+func (c *ClientWithResponses) GetIAMRoleWithResponse(ctx context.Context, org string, name string, reqEditors ...RequestEditorFn) (*GetIAMRoleResponse, error) {
+	rsp, err := c.GetIAMRole(ctx, org, name, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetIAMRoleResponse(rsp)
+}
+
+// CloneIAMRoleWithBodyWithResponse cloneIAMRole
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/roles/{name}/clone (the `CloneIAMRole` operationId).
+func (c *ClientWithResponses) CloneIAMRoleWithBodyWithResponse(ctx context.Context, org string, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CloneIAMRoleResponse, error) {
+	rsp, err := c.CloneIAMRoleWithBody(ctx, org, name, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCloneIAMRoleResponse(rsp)
+}
+
+// CloneIAMRoleWithResponse cloneIAMRole
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/roles/{name}/clone (the `CloneIAMRole` operationId).
+func (c *ClientWithResponses) CloneIAMRoleWithResponse(ctx context.Context, org string, name string, body CloneIAMRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*CloneIAMRoleResponse, error) {
+	rsp, err := c.CloneIAMRole(ctx, org, name, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCloneIAMRoleResponse(rsp)
+}
+
+// ListIAMRoleVersionsWithResponse listIAMRoleVersions
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/roles/{name}/versions (the `ListIAMRoleVersions` operationId).
+func (c *ClientWithResponses) ListIAMRoleVersionsWithResponse(ctx context.Context, org string, name string, params *ListIAMRoleVersionsParams, reqEditors ...RequestEditorFn) (*ListIAMRoleVersionsResponse, error) {
+	rsp, err := c.ListIAMRoleVersions(ctx, org, name, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListIAMRoleVersionsResponse(rsp)
+}
+
+// GetIAMRoleVersionWithResponse getIAMRoleVersion
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{org}/iam/roles/{name}/versions/{version} (the `GetIAMRoleVersion` operationId).
+func (c *ClientWithResponses) GetIAMRoleVersionWithResponse(ctx context.Context, org string, name string, version int64, reqEditors ...RequestEditorFn) (*GetIAMRoleVersionResponse, error) {
+	rsp, err := c.GetIAMRoleVersion(ctx, org, name, version, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetIAMRoleVersionResponse(rsp)
+}
+
+// SimulateIAMWithBodyWithResponse simulateIAM
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/simulate (the `SimulateIAM` operationId).
+func (c *ClientWithResponses) SimulateIAMWithBodyWithResponse(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SimulateIAMResponse, error) {
+	rsp, err := c.SimulateIAMWithBody(ctx, org, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSimulateIAMResponse(rsp)
+}
+
+// SimulateIAMWithResponse simulateIAM
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/tenants/{org}/iam/simulate (the `SimulateIAM` operationId).
+func (c *ClientWithResponses) SimulateIAMWithResponse(ctx context.Context, org string, body SimulateIAMJSONRequestBody, reqEditors ...RequestEditorFn) (*SimulateIAMResponse, error) {
+	rsp, err := c.SimulateIAM(ctx, org, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSimulateIAMResponse(rsp)
 }
 
 // ListIdentityClientsWithResponse List OIDC clients of a tenant (org admin only)
@@ -39622,7 +44752,7 @@ func (c *ClientWithResponses) RetryInstanceVerificationRunWithResponse(ctx conte
 	return ParseRetryInstanceVerificationRunResponse(rsp)
 }
 
-// ListOrgMembersWithResponse Org-wide member view (highest role + teams)
+// ListOrgMembersWithResponse Pure organization membership and teams
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -39648,30 +44778,30 @@ func (c *ClientWithResponses) RemoveOrgMemberWithResponse(ctx context.Context, o
 	return ParseRemoveOrgMemberResponse(rsp)
 }
 
-// SetMemberRoleWithBodyWithResponse Set a user's org role (org admin only)
+// InviteOrganizationMemberWithBodyWithResponse Invite an organization member and optionally add teams
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `SetMemberRole` operationId).
-func (c *ClientWithResponses) SetMemberRoleWithBodyWithResponse(ctx context.Context, org string, subject string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetMemberRoleResponse, error) {
-	rsp, err := c.SetMemberRoleWithBody(ctx, org, subject, contentType, body, reqEditors...)
+// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `InviteOrganizationMember` operationId).
+func (c *ClientWithResponses) InviteOrganizationMemberWithBodyWithResponse(ctx context.Context, org string, subject string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*InviteOrganizationMemberResponse, error) {
+	rsp, err := c.InviteOrganizationMemberWithBody(ctx, org, subject, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseSetMemberRoleResponse(rsp)
+	return ParseInviteOrganizationMemberResponse(rsp)
 }
 
-// SetMemberRoleWithResponse Set a user's org role (org admin only)
+// InviteOrganizationMemberWithResponse Invite an organization member and optionally add teams
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `SetMemberRole` operationId).
-func (c *ClientWithResponses) SetMemberRoleWithResponse(ctx context.Context, org string, subject string, body SetMemberRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*SetMemberRoleResponse, error) {
-	rsp, err := c.SetMemberRole(ctx, org, subject, body, reqEditors...)
+// Corresponds with PUT /api/v1/tenants/{org}/members/{subject} (the `InviteOrganizationMember` operationId).
+func (c *ClientWithResponses) InviteOrganizationMemberWithResponse(ctx context.Context, org string, subject string, body InviteOrganizationMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*InviteOrganizationMemberResponse, error) {
+	rsp, err := c.InviteOrganizationMember(ctx, org, subject, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseSetMemberRoleResponse(rsp)
+	return ParseInviteOrganizationMemberResponse(rsp)
 }
 
 // ListNotificationEndpointsWithResponse List notification endpoints
@@ -39679,8 +44809,8 @@ func (c *ClientWithResponses) SetMemberRoleWithResponse(ctx context.Context, org
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/notification-endpoints (the `ListNotificationEndpoints` operationId).
-func (c *ClientWithResponses) ListNotificationEndpointsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListNotificationEndpointsResponse, error) {
-	rsp, err := c.ListNotificationEndpoints(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListNotificationEndpointsWithResponse(ctx context.Context, org string, params *ListNotificationEndpointsParams, reqEditors ...RequestEditorFn) (*ListNotificationEndpointsResponse, error) {
+	rsp, err := c.ListNotificationEndpoints(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -39778,19 +44908,6 @@ func (c *ClientWithResponses) TestNotificationEndpointWithResponse(ctx context.C
 	return ParseTestNotificationEndpointResponse(rsp)
 }
 
-// GetPermissionCatalogWithResponse Static permission catalog for the role editor
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /api/v1/tenants/{org}/permissions/catalog (the `GetPermissionCatalog` operationId).
-func (c *ClientWithResponses) GetPermissionCatalogWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*GetPermissionCatalogResponse, error) {
-	rsp, err := c.GetPermissionCatalog(ctx, org, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetPermissionCatalogResponse(rsp)
-}
-
 // ListPlatformResourcesWithResponse List tenant platform resources (keycloak realm/client, dns zone, namespace)
 //
 // Returns a wrapper object for the known response body format(s).
@@ -39835,8 +44952,8 @@ func (c *ClientWithResponses) GetPlatformResourceWithResponse(ctx context.Contex
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/policies (the `ListPolicies` operationId).
-func (c *ClientWithResponses) ListPoliciesWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListPoliciesResponse, error) {
-	rsp, err := c.ListPolicies(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListPoliciesWithResponse(ctx context.Context, org string, params *ListPoliciesParams, reqEditors ...RequestEditorFn) (*ListPoliciesResponse, error) {
+	rsp, err := c.ListPolicies(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -39921,7 +45038,7 @@ func (c *ClientWithResponses) GetPolicyWithResponse(ctx context.Context, org str
 	return ParseGetPolicyResponse(rsp)
 }
 
-// UpdatePolicyWithBodyWithResponse Update a policy (bumps version; exemptions bind the stable ID, so renames/edits keep them valid)
+// UpdatePolicyWithBodyWithResponse Update a policy
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -39934,7 +45051,7 @@ func (c *ClientWithResponses) UpdatePolicyWithBodyWithResponse(ctx context.Conte
 	return ParseUpdatePolicyResponse(rsp)
 }
 
-// UpdatePolicyWithResponse Update a policy (bumps version; exemptions bind the stable ID, so renames/edits keep them valid)
+// UpdatePolicyWithResponse Update a policy
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -39952,8 +45069,8 @@ func (c *ClientWithResponses) UpdatePolicyWithResponse(ctx context.Context, org 
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/policy-packs (the `ListPolicyPacks` operationId).
-func (c *ClientWithResponses) ListPolicyPacksWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListPolicyPacksResponse, error) {
-	rsp, err := c.ListPolicyPacks(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListPolicyPacksWithResponse(ctx context.Context, org string, params *ListPolicyPacksParams, reqEditors ...RequestEditorFn) (*ListPolicyPacksResponse, error) {
+	rsp, err := c.ListPolicyPacks(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -39986,7 +45103,7 @@ func (c *ClientWithResponses) CreatePolicyPackWithResponse(ctx context.Context, 
 	return ParseCreatePolicyPackResponse(rsp)
 }
 
-// DeletePolicyPackWithResponse Delete a policy pack (409 while assigned unless force=true)
+// DeletePolicyPackWithResponse Delete a policy pack
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -40043,8 +45160,8 @@ func (c *ClientWithResponses) AssignPolicyPackWithResponse(ctx context.Context, 
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/policy-packs/{id}/assignments (the `ListPolicyPackAssignments` operationId).
-func (c *ClientWithResponses) ListPolicyPackAssignmentsWithResponse(ctx context.Context, org string, id string, reqEditors ...RequestEditorFn) (*ListPolicyPackAssignmentsResponse, error) {
-	rsp, err := c.ListPolicyPackAssignments(ctx, org, id, reqEditors...)
+func (c *ClientWithResponses) ListPolicyPackAssignmentsWithResponse(ctx context.Context, org string, id string, params *ListPolicyPackAssignmentsParams, reqEditors ...RequestEditorFn) (*ListPolicyPackAssignmentsResponse, error) {
+	rsp, err := c.ListPolicyPackAssignments(ctx, org, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -40062,45 +45179,6 @@ func (c *ClientWithResponses) UnassignPolicyPackWithResponse(ctx context.Context
 		return nil, err
 	}
 	return ParseUnassignPolicyPackResponse(rsp)
-}
-
-// GetRBACMatrixWithResponse RBAC matrix: tenant Keycloak groups × cluster roles with current mappings
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /api/v1/tenants/{org}/rbac (the `GetRBACMatrix` operationId).
-func (c *ClientWithResponses) GetRBACMatrixWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*GetRBACMatrixResponse, error) {
-	rsp, err := c.GetRBACMatrix(ctx, org, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetRBACMatrixResponse(rsp)
-}
-
-// PutRBACMappingsWithBodyWithResponse Declarative bulk set of team→role mappings, applied atomically (tenant.rbac.manage)
-//
-// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PUT /api/v1/tenants/{org}/rbac/mappings (the `PutRBACMappings` operationId).
-func (c *ClientWithResponses) PutRBACMappingsWithBodyWithResponse(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutRBACMappingsResponse, error) {
-	rsp, err := c.PutRBACMappingsWithBody(ctx, org, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePutRBACMappingsResponse(rsp)
-}
-
-// PutRBACMappingsWithResponse Declarative bulk set of team→role mappings, applied atomically (tenant.rbac.manage)
-//
-// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PUT /api/v1/tenants/{org}/rbac/mappings (the `PutRBACMappings` operationId).
-func (c *ClientWithResponses) PutRBACMappingsWithResponse(ctx context.Context, org string, body PutRBACMappingsJSONRequestBody, reqEditors ...RequestEditorFn) (*PutRBACMappingsResponse, error) {
-	rsp, err := c.PutRBACMappings(ctx, org, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePutRBACMappingsResponse(rsp)
 }
 
 // ListResourceTargetProvidersWithResponse List resource target provider config and UI schemas
@@ -40207,143 +45285,13 @@ func (c *ClientWithResponses) UpdateResourceTargetWithResponse(ctx context.Conte
 	return ParseUpdateResourceTargetResponse(rsp)
 }
 
-// RevokeResourceTargetGrantWithResponse Revoke a team's target grant
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with DELETE /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId} (the `RevokeResourceTargetGrant` operationId).
-func (c *ClientWithResponses) RevokeResourceTargetGrantWithResponse(ctx context.Context, org string, id string, teamId string, reqEditors ...RequestEditorFn) (*RevokeResourceTargetGrantResponse, error) {
-	rsp, err := c.RevokeResourceTargetGrant(ctx, org, id, teamId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseRevokeResourceTargetGrantResponse(rsp)
-}
-
-// SetResourceTargetGrantWithBodyWithResponse Set a team's view, use, or provision grant
-//
-// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PUT /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId} (the `SetResourceTargetGrant` operationId).
-func (c *ClientWithResponses) SetResourceTargetGrantWithBodyWithResponse(ctx context.Context, org string, id string, teamId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetResourceTargetGrantResponse, error) {
-	rsp, err := c.SetResourceTargetGrantWithBody(ctx, org, id, teamId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseSetResourceTargetGrantResponse(rsp)
-}
-
-// SetResourceTargetGrantWithResponse Set a team's view, use, or provision grant
-//
-// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PUT /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId} (the `SetResourceTargetGrant` operationId).
-func (c *ClientWithResponses) SetResourceTargetGrantWithResponse(ctx context.Context, org string, id string, teamId string, body SetResourceTargetGrantJSONRequestBody, reqEditors ...RequestEditorFn) (*SetResourceTargetGrantResponse, error) {
-	rsp, err := c.SetResourceTargetGrant(ctx, org, id, teamId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseSetResourceTargetGrantResponse(rsp)
-}
-
-// ListRolesWithResponse List org roles (built-in and custom)
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /api/v1/tenants/{org}/roles (the `ListRoles` operationId).
-func (c *ClientWithResponses) ListRolesWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListRolesResponse, error) {
-	rsp, err := c.ListRoles(ctx, org, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseListRolesResponse(rsp)
-}
-
-// CreateRoleWithBodyWithResponse Create a custom org role (tenant.rbac.manage)
-//
-// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /api/v1/tenants/{org}/roles (the `CreateRole` operationId).
-func (c *ClientWithResponses) CreateRoleWithBodyWithResponse(ctx context.Context, org string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateRoleResponse, error) {
-	rsp, err := c.CreateRoleWithBody(ctx, org, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseCreateRoleResponse(rsp)
-}
-
-// CreateRoleWithResponse Create a custom org role (tenant.rbac.manage)
-//
-// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with POST /api/v1/tenants/{org}/roles (the `CreateRole` operationId).
-func (c *ClientWithResponses) CreateRoleWithResponse(ctx context.Context, org string, body CreateRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateRoleResponse, error) {
-	rsp, err := c.CreateRole(ctx, org, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseCreateRoleResponse(rsp)
-}
-
-// DeleteRoleWithResponse Delete a custom role (tenant.rbac.manage; built-ins are never deletable)
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with DELETE /api/v1/tenants/{org}/roles/{role} (the `DeleteRole` operationId).
-func (c *ClientWithResponses) DeleteRoleWithResponse(ctx context.Context, org string, role string, reqEditors ...RequestEditorFn) (*DeleteRoleResponse, error) {
-	rsp, err := c.DeleteRole(ctx, org, role, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseDeleteRoleResponse(rsp)
-}
-
-// GetRoleWithResponse Get one org role by name or ID
-//
-// Returns a wrapper object for the known response body format(s).
-//
-// Corresponds with GET /api/v1/tenants/{org}/roles/{role} (the `GetRole` operationId).
-func (c *ClientWithResponses) GetRoleWithResponse(ctx context.Context, org string, role string, reqEditors ...RequestEditorFn) (*GetRoleResponse, error) {
-	rsp, err := c.GetRole(ctx, org, role, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseGetRoleResponse(rsp)
-}
-
-// UpdateRoleWithBodyWithResponse Edit a role (tenant.rbac.manage; built-in names are immutable; the tenant.admin guardrail applies)
-//
-// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PATCH /api/v1/tenants/{org}/roles/{role} (the `UpdateRole` operationId).
-func (c *ClientWithResponses) UpdateRoleWithBodyWithResponse(ctx context.Context, org string, role string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateRoleResponse, error) {
-	rsp, err := c.UpdateRoleWithBody(ctx, org, role, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseUpdateRoleResponse(rsp)
-}
-
-// UpdateRoleWithResponse Edit a role (tenant.rbac.manage; built-in names are immutable; the tenant.admin guardrail applies)
-//
-// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
-//
-// Corresponds with PATCH /api/v1/tenants/{org}/roles/{role} (the `UpdateRole` operationId).
-func (c *ClientWithResponses) UpdateRoleWithResponse(ctx context.Context, org string, role string, body UpdateRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateRoleResponse, error) {
-	rsp, err := c.UpdateRole(ctx, org, role, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseUpdateRoleResponse(rsp)
-}
-
 // ListRolloutsWithResponse List rollouts
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/rollouts (the `ListRollouts` operationId).
-func (c *ClientWithResponses) ListRolloutsWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListRolloutsResponse, error) {
-	rsp, err := c.ListRollouts(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListRolloutsWithResponse(ctx context.Context, org string, params *ListRolloutsParams, reqEditors ...RequestEditorFn) (*ListRolloutsResponse, error) {
+	rsp, err := c.ListRollouts(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -40467,7 +45415,7 @@ func (c *ClientWithResponses) ListRolloutTargetsWithResponse(ctx context.Context
 	return ParseListRolloutTargetsResponse(rsp)
 }
 
-// GetScaffoldRunWithResponse Get a scaffold run with per-phase step states and outputs (UI polls this)
+// GetScaffoldRunWithResponse Get an authorized scaffold run
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -40480,7 +45428,7 @@ func (c *ClientWithResponses) GetScaffoldRunWithResponse(ctx context.Context, or
 	return ParseGetScaffoldRunResponse(rsp)
 }
 
-// CancelScaffoldRunWithResponse Cooperatively cancel a scaffold run (retains already-created outputs)
+// CancelScaffoldRunWithResponse Cancel an authorized scaffold run
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -40493,7 +45441,7 @@ func (c *ClientWithResponses) CancelScaffoldRunWithResponse(ctx context.Context,
 	return ParseCancelScaffoldRunResponse(rsp)
 }
 
-// RetryScaffoldRunWithResponse Resume a failed scaffold run from its first non-completed step
+// RetryScaffoldRunWithResponse Retry an authorized failed scaffold run
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -40511,8 +45459,8 @@ func (c *ClientWithResponses) RetryScaffoldRunWithResponse(ctx context.Context, 
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/secret-stores (the `ListSecretStores` operationId).
-func (c *ClientWithResponses) ListSecretStoresWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListSecretStoresResponse, error) {
-	rsp, err := c.ListSecretStores(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListSecretStoresWithResponse(ctx context.Context, org string, params *ListSecretStoresParams, reqEditors ...RequestEditorFn) (*ListSecretStoresResponse, error) {
+	rsp, err := c.ListSecretStores(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -40623,7 +45571,7 @@ func (c *ClientWithResponses) ListTeamsWithResponse(ctx context.Context, org str
 	return ParseListTeamsResponse(rsp)
 }
 
-// CreateTeamWithBodyWithResponse Create a team granting an org role (org admin only)
+// CreateTeamWithBodyWithResponse Create a pure organization team (org admin only)
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -40636,7 +45584,7 @@ func (c *ClientWithResponses) CreateTeamWithBodyWithResponse(ctx context.Context
 	return ParseCreateTeamResponse(rsp)
 }
 
-// CreateTeamWithResponse Create a team granting an org role (org admin only)
+// CreateTeamWithResponse Create a pure organization team (org admin only)
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -40740,20 +45688,20 @@ func (c *ClientWithResponses) RemoveMemberWithResponse(ctx context.Context, org 
 	return ParseRemoveMemberResponse(rsp)
 }
 
-// ListTemplatesWithResponse List software templates visible to the tenant at their effective versions
+// ListTemplatesWithResponse List semantically authorized software templates
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/templates (the `ListTemplates` operationId).
-func (c *ClientWithResponses) ListTemplatesWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListTemplatesResponse, error) {
-	rsp, err := c.ListTemplates(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListTemplatesWithResponse(ctx context.Context, org string, params *ListTemplatesParams, reqEditors ...RequestEditorFn) (*ListTemplatesResponse, error) {
+	rsp, err := c.ListTemplates(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseListTemplatesResponse(rsp)
 }
 
-// GetTemplateWithResponse Get a template with its values schema and optional uiSchema
+// GetTemplateWithResponse Get an authorized software template
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -40766,7 +45714,7 @@ func (c *ClientWithResponses) GetTemplateWithResponse(ctx context.Context, org s
 	return ParseGetTemplateResponse(rsp)
 }
 
-// CreateScaffoldRunWithBodyWithResponse Create a scaffold run (idempotent: identical resubmits return the existing run)
+// CreateScaffoldRunWithBodyWithResponse Create a scaffold run from an authorized template
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -40779,7 +45727,7 @@ func (c *ClientWithResponses) CreateScaffoldRunWithBodyWithResponse(ctx context.
 	return ParseCreateScaffoldRunResponse(rsp)
 }
 
-// CreateScaffoldRunWithResponse Create a scaffold run (idempotent: identical resubmits return the existing run)
+// CreateScaffoldRunWithResponse Create a scaffold run from an authorized template
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -40940,8 +45888,8 @@ func (c *ClientWithResponses) RevokeVerificationGrantWithResponse(ctx context.Co
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/verification-suites (the `ListVerificationSuites` operationId).
-func (c *ClientWithResponses) ListVerificationSuitesWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListVerificationSuitesResponse, error) {
-	rsp, err := c.ListVerificationSuites(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListVerificationSuitesWithResponse(ctx context.Context, org string, params *ListVerificationSuitesParams, reqEditors ...RequestEditorFn) (*ListVerificationSuitesResponse, error) {
+	rsp, err := c.ListVerificationSuites(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -41005,8 +45953,8 @@ func (c *ClientWithResponses) PreviewVerificationSuiteWithResponse(ctx context.C
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /api/v1/tenants/{org}/zones (the `ListTenantZones` operationId).
-func (c *ClientWithResponses) ListTenantZonesWithResponse(ctx context.Context, org string, reqEditors ...RequestEditorFn) (*ListTenantZonesResponse, error) {
-	rsp, err := c.ListTenantZones(ctx, org, reqEditors...)
+func (c *ClientWithResponses) ListTenantZonesWithResponse(ctx context.Context, org string, params *ListTenantZonesParams, reqEditors ...RequestEditorFn) (*ListTenantZonesResponse, error) {
+	rsp, err := c.ListTenantZones(ctx, org, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -41190,120 +46138,6 @@ func ParseSyncCatalogResponse(rsp *http.Response) (*SyncCatalogResponse, error) 
 			return nil, err
 		}
 		response.ApplicationproblemJSONDefault = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseSetCatalogVisibilityResponse parses an HTTP response from a SetCatalogVisibilityWithResponse call
-func ParseSetCatalogVisibilityResponse(rsp *http.Response) (*SetCatalogVisibilityResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &SetCatalogVisibilityResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case rsp.StatusCode == 204:
-		break // No content-type
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON422 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseSetSourceCatalogVisibilityResponse parses an HTTP response from a SetSourceCatalogVisibilityWithResponse call
-func ParseSetSourceCatalogVisibilityResponse(rsp *http.Response) (*SetSourceCatalogVisibilityResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &SetSourceCatalogVisibilityResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case rsp.StatusCode == 204:
-		break // No content-type
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON422 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON500 = &dest
 
 	}
 
@@ -42092,7 +46926,7 @@ func ParseListAgentChannelsResponse(rsp *http.Response) (*ListAgentChannelsRespo
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListChannelsOutputBody
+		var dest SemanticChannelListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -42191,7 +47025,7 @@ func ParseListApprovalsResponse(rsp *http.Response) (*ListApprovalsResponse, err
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListOutputBody
+		var dest SemanticApprovalListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -42789,102 +47623,11 @@ func ParseListCatalogResponse(rsp *http.Response) (*ListCatalogResponse, error) 
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListCatalogOutputBody
+		var dest SemanticListCatalogOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSONDefault = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseListCatalogVisibilityResponse parses an HTTP response from a ListCatalogVisibilityWithResponse call
-func ParseListCatalogVisibilityResponse(rsp *http.Response) (*ListCatalogVisibilityResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ListCatalogVisibilityResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListOrgVisibilityOutputBody
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSONDefault = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseSetCatalogOrgVisibilityResponse parses an HTTP response from a SetCatalogOrgVisibilityWithResponse call
-func ParseSetCatalogOrgVisibilityResponse(rsp *http.Response) (*SetCatalogOrgVisibilityResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &SetCatalogOrgVisibilityResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case rsp.StatusCode == 204:
-		break // No content-type
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSONDefault = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseSetSourceCatalogOrgVisibilityResponse parses an HTTP response from a SetSourceCatalogOrgVisibilityWithResponse call
-func ParseSetSourceCatalogOrgVisibilityResponse(rsp *http.Response) (*SetSourceCatalogOrgVisibilityResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &SetSourceCatalogOrgVisibilityResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case rsp.StatusCode == 204:
-		break // No content-type
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest ErrorModel
@@ -43095,7 +47838,7 @@ func ParseListCloudAccountsResponse(rsp *http.Response) (*ListCloudAccountsRespo
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListAccountsOutputBody
+		var dest SemanticAccountListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43302,7 +48045,7 @@ func ParseListClusterSetsResponse(rsp *http.Response) (*ListClusterSetsResponse,
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListClusterSetsOutputBody
+		var dest SemanticSetListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43498,7 +48241,7 @@ func ParseListClusterSetMembersResponse(rsp *http.Response) (*ListClusterSetMemb
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest MembersOutputBody
+		var dest SemanticMembersOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43531,7 +48274,7 @@ func ParseListClustersResponse(rsp *http.Response) (*ListClustersResponse, error
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListClustersOutputBody
+		var dest SemanticClusterListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43597,7 +48340,7 @@ func ParseListClusterAddonsResponse(rsp *http.Response) (*ListClusterAddonsRespo
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListAddonsOutputBody
+		var dest SemanticAddonListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -43726,6 +48469,138 @@ func ParseGetClusterResponse(rsp *http.Response) (*GetClusterResponse, error) {
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest ClusterOutputBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListClusterAccessGrantsResponse parses an HTTP response from a ListClusterAccessGrantsWithResponse call
+func ParseListClusterAccessGrantsResponse(rsp *http.Response) (*ListClusterAccessGrantsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListClusterAccessGrantsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ClusterAccessGrantListOutputBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeactivateClusterAccessGrantResponse parses an HTTP response from a DeactivateClusterAccessGrantWithResponse call
+func ParseDeactivateClusterAccessGrantResponse(rsp *http.Response) (*DeactivateClusterAccessGrantResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeactivateClusterAccessGrantResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ClusterAccessGrantOutputBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdjustClusterAccessGrantResponse parses an HTTP response from a AdjustClusterAccessGrantWithResponse call
+func ParseAdjustClusterAccessGrantResponse(rsp *http.Response) (*AdjustClusterAccessGrantResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdjustClusterAccessGrantResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ClusterAccessGrantOutputBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseConfirmClusterAccessGrantResponse parses an HTTP response from a ConfirmClusterAccessGrantWithResponse call
+func ParseConfirmClusterAccessGrantResponse(rsp *http.Response) (*ConfirmClusterAccessGrantResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ConfirmClusterAccessGrantResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ClusterAccessGrantOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44448,7 +49323,7 @@ func ParseListDriftResponse(rsp *http.Response) (*ListDriftResponse, error) {
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListDriftOutputBody
+		var dest SemanticDriftListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44481,7 +49356,7 @@ func ParseListExemptionsResponse(rsp *http.Response) (*ListExemptionsResponse, e
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListExemptionsOutputBody
+		var dest SemanticExemptionListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44580,7 +49455,7 @@ func ParseListExtensionsResponse(rsp *http.Response) (*ListExtensionsResponse, e
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListOutputBody7
+		var dest SemanticExtensionListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44646,7 +49521,7 @@ func ParseListUiExtensionsResponse(rsp *http.Response) (*ListUiExtensionsRespons
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListUiOutputBody
+		var dest SemanticUIListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -45193,7 +50068,7 @@ func ParseListGitReposResponse(rsp *http.Response) (*ListGitReposResponse, error
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListOutputBody3
+		var dest SemanticGitRepoListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -45370,6 +50245,1956 @@ func ParseEnsureGitRepoWebhookResponse(rsp *http.Response) (*EnsureGitRepoWebhoo
 			return nil, err
 		}
 		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseApplyIAMResponse parses an HTTP response from a ApplyIAMWithResponse call
+func ParseApplyIAMResponse(rsp *http.Response) (*ApplyIAMResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ApplyIAMResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMApplyOutcome
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseEffectiveIAMResponse parses an HTTP response from a EffectiveIAMWithResponse call
+func ParseEffectiveIAMResponse(rsp *http.Response) (*EffectiveIAMResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &EffectiveIAMResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMEffectivePage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePlanIAMResponse parses an HTTP response from a PlanIAMWithResponse call
+func ParsePlanIAMResponse(rsp *http.Response) (*PlanIAMResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PlanIAMResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMPlan
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListIAMPoliciesResponse parses an HTTP response from a ListIAMPoliciesWithResponse call
+func ParseListIAMPoliciesResponse(rsp *http.Response) (*ListIAMPoliciesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListIAMPoliciesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMPolicyPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteIAMPolicyResponse parses an HTTP response from a DeleteIAMPolicyWithResponse call
+func ParseDeleteIAMPolicyResponse(rsp *http.Response) (*DeleteIAMPolicyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteIAMPolicyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMApplyOutcome
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetIAMPolicyResponse parses an HTTP response from a GetIAMPolicyWithResponse call
+func ParseGetIAMPolicyResponse(rsp *http.Response) (*GetIAMPolicyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetIAMPolicyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMPolicyDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCloneIAMPolicyResponse parses an HTTP response from a CloneIAMPolicyWithResponse call
+func ParseCloneIAMPolicyResponse(rsp *http.Response) (*CloneIAMPolicyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CloneIAMPolicyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMPlan
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListIAMPolicyVersionsResponse parses an HTTP response from a ListIAMPolicyVersionsWithResponse call
+func ParseListIAMPolicyVersionsResponse(rsp *http.Response) (*ListIAMPolicyVersionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListIAMPolicyVersionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMVersionPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetIAMPolicyVersionResponse parses an HTTP response from a GetIAMPolicyVersionWithResponse call
+func ParseGetIAMPolicyVersionResponse(rsp *http.Response) (*GetIAMPolicyVersionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetIAMPolicyVersionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMStoredPolicyVersion
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetIAMReconciliationResponse parses an HTTP response from a GetIAMReconciliationWithResponse call
+func ParseGetIAMReconciliationResponse(rsp *http.Response) (*GetIAMReconciliationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetIAMReconciliationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMProjectionStatus
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListIAMResourcePoliciesResponse parses an HTTP response from a ListIAMResourcePoliciesWithResponse call
+func ParseListIAMResourcePoliciesResponse(rsp *http.Response) (*ListIAMResourcePoliciesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListIAMResourcePoliciesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMResourcePolicyPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteIAMResourcePolicyResponse parses an HTTP response from a DeleteIAMResourcePolicyWithResponse call
+func ParseDeleteIAMResourcePolicyResponse(rsp *http.Response) (*DeleteIAMResourcePolicyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteIAMResourcePolicyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMApplyOutcome
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetIAMResourcePolicyResponse parses an HTTP response from a GetIAMResourcePolicyWithResponse call
+func ParseGetIAMResourcePolicyResponse(rsp *http.Response) (*GetIAMResourcePolicyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetIAMResourcePolicyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMResourcePolicyDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListIAMResourcePolicyVersionsResponse parses an HTTP response from a ListIAMResourcePolicyVersionsWithResponse call
+func ParseListIAMResourcePolicyVersionsResponse(rsp *http.Response) (*ListIAMResourcePolicyVersionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListIAMResourcePolicyVersionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMVersionPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetIAMResourcePolicyVersionResponse parses an HTTP response from a GetIAMResourcePolicyVersionWithResponse call
+func ParseGetIAMResourcePolicyVersionResponse(rsp *http.Response) (*GetIAMResourcePolicyVersionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetIAMResourcePolicyVersionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMStoredResourcePolicyVersion
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListIAMRoleBindingsResponse parses an HTTP response from a ListIAMRoleBindingsWithResponse call
+func ParseListIAMRoleBindingsResponse(rsp *http.Response) (*ListIAMRoleBindingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListIAMRoleBindingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMRoleBindingPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetIAMRoleBindingResponse parses an HTTP response from a GetIAMRoleBindingWithResponse call
+func ParseGetIAMRoleBindingResponse(rsp *http.Response) (*GetIAMRoleBindingResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetIAMRoleBindingResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMRoleBindingDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListIAMRoleBindingVersionsResponse parses an HTTP response from a ListIAMRoleBindingVersionsWithResponse call
+func ParseListIAMRoleBindingVersionsResponse(rsp *http.Response) (*ListIAMRoleBindingVersionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListIAMRoleBindingVersionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMVersionPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetIAMRoleBindingVersionResponse parses an HTTP response from a GetIAMRoleBindingVersionWithResponse call
+func ParseGetIAMRoleBindingVersionResponse(rsp *http.Response) (*GetIAMRoleBindingVersionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetIAMRoleBindingVersionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMStoredRoleBindingVersion
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListIAMRolesResponse parses an HTTP response from a ListIAMRolesWithResponse call
+func ParseListIAMRolesResponse(rsp *http.Response) (*ListIAMRolesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListIAMRolesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMRolePage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteIAMRoleResponse parses an HTTP response from a DeleteIAMRoleWithResponse call
+func ParseDeleteIAMRoleResponse(rsp *http.Response) (*DeleteIAMRoleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteIAMRoleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMApplyOutcome
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetIAMRoleResponse parses an HTTP response from a GetIAMRoleWithResponse call
+func ParseGetIAMRoleResponse(rsp *http.Response) (*GetIAMRoleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetIAMRoleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMRoleDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCloneIAMRoleResponse parses an HTTP response from a CloneIAMRoleWithResponse call
+func ParseCloneIAMRoleResponse(rsp *http.Response) (*CloneIAMRoleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CloneIAMRoleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMPlan
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListIAMRoleVersionsResponse parses an HTTP response from a ListIAMRoleVersionsWithResponse call
+func ParseListIAMRoleVersionsResponse(rsp *http.Response) (*ListIAMRoleVersionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListIAMRoleVersionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMVersionPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetIAMRoleVersionResponse parses an HTTP response from a GetIAMRoleVersionWithResponse call
+func ParseGetIAMRoleVersionResponse(rsp *http.Response) (*GetIAMRoleVersionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetIAMRoleVersionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMStoredRoleVersion
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSimulateIAMResponse parses an HTTP response from a SimulateIAMWithResponse call
+func ParseSimulateIAMResponse(rsp *http.Response) (*SimulateIAMResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SimulateIAMResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IAMExplanation
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorModel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON500 = &dest
 
 	}
 
@@ -45896,7 +52721,7 @@ func ParseListInstancesResponse(rsp *http.Response) (*ListInstancesResponse, err
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListOutputBody1
+		var dest SemanticListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46424,7 +53249,7 @@ func ParseListInstanceVerificationRunsResponse(rsp *http.Response) (*ListInstanc
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest RunListOutputBody
+		var dest SemanticRunListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46603,15 +53428,15 @@ func ParseRemoveOrgMemberResponse(rsp *http.Response) (*RemoveOrgMemberResponse,
 	return response, nil
 }
 
-// ParseSetMemberRoleResponse parses an HTTP response from a SetMemberRoleWithResponse call
-func ParseSetMemberRoleResponse(rsp *http.Response) (*SetMemberRoleResponse, error) {
+// ParseInviteOrganizationMemberResponse parses an HTTP response from a InviteOrganizationMemberWithResponse call
+func ParseInviteOrganizationMemberResponse(rsp *http.Response) (*InviteOrganizationMemberResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &SetMemberRoleResponse{
+	response := &InviteOrganizationMemberResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -46647,7 +53472,7 @@ func ParseListNotificationEndpointsResponse(rsp *http.Response) (*ListNotificati
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListOutputBody5
+		var dest SemanticNotificationListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46826,39 +53651,6 @@ func ParseTestNotificationEndpointResponse(rsp *http.Response) (*TestNotificatio
 	return response, nil
 }
 
-// ParseGetPermissionCatalogResponse parses an HTTP response from a GetPermissionCatalogWithResponse call
-func ParseGetPermissionCatalogResponse(rsp *http.Response) (*GetPermissionCatalogResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetPermissionCatalogResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PermissionCatalogOutputBody
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSONDefault = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseListPlatformResourcesResponse parses an HTTP response from a ListPlatformResourcesWithResponse call
 func ParseListPlatformResourcesResponse(rsp *http.Response) (*ListPlatformResourcesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -46874,7 +53666,7 @@ func ParseListPlatformResourcesResponse(rsp *http.Response) (*ListPlatformResour
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListOutputBody2
+		var dest ListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -46973,7 +53765,7 @@ func ParseListPoliciesResponse(rsp *http.Response) (*ListPoliciesResponse, error
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListPoliciesOutputBody
+		var dest SemanticPolicyListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47167,7 +53959,7 @@ func ParseListPolicyPacksResponse(rsp *http.Response) (*ListPolicyPacksResponse,
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListPacksOutputBody
+		var dest SemanticPackListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47328,7 +54120,7 @@ func ParseListPolicyPackAssignmentsResponse(rsp *http.Response) (*ListPolicyPack
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListPackAssignmentsOutputBody
+		var dest SemanticAssignmentListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47362,72 +54154,6 @@ func ParseUnassignPolicyPackResponse(rsp *http.Response) (*UnassignPolicyPackRes
 	switch {
 	case rsp.StatusCode == 204:
 		break // No content-type
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSONDefault = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGetRBACMatrixResponse parses an HTTP response from a GetRBACMatrixWithResponse call
-func ParseGetRBACMatrixResponse(rsp *http.Response) (*GetRBACMatrixResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetRBACMatrixResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest GetRBACMatrixOutputBody
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSONDefault = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePutRBACMappingsResponse parses an HTTP response from a PutRBACMappingsWithResponse call
-func ParsePutRBACMappingsResponse(rsp *http.Response) (*PutRBACMappingsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PutRBACMappingsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PutRBACMappingsOutputBody
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest ErrorModel
@@ -47489,7 +54215,7 @@ func ParseListResourceTargetsResponse(rsp *http.Response) (*ListResourceTargetsR
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListOutputBody4
+		var dest SemanticListOutputBody1
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -47639,233 +54365,6 @@ func ParseUpdateResourceTargetResponse(rsp *http.Response) (*UpdateResourceTarge
 	return response, nil
 }
 
-// ParseRevokeResourceTargetGrantResponse parses an HTTP response from a RevokeResourceTargetGrantWithResponse call
-func ParseRevokeResourceTargetGrantResponse(rsp *http.Response) (*RevokeResourceTargetGrantResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &RevokeResourceTargetGrantResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DeleteOutputBody
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSONDefault = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseSetResourceTargetGrantResponse parses an HTTP response from a SetResourceTargetGrantWithResponse call
-func ParseSetResourceTargetGrantResponse(rsp *http.Response) (*SetResourceTargetGrantResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &SetResourceTargetGrantResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest GrantOutputBody
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSONDefault = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseListRolesResponse parses an HTTP response from a ListRolesWithResponse call
-func ParseListRolesResponse(rsp *http.Response) (*ListRolesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ListRolesResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListRolesOutputBody
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSONDefault = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseCreateRoleResponse parses an HTTP response from a CreateRoleWithResponse call
-func ParseCreateRoleResponse(rsp *http.Response) (*CreateRoleResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &CreateRoleResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest RoleOutputBody
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSONDefault = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDeleteRoleResponse parses an HTTP response from a DeleteRoleWithResponse call
-func ParseDeleteRoleResponse(rsp *http.Response) (*DeleteRoleResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DeleteRoleResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case rsp.StatusCode == 204:
-		break // No content-type
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSONDefault = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseGetRoleResponse parses an HTTP response from a GetRoleWithResponse call
-func ParseGetRoleResponse(rsp *http.Response) (*GetRoleResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &GetRoleResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest RoleOutputBody
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSONDefault = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseUpdateRoleResponse parses an HTTP response from a UpdateRoleWithResponse call
-func ParseUpdateRoleResponse(rsp *http.Response) (*UpdateRoleResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &UpdateRoleResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest RoleOutputBody
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
-		var dest ErrorModel
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSONDefault = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseListRolloutsResponse parses an HTTP response from a ListRolloutsWithResponse call
 func ParseListRolloutsResponse(rsp *http.Response) (*ListRolloutsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -47881,7 +54380,7 @@ func ParseListRolloutsResponse(rsp *http.Response) (*ListRolloutsResponse, error
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListRolloutsOutputBody
+		var dest SemanticRolloutListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -48112,7 +54611,7 @@ func ParseListRolloutTargetsResponse(rsp *http.Response) (*ListRolloutTargetsRes
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest TargetsOutputBody
+		var dest SemanticTargetsOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -48240,7 +54739,7 @@ func ParseListSecretStoresResponse(rsp *http.Response) (*ListSecretStoresRespons
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListOutputBody6
+		var dest SemanticSecretStoreListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -48653,7 +55152,7 @@ func ParseListTemplatesResponse(rsp *http.Response) (*ListTemplatesResponse, err
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListTemplatesOutputBody
+		var dest SemanticListTemplatesOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -48983,7 +55482,7 @@ func ParseListVerificationSuitesResponse(rsp *http.Response) (*ListVerificationS
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest SuiteListOutputBody
+		var dest SemanticSuiteListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -49082,7 +55581,7 @@ func ParseListTenantZonesResponse(rsp *http.Response) (*ListTenantZonesResponse,
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest ListZonesOutputBody
+		var dest SemanticZoneListOutputBody
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -49322,22 +55821,16 @@ func ParseGetReadyResponse(rsp *http.Response) (*GetReadyResponse, error) {
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
-	// ListCatalogSources List catalog source health and last-good snapshots (platform engineer)
+	// ListCatalogSources List catalog source health
 	// (GET /api/v1/admin/catalog/sources)
 	ListCatalogSources(w http.ResponseWriter, r *http.Request)
-	// SyncCatalog Sync trusted catalog sources independently (platform engineer)
+	// SyncCatalog Sync trusted catalog sources
 	// (POST /api/v1/admin/catalog/sync)
 	SyncCatalog(w http.ResponseWriter, r *http.Request)
-	// SetCatalogVisibility Set per-tenant/cluster visibility rules (platform engineer)
-	// (PUT /api/v1/admin/catalog/{item}/visibility)
-	SetCatalogVisibility(w http.ResponseWriter, r *http.Request, item string)
-	// SetSourceCatalogVisibility Set visibility for a source-qualified item (platform engineer)
-	// (PUT /api/v1/admin/catalog/{source}/{name}/visibility)
-	SetSourceCatalogVisibility(w http.ResponseWriter, r *http.Request, source string, name string, params SetSourceCatalogVisibilityParams)
-	// ListTemplateSources List template source health and last-good snapshots (platform engineer)
+	// ListTemplateSources List template source health
 	// (GET /api/v1/admin/templates/sources)
 	ListTemplateSources(w http.ResponseWriter, r *http.Request)
-	// SyncTemplates Sync trusted template sources independently (platform engineer)
+	// SyncTemplates Sync trusted template sources
 	// (POST /api/v1/admin/templates/sync)
 	SyncTemplates(w http.ResponseWriter, r *http.Request)
 	// InboxApprovals List pending approvals across all orgs the caller belongs to
@@ -49393,7 +55886,7 @@ type ServerInterface interface {
 	EnableAddonPrune(w http.ResponseWriter, r *http.Request, org string, id string)
 	// ListAgentChannels List agent channel pins
 	// (GET /api/v1/tenants/{org}/agent-channels)
-	ListAgentChannels(w http.ResponseWriter, r *http.Request, org string)
+	ListAgentChannels(w http.ResponseWriter, r *http.Request, org string, params ListAgentChannelsParams)
 	// GetApprovalConfig Get the org's effective approval policy config
 	// (GET /api/v1/tenants/{org}/approval-config)
 	GetApprovalConfig(w http.ResponseWriter, r *http.Request, org string)
@@ -49436,25 +55929,16 @@ type ServerInterface interface {
 	// BulkAssignPolicy Bulk assign a policy pack to cluster sets
 	// (POST /api/v1/tenants/{org}/bulk/policy:assign)
 	BulkAssignPolicy(w http.ResponseWriter, r *http.Request, org string)
-	// ListCatalog List catalog items visible to the tenant (optionally per cluster)
+	// ListCatalog List semantically authorized catalog items
 	// (GET /api/v1/tenants/{org}/catalog)
 	ListCatalog(w http.ResponseWriter, r *http.Request, org string, params ListCatalogParams)
-	// ListCatalogVisibility List effective catalog visibility for the tenant (platform rule AND org overlay)
-	// (GET /api/v1/tenants/{org}/catalog-visibility)
-	ListCatalogVisibility(w http.ResponseWriter, r *http.Request, org string)
-	// SetCatalogOrgVisibility Set the org-level visibility overlay for one catalog item (org admin)
-	// (PUT /api/v1/tenants/{org}/catalog-visibility/{item})
-	SetCatalogOrgVisibility(w http.ResponseWriter, r *http.Request, org string, item string)
-	// SetSourceCatalogOrgVisibility Set org visibility for a source-qualified item
-	// (PUT /api/v1/tenants/{org}/catalog-visibility/{source}/{name})
-	SetSourceCatalogOrgVisibility(w http.ResponseWriter, r *http.Request, org string, source string, name string, params SetSourceCatalogOrgVisibilityParams)
-	// GetCatalogItem Get a catalog item with schema, UI hints, and versions
+	// GetCatalogItem Get a semantically authorized catalog item
 	// (GET /api/v1/tenants/{org}/catalog/{item})
 	GetCatalogItem(w http.ResponseWriter, r *http.Request, org string, item string, params GetCatalogItemParams)
-	// UnpinCatalogVersion Remove the tenant's version pin
+	// UnpinCatalogVersion Remove an authorized catalog version pin
 	// (DELETE /api/v1/tenants/{org}/catalog/{item}/pin)
 	UnpinCatalogVersion(w http.ResponseWriter, r *http.Request, org string, item string, params UnpinCatalogVersionParams)
-	// PinCatalogVersion Pin the tenant to a catalog item version
+	// PinCatalogVersion Pin an authorized catalog item version
 	// (PUT /api/v1/tenants/{org}/catalog/{item}/pin)
 	PinCatalogVersion(w http.ResponseWriter, r *http.Request, org string, item string)
 	// GetSourceCatalogItem Get a source-qualified catalog item
@@ -49468,7 +55952,7 @@ type ServerInterface interface {
 	PinSourceCatalogVersion(w http.ResponseWriter, r *http.Request, org string, source string, name string, params PinSourceCatalogVersionParams)
 	// ListCloudAccounts List cloud accounts of a tenant
 	// (GET /api/v1/tenants/{org}/cloud-accounts)
-	ListCloudAccounts(w http.ResponseWriter, r *http.Request, org string)
+	ListCloudAccounts(w http.ResponseWriter, r *http.Request, org string, params ListCloudAccountsParams)
 	// RegisterCloudAccount Register a cloud account (role ARN + external ID, never keys)
 	// (POST /api/v1/tenants/{org}/cloud-accounts)
 	RegisterCloudAccount(w http.ResponseWriter, r *http.Request, org string)
@@ -49486,7 +55970,7 @@ type ServerInterface interface {
 	ValidateCloudAccount(w http.ResponseWriter, r *http.Request, org string, id string)
 	// ListClusterSets List cluster sets
 	// (GET /api/v1/tenants/{org}/cluster-sets)
-	ListClusterSets(w http.ResponseWriter, r *http.Request, org string)
+	ListClusterSets(w http.ResponseWriter, r *http.Request, org string, params ListClusterSetsParams)
 	// CreateClusterSet Create a cluster set
 	// (POST /api/v1/tenants/{org}/cluster-sets)
 	CreateClusterSet(w http.ResponseWriter, r *http.Request, org string)
@@ -49501,16 +55985,16 @@ type ServerInterface interface {
 	SetAgentChannel(w http.ResponseWriter, r *http.Request, org string, id string, channel string)
 	// ListClusterSetMembers Resolve cluster set members
 	// (GET /api/v1/tenants/{org}/cluster-sets/{id}/members)
-	ListClusterSetMembers(w http.ResponseWriter, r *http.Request, org string, id string)
+	ListClusterSetMembers(w http.ResponseWriter, r *http.Request, org string, id string, params ListClusterSetMembersParams)
 	// ListClusters List clusters of a tenant with connection health
 	// (GET /api/v1/tenants/{org}/clusters)
-	ListClusters(w http.ResponseWriter, r *http.Request, org string)
+	ListClusters(w http.ResponseWriter, r *http.Request, org string, params ListClustersParams)
 	// CreateCluster Register a new cluster record
 	// (POST /api/v1/tenants/{org}/clusters)
 	CreateCluster(w http.ResponseWriter, r *http.Request, org string)
 	// ListClusterAddons List discovered + managed addons for a cluster (team-filtered, with available versions)
 	// (GET /api/v1/tenants/{org}/clusters/{cluster}/addons)
-	ListClusterAddons(w http.ResponseWriter, r *http.Request, org string, cluster string)
+	ListClusterAddons(w http.ResponseWriter, r *http.Request, org string, cluster string, params ListClusterAddonsParams)
 	// AdoptAddon Adopt a (discovered or declared) addon into GitOps management
 	// (POST /api/v1/tenants/{org}/clusters/{cluster}/addons/{catalogItem}/adopt)
 	AdoptAddon(w http.ResponseWriter, r *http.Request, org string, cluster string, catalogItem string)
@@ -49523,6 +56007,18 @@ type ServerInterface interface {
 	// GetCluster Get a cluster
 	// (GET /api/v1/tenants/{org}/clusters/{id})
 	GetCluster(w http.ResponseWriter, r *http.Request, org string, id string)
+	// ListClusterAccessGrants Review native ClusterAccessGrants
+	// (GET /api/v1/tenants/{org}/clusters/{id}/access-grants)
+	ListClusterAccessGrants(w http.ResponseWriter, r *http.Request, org string, id string)
+	// DeactivateClusterAccessGrant Deactivate a ClusterAccessGrant
+	// (DELETE /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId})
+	DeactivateClusterAccessGrant(w http.ResponseWriter, r *http.Request, org string, id string, grantId string)
+	// AdjustClusterAccessGrant Adjust a proposed ClusterAccessGrant
+	// (PATCH /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId})
+	AdjustClusterAccessGrant(w http.ResponseWriter, r *http.Request, org string, id string, grantId string)
+	// ConfirmClusterAccessGrant Confirm a reviewed ClusterAccessGrant
+	// (POST /api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId}/confirm)
+	ConfirmClusterAccessGrant(w http.ResponseWriter, r *http.Request, org string, id string, grantId string)
 	// GetClusterAccessInfo OIDC access info for building a kubelogin kubeconfig (no secrets, no API URL)
 	// (GET /api/v1/tenants/{org}/clusters/{id}/access-info)
 	GetClusterAccessInfo(w http.ResponseWriter, r *http.Request, org string, id string)
@@ -49591,22 +56087,22 @@ type ServerInterface interface {
 	ListDrift(w http.ResponseWriter, r *http.Request, org string, params ListDriftParams)
 	// ListExemptions List exemptions
 	// (GET /api/v1/tenants/{org}/exemptions)
-	ListExemptions(w http.ResponseWriter, r *http.Request, org string)
+	ListExemptions(w http.ResponseWriter, r *http.Request, org string, params ListExemptionsParams)
 	// RequestExemption Request a time-boxed policy exemption
 	// (POST /api/v1/tenants/{org}/exemptions)
 	RequestExemption(w http.ResponseWriter, r *http.Request, org string)
-	// DecideExemption Approve or reject a pending exemption (platform_engineer only, v1 gate)
+	// DecideExemption Approve or reject a pending exemption
 	// (POST /api/v1/tenants/{org}/exemptions/{id}/decide)
 	DecideExemption(w http.ResponseWriter, r *http.Request, org string, id string)
 	// ListExtensions List extensions
 	// (GET /api/v1/tenants/{org}/extensions)
-	ListExtensions(w http.ResponseWriter, r *http.Request, org string)
+	ListExtensions(w http.ResponseWriter, r *http.Request, org string, params ListExtensionsParams)
 	// RegisterExtension Register a backend extension (pending until handshake verifies)
 	// (POST /api/v1/tenants/{org}/extensions)
 	RegisterExtension(w http.ResponseWriter, r *http.Request, org string)
 	// ListUiExtensions List UI extensions (Module Federation remotes)
 	// (GET /api/v1/tenants/{org}/extensions/ui)
-	ListUiExtensions(w http.ResponseWriter, r *http.Request, org string)
+	ListUiExtensions(w http.ResponseWriter, r *http.Request, org string, params ListUiExtensionsParams)
 	// RegisterUiExtension Register or update a UI extension remote
 	// (POST /api/v1/tenants/{org}/extensions/ui)
 	RegisterUiExtension(w http.ResponseWriter, r *http.Request, org string)
@@ -49619,13 +56115,13 @@ type ServerInterface interface {
 	// GetExtension Get an extension
 	// (GET /api/v1/tenants/{org}/extensions/{id})
 	GetExtension(w http.ResponseWriter, r *http.Request, org string, id string)
-	// RotateExtensionIdentity Rotate the extension's gateway identity secret (returned once; also lazily provisions identity for pre-ADR-0008 rows)
+	// RotateExtensionIdentity Rotate the extension's gateway identity secret
 	// (POST /api/v1/tenants/{org}/extensions/{id}/identity/rotate)
 	RotateExtensionIdentity(w http.ResponseWriter, r *http.Request, org string, id string)
-	// DeleteExtensionSession Drop the calling user's third-party session (logout/re-auth)
+	// DeleteExtensionSession Drop the calling user's third-party session
 	// (DELETE /api/v1/tenants/{org}/extensions/{id}/session)
 	DeleteExtensionSession(w http.ResponseWriter, r *http.Request, org string, id string)
-	// PutExtensionSession Store bootstrapped third-party session material for the calling user (oidc-sso-session)
+	// PutExtensionSession Store bootstrapped third-party session material for the calling user
 	// (POST /api/v1/tenants/{org}/extensions/{id}/session)
 	PutExtensionSession(w http.ResponseWriter, r *http.Request, org string, id string)
 	// VerifyExtension Run the SDK handshake and mark the extension ready
@@ -49654,7 +56150,7 @@ type ServerInterface interface {
 	GitConnectionCallback(w http.ResponseWriter, r *http.Request, org string, provider string, params GitConnectionCallbackParams)
 	// ListGitRepos List the org's registered GitOps repos (team-filtered)
 	// (GET /api/v1/tenants/{org}/git-repos)
-	ListGitRepos(w http.ResponseWriter, r *http.Request, org string)
+	ListGitRepos(w http.ResponseWriter, r *http.Request, org string, params ListGitReposParams)
 	// RegisterGitRepo Register an existing git repo (validates the GitHub App is installed)
 	// (POST /api/v1/tenants/{org}/git-repos)
 	RegisterGitRepo(w http.ResponseWriter, r *http.Request, org string)
@@ -49670,6 +56166,84 @@ type ServerInterface interface {
 	// EnsureGitRepoWebhook (Re)provision the repo's webhook (rotates the secret)
 	// (POST /api/v1/tenants/{org}/git-repos/{id}/webhook)
 	EnsureGitRepoWebhook(w http.ResponseWriter, r *http.Request, org string, id string)
+	// ApplyIAM applyIAM
+	// (POST /api/v1/tenants/{org}/iam/apply)
+	ApplyIAM(w http.ResponseWriter, r *http.Request, org string)
+	// EffectiveIAM effectiveIAM
+	// (GET /api/v1/tenants/{org}/iam/effective)
+	EffectiveIAM(w http.ResponseWriter, r *http.Request, org string, params EffectiveIAMParams)
+	// PlanIAM planIAM
+	// (POST /api/v1/tenants/{org}/iam/plan)
+	PlanIAM(w http.ResponseWriter, r *http.Request, org string)
+	// ListIAMPolicies listIAMPolicies
+	// (GET /api/v1/tenants/{org}/iam/policies)
+	ListIAMPolicies(w http.ResponseWriter, r *http.Request, org string, params ListIAMPoliciesParams)
+	// DeleteIAMPolicy deleteIAMPolicy
+	// (DELETE /api/v1/tenants/{org}/iam/policies/{name})
+	DeleteIAMPolicy(w http.ResponseWriter, r *http.Request, org string, name string, params DeleteIAMPolicyParams)
+	// GetIAMPolicy getIAMPolicy
+	// (GET /api/v1/tenants/{org}/iam/policies/{name})
+	GetIAMPolicy(w http.ResponseWriter, r *http.Request, org string, name string)
+	// CloneIAMPolicy cloneIAMPolicy
+	// (POST /api/v1/tenants/{org}/iam/policies/{name}/clone)
+	CloneIAMPolicy(w http.ResponseWriter, r *http.Request, org string, name string)
+	// ListIAMPolicyVersions listIAMPolicyVersions
+	// (GET /api/v1/tenants/{org}/iam/policies/{name}/versions)
+	ListIAMPolicyVersions(w http.ResponseWriter, r *http.Request, org string, name string, params ListIAMPolicyVersionsParams)
+	// GetIAMPolicyVersion getIAMPolicyVersion
+	// (GET /api/v1/tenants/{org}/iam/policies/{name}/versions/{version})
+	GetIAMPolicyVersion(w http.ResponseWriter, r *http.Request, org string, name string, version int64)
+	// GetIAMReconciliation getIAMReconciliation
+	// (GET /api/v1/tenants/{org}/iam/reconciliation)
+	GetIAMReconciliation(w http.ResponseWriter, r *http.Request, org string)
+	// ListIAMResourcePolicies listIAMResourcePolicies
+	// (GET /api/v1/tenants/{org}/iam/resource-policies)
+	ListIAMResourcePolicies(w http.ResponseWriter, r *http.Request, org string, params ListIAMResourcePoliciesParams)
+	// DeleteIAMResourcePolicy deleteIAMResourcePolicy
+	// (DELETE /api/v1/tenants/{org}/iam/resource-policies/{name})
+	DeleteIAMResourcePolicy(w http.ResponseWriter, r *http.Request, org string, name string, params DeleteIAMResourcePolicyParams)
+	// GetIAMResourcePolicy getIAMResourcePolicy
+	// (GET /api/v1/tenants/{org}/iam/resource-policies/{name})
+	GetIAMResourcePolicy(w http.ResponseWriter, r *http.Request, org string, name string)
+	// ListIAMResourcePolicyVersions listIAMResourcePolicyVersions
+	// (GET /api/v1/tenants/{org}/iam/resource-policies/{name}/versions)
+	ListIAMResourcePolicyVersions(w http.ResponseWriter, r *http.Request, org string, name string, params ListIAMResourcePolicyVersionsParams)
+	// GetIAMResourcePolicyVersion getIAMResourcePolicyVersion
+	// (GET /api/v1/tenants/{org}/iam/resource-policies/{name}/versions/{version})
+	GetIAMResourcePolicyVersion(w http.ResponseWriter, r *http.Request, org string, name string, version int64)
+	// ListIAMRoleBindings listIAMRoleBindings
+	// (GET /api/v1/tenants/{org}/iam/role-bindings)
+	ListIAMRoleBindings(w http.ResponseWriter, r *http.Request, org string, params ListIAMRoleBindingsParams)
+	// GetIAMRoleBinding getIAMRoleBinding
+	// (GET /api/v1/tenants/{org}/iam/role-bindings/{name})
+	GetIAMRoleBinding(w http.ResponseWriter, r *http.Request, org string, name string)
+	// ListIAMRoleBindingVersions listIAMRoleBindingVersions
+	// (GET /api/v1/tenants/{org}/iam/role-bindings/{name}/versions)
+	ListIAMRoleBindingVersions(w http.ResponseWriter, r *http.Request, org string, name string, params ListIAMRoleBindingVersionsParams)
+	// GetIAMRoleBindingVersion getIAMRoleBindingVersion
+	// (GET /api/v1/tenants/{org}/iam/role-bindings/{name}/versions/{version})
+	GetIAMRoleBindingVersion(w http.ResponseWriter, r *http.Request, org string, name string, version int64)
+	// ListIAMRoles listIAMRoles
+	// (GET /api/v1/tenants/{org}/iam/roles)
+	ListIAMRoles(w http.ResponseWriter, r *http.Request, org string, params ListIAMRolesParams)
+	// DeleteIAMRole deleteIAMRole
+	// (DELETE /api/v1/tenants/{org}/iam/roles/{name})
+	DeleteIAMRole(w http.ResponseWriter, r *http.Request, org string, name string, params DeleteIAMRoleParams)
+	// GetIAMRole getIAMRole
+	// (GET /api/v1/tenants/{org}/iam/roles/{name})
+	GetIAMRole(w http.ResponseWriter, r *http.Request, org string, name string)
+	// CloneIAMRole cloneIAMRole
+	// (POST /api/v1/tenants/{org}/iam/roles/{name}/clone)
+	CloneIAMRole(w http.ResponseWriter, r *http.Request, org string, name string)
+	// ListIAMRoleVersions listIAMRoleVersions
+	// (GET /api/v1/tenants/{org}/iam/roles/{name}/versions)
+	ListIAMRoleVersions(w http.ResponseWriter, r *http.Request, org string, name string, params ListIAMRoleVersionsParams)
+	// GetIAMRoleVersion getIAMRoleVersion
+	// (GET /api/v1/tenants/{org}/iam/roles/{name}/versions/{version})
+	GetIAMRoleVersion(w http.ResponseWriter, r *http.Request, org string, name string, version int64)
+	// SimulateIAM simulateIAM
+	// (POST /api/v1/tenants/{org}/iam/simulate)
+	SimulateIAM(w http.ResponseWriter, r *http.Request, org string)
 	// ListIdentityClients List OIDC clients of a tenant (org admin only)
 	// (GET /api/v1/tenants/{org}/identity/clients)
 	ListIdentityClients(w http.ResponseWriter, r *http.Request, org string)
@@ -49769,18 +56343,18 @@ type ServerInterface interface {
 	// RetryInstanceVerificationRun Retry a failed verification attempt after revalidation
 	// (POST /api/v1/tenants/{org}/instances/{id}/verification/runs/{runId}/retry)
 	RetryInstanceVerificationRun(w http.ResponseWriter, r *http.Request, org string, id string, runId string)
-	// ListOrgMembers Org-wide member view (highest role + teams)
+	// ListOrgMembers Pure organization membership and teams
 	// (GET /api/v1/tenants/{org}/members)
 	ListOrgMembers(w http.ResponseWriter, r *http.Request, org string, params ListOrgMembersParams)
 	// RemoveOrgMember Remove a user from the organization (org admin only)
 	// (DELETE /api/v1/tenants/{org}/members/{subject})
 	RemoveOrgMember(w http.ResponseWriter, r *http.Request, org string, subject string)
-	// SetMemberRole Set a user's org role (org admin only)
+	// InviteOrganizationMember Invite an organization member and optionally add teams
 	// (PUT /api/v1/tenants/{org}/members/{subject})
-	SetMemberRole(w http.ResponseWriter, r *http.Request, org string, subject string)
+	InviteOrganizationMember(w http.ResponseWriter, r *http.Request, org string, subject string)
 	// ListNotificationEndpoints List notification endpoints
 	// (GET /api/v1/tenants/{org}/notification-endpoints)
-	ListNotificationEndpoints(w http.ResponseWriter, r *http.Request, org string)
+	ListNotificationEndpoints(w http.ResponseWriter, r *http.Request, org string, params ListNotificationEndpointsParams)
 	// CreateNotificationEndpoint Create a notification endpoint (slack|webhook)
 	// (POST /api/v1/tenants/{org}/notification-endpoints)
 	CreateNotificationEndpoint(w http.ResponseWriter, r *http.Request, org string)
@@ -49796,9 +56370,6 @@ type ServerInterface interface {
 	// TestNotificationEndpoint Send a test notification to an endpoint
 	// (POST /api/v1/tenants/{org}/notification-endpoints/{id}/test)
 	TestNotificationEndpoint(w http.ResponseWriter, r *http.Request, org string, id string)
-	// GetPermissionCatalog Static permission catalog for the role editor
-	// (GET /api/v1/tenants/{org}/permissions/catalog)
-	GetPermissionCatalog(w http.ResponseWriter, r *http.Request, org string)
 	// ListPlatformResources List tenant platform resources (keycloak realm/client, dns zone, namespace)
 	// (GET /api/v1/tenants/{org}/platform-resources)
 	ListPlatformResources(w http.ResponseWriter, r *http.Request, org string)
@@ -49810,7 +56381,7 @@ type ServerInterface interface {
 	GetPlatformResource(w http.ResponseWriter, r *http.Request, org string, id string)
 	// ListPolicies List policies (org + platform-global)
 	// (GET /api/v1/tenants/{org}/policies)
-	ListPolicies(w http.ResponseWriter, r *http.Request, org string)
+	ListPolicies(w http.ResponseWriter, r *http.Request, org string, params ListPoliciesParams)
 	// CreatePolicy Create a policy (rego, target request|render)
 	// (POST /api/v1/tenants/{org}/policies)
 	CreatePolicy(w http.ResponseWriter, r *http.Request, org string)
@@ -49823,16 +56394,16 @@ type ServerInterface interface {
 	// GetPolicy Get a policy
 	// (GET /api/v1/tenants/{org}/policies/{id})
 	GetPolicy(w http.ResponseWriter, r *http.Request, org string, id string)
-	// UpdatePolicy Update a policy (bumps version; exemptions bind the stable ID, so renames/edits keep them valid)
+	// UpdatePolicy Update a policy
 	// (PUT /api/v1/tenants/{org}/policies/{id})
 	UpdatePolicy(w http.ResponseWriter, r *http.Request, org string, id string)
 	// ListPolicyPacks List policy packs (org + platform-global)
 	// (GET /api/v1/tenants/{org}/policy-packs)
-	ListPolicyPacks(w http.ResponseWriter, r *http.Request, org string)
+	ListPolicyPacks(w http.ResponseWriter, r *http.Request, org string, params ListPolicyPacksParams)
 	// CreatePolicyPack Create a policy pack (kyverno|cel-vap)
 	// (POST /api/v1/tenants/{org}/policy-packs)
 	CreatePolicyPack(w http.ResponseWriter, r *http.Request, org string)
-	// DeletePolicyPack Delete a policy pack (409 while assigned unless force=true)
+	// DeletePolicyPack Delete a policy pack
 	// (DELETE /api/v1/tenants/{org}/policy-packs/{id})
 	DeletePolicyPack(w http.ResponseWriter, r *http.Request, org string, id string, params DeletePolicyPackParams)
 	// GetPolicyPack Get a policy pack
@@ -49843,16 +56414,10 @@ type ServerInterface interface {
 	AssignPolicyPack(w http.ResponseWriter, r *http.Request, org string, id string)
 	// ListPolicyPackAssignments List a policy pack's assignments
 	// (GET /api/v1/tenants/{org}/policy-packs/{id}/assignments)
-	ListPolicyPackAssignments(w http.ResponseWriter, r *http.Request, org string, id string)
+	ListPolicyPackAssignments(w http.ResponseWriter, r *http.Request, org string, id string, params ListPolicyPackAssignmentsParams)
 	// UnassignPolicyPack Remove a policy pack assignment
 	// (DELETE /api/v1/tenants/{org}/policy-packs/{id}/assignments/{assignmentId})
 	UnassignPolicyPack(w http.ResponseWriter, r *http.Request, org string, id string, assignmentId string)
-	// GetRBACMatrix RBAC matrix: tenant Keycloak groups × cluster roles with current mappings
-	// (GET /api/v1/tenants/{org}/rbac)
-	GetRBACMatrix(w http.ResponseWriter, r *http.Request, org string)
-	// PutRBACMappings Declarative bulk set of team→role mappings, applied atomically (tenant.rbac.manage)
-	// (PUT /api/v1/tenants/{org}/rbac/mappings)
-	PutRBACMappings(w http.ResponseWriter, r *http.Request, org string)
 	// ListResourceTargetProviders List resource target provider config and UI schemas
 	// (GET /api/v1/tenants/{org}/resource-target-providers)
 	ListResourceTargetProviders(w http.ResponseWriter, r *http.Request, org string)
@@ -49871,30 +56436,9 @@ type ServerInterface interface {
 	// UpdateResourceTarget Update target policy with optimistic concurrency
 	// (PATCH /api/v1/tenants/{org}/resource-targets/{id})
 	UpdateResourceTarget(w http.ResponseWriter, r *http.Request, org string, id string)
-	// RevokeResourceTargetGrant Revoke a team's target grant
-	// (DELETE /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId})
-	RevokeResourceTargetGrant(w http.ResponseWriter, r *http.Request, org string, id string, teamId string)
-	// SetResourceTargetGrant Set a team's view, use, or provision grant
-	// (PUT /api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId})
-	SetResourceTargetGrant(w http.ResponseWriter, r *http.Request, org string, id string, teamId string)
-	// ListRoles List org roles (built-in and custom)
-	// (GET /api/v1/tenants/{org}/roles)
-	ListRoles(w http.ResponseWriter, r *http.Request, org string)
-	// CreateRole Create a custom org role (tenant.rbac.manage)
-	// (POST /api/v1/tenants/{org}/roles)
-	CreateRole(w http.ResponseWriter, r *http.Request, org string)
-	// DeleteRole Delete a custom role (tenant.rbac.manage; built-ins are never deletable)
-	// (DELETE /api/v1/tenants/{org}/roles/{role})
-	DeleteRole(w http.ResponseWriter, r *http.Request, org string, role string)
-	// GetRole Get one org role by name or ID
-	// (GET /api/v1/tenants/{org}/roles/{role})
-	GetRole(w http.ResponseWriter, r *http.Request, org string, role string)
-	// UpdateRole Edit a role (tenant.rbac.manage; built-in names are immutable; the tenant.admin guardrail applies)
-	// (PATCH /api/v1/tenants/{org}/roles/{role})
-	UpdateRole(w http.ResponseWriter, r *http.Request, org string, role string)
 	// ListRollouts List rollouts
 	// (GET /api/v1/tenants/{org}/rollouts)
-	ListRollouts(w http.ResponseWriter, r *http.Request, org string)
+	ListRollouts(w http.ResponseWriter, r *http.Request, org string, params ListRolloutsParams)
 	// CreateRollout Create a staged fleet rollout
 	// (POST /api/v1/tenants/{org}/rollouts)
 	CreateRollout(w http.ResponseWriter, r *http.Request, org string)
@@ -49916,18 +56460,18 @@ type ServerInterface interface {
 	// ListRolloutTargets List rollout target status for a stage
 	// (GET /api/v1/tenants/{org}/rollouts/{id}/targets)
 	ListRolloutTargets(w http.ResponseWriter, r *http.Request, org string, id string, params ListRolloutTargetsParams)
-	// GetScaffoldRun Get a scaffold run with per-phase step states and outputs (UI polls this)
+	// GetScaffoldRun Get an authorized scaffold run
 	// (GET /api/v1/tenants/{org}/scaffold-runs/{runId})
 	GetScaffoldRun(w http.ResponseWriter, r *http.Request, org string, runId string)
-	// CancelScaffoldRun Cooperatively cancel a scaffold run (retains already-created outputs)
+	// CancelScaffoldRun Cancel an authorized scaffold run
 	// (POST /api/v1/tenants/{org}/scaffold-runs/{runId}/cancel)
 	CancelScaffoldRun(w http.ResponseWriter, r *http.Request, org string, runId string)
-	// RetryScaffoldRun Resume a failed scaffold run from its first non-completed step
+	// RetryScaffoldRun Retry an authorized failed scaffold run
 	// (POST /api/v1/tenants/{org}/scaffold-runs/{runId}/retry)
 	RetryScaffoldRun(w http.ResponseWriter, r *http.Request, org string, runId string)
 	// ListSecretStores List secret stores (own cluster-scoped plus platform stores)
 	// (GET /api/v1/tenants/{org}/secret-stores)
-	ListSecretStores(w http.ResponseWriter, r *http.Request, org string)
+	ListSecretStores(w http.ResponseWriter, r *http.Request, org string, params ListSecretStoresParams)
 	// CreateSecretStore Register a secret store
 	// (POST /api/v1/tenants/{org}/secret-stores)
 	CreateSecretStore(w http.ResponseWriter, r *http.Request, org string)
@@ -49946,7 +56490,7 @@ type ServerInterface interface {
 	// ListTeams List teams of a tenant
 	// (GET /api/v1/tenants/{org}/teams)
 	ListTeams(w http.ResponseWriter, r *http.Request, org string)
-	// CreateTeam Create a team granting an org role (org admin only)
+	// CreateTeam Create a pure organization team (org admin only)
 	// (POST /api/v1/tenants/{org}/teams)
 	CreateTeam(w http.ResponseWriter, r *http.Request, org string)
 	// DeleteTeam Delete a team (org admin only; default teams are protected)
@@ -49964,13 +56508,13 @@ type ServerInterface interface {
 	// RemoveMember Remove a user from a team (platform-engineer/admin only)
 	// (DELETE /api/v1/tenants/{org}/teams/{team}/members/{subject})
 	RemoveMember(w http.ResponseWriter, r *http.Request, org string, team string, subject string)
-	// ListTemplates List software templates visible to the tenant at their effective versions
+	// ListTemplates List semantically authorized software templates
 	// (GET /api/v1/tenants/{org}/templates)
-	ListTemplates(w http.ResponseWriter, r *http.Request, org string)
-	// GetTemplate Get a template with its values schema and optional uiSchema
+	ListTemplates(w http.ResponseWriter, r *http.Request, org string, params ListTemplatesParams)
+	// GetTemplate Get an authorized software template
 	// (GET /api/v1/tenants/{org}/templates/{name})
 	GetTemplate(w http.ResponseWriter, r *http.Request, org string, name string)
-	// CreateScaffoldRun Create a scaffold run (idempotent: identical resubmits return the existing run)
+	// CreateScaffoldRun Create a scaffold run from an authorized template
 	// (POST /api/v1/tenants/{org}/templates/{name}/runs)
 	CreateScaffoldRun(w http.ResponseWriter, r *http.Request, org string, name string)
 	// GetSourceTemplate Get a source-qualified software template
@@ -49996,7 +56540,7 @@ type ServerInterface interface {
 	RevokeVerificationGrant(w http.ResponseWriter, r *http.Request, org string, id string)
 	// ListVerificationSuites List admitted suite releases
 	// (GET /api/v1/tenants/{org}/verification-suites)
-	ListVerificationSuites(w http.ResponseWriter, r *http.Request, org string)
+	ListVerificationSuites(w http.ResponseWriter, r *http.Request, org string, params ListVerificationSuitesParams)
 	// CreateVerificationSuite Import an exact verified suite release
 	// (POST /api/v1/tenants/{org}/verification-suites)
 	CreateVerificationSuite(w http.ResponseWriter, r *http.Request, org string)
@@ -50005,7 +56549,7 @@ type ServerInterface interface {
 	PreviewVerificationSuite(w http.ResponseWriter, r *http.Request, org string)
 	// ListTenantZones List tenant zones owned by this org
 	// (GET /api/v1/tenants/{org}/zones)
-	ListTenantZones(w http.ResponseWriter, r *http.Request, org string)
+	ListTenantZones(w http.ResponseWriter, r *http.Request, org string, params ListTenantZonesParams)
 	// RequestTenantZone Request a new tenant zone (approval-gated by default)
 	// (POST /api/v1/tenants/{org}/zones)
 	RequestTenantZone(w http.ResponseWriter, r *http.Request, org string)
@@ -50057,83 +56601,6 @@ func (siw *ServerInterfaceWrapper) SyncCatalog(w http.ResponseWriter, r *http.Re
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.SyncCatalog(w, r)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// SetCatalogVisibility operation middleware
-func (siw *ServerInterfaceWrapper) SetCatalogVisibility(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "item" -------------
-	var item string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "item", r.PathValue("item"), &item, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "item", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.SetCatalogVisibility(w, r, item)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// SetSourceCatalogVisibility operation middleware
-func (siw *ServerInterfaceWrapper) SetSourceCatalogVisibility(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "source" -------------
-	var source string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "source", r.PathValue("source"), &source, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "source", Err: err})
-		return
-	}
-
-	// ------------- Path parameter "name" -------------
-	var name string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
-		return
-	}
-
-	// Parameter object where we will unmarshal all parameters from the context
-	var params SetSourceCatalogVisibilityParams
-
-	// ------------- Optional query parameter "cluster" -------------
-
-	err = runtime.BindQueryParameterWithOptions("form", false, false, "cluster", r.URL.Query(), &params.Cluster, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
-	if err != nil {
-		var requiredError *runtime.RequiredParameterError
-		if errors.As(err, &requiredError) {
-			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cluster"})
-		} else {
-			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cluster", Err: err})
-		}
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.SetSourceCatalogVisibility(w, r, source, name, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -50590,8 +57057,37 @@ func (siw *ServerInterfaceWrapper) ListAgentChannels(w http.ResponseWriter, r *h
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAgentChannelsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListAgentChannels(w, r, org)
+		siw.Handler.ListAgentChannels(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -50693,6 +57189,32 @@ func (siw *ServerInterfaceWrapper) ListApprovals(w http.ResponseWriter, r *http.
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "requester"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "requester", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
 		}
 		return
 	}
@@ -51342,127 +57864,6 @@ func (siw *ServerInterfaceWrapper) ListCatalog(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
-// ListCatalogVisibility operation middleware
-func (siw *ServerInterfaceWrapper) ListCatalogVisibility(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "org" -------------
-	var org string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListCatalogVisibility(w, r, org)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// SetCatalogOrgVisibility operation middleware
-func (siw *ServerInterfaceWrapper) SetCatalogOrgVisibility(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "org" -------------
-	var org string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
-		return
-	}
-
-	// ------------- Path parameter "item" -------------
-	var item string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "item", r.PathValue("item"), &item, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "item", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.SetCatalogOrgVisibility(w, r, org, item)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// SetSourceCatalogOrgVisibility operation middleware
-func (siw *ServerInterfaceWrapper) SetSourceCatalogOrgVisibility(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "org" -------------
-	var org string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
-		return
-	}
-
-	// ------------- Path parameter "source" -------------
-	var source string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "source", r.PathValue("source"), &source, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "source", Err: err})
-		return
-	}
-
-	// ------------- Path parameter "name" -------------
-	var name string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
-		return
-	}
-
-	// Parameter object where we will unmarshal all parameters from the context
-	var params SetSourceCatalogOrgVisibilityParams
-
-	// ------------- Optional query parameter "cluster" -------------
-
-	err = runtime.BindQueryParameterWithOptions("form", false, false, "cluster", r.URL.Query(), &params.Cluster, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
-	if err != nil {
-		var requiredError *runtime.RequiredParameterError
-		if errors.As(err, &requiredError) {
-			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cluster"})
-		} else {
-			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cluster", Err: err})
-		}
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.SetSourceCatalogOrgVisibility(w, r, org, source, name, params)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
 // GetCatalogItem operation middleware
 func (siw *ServerInterfaceWrapper) GetCatalogItem(w http.ResponseWriter, r *http.Request) {
 
@@ -51795,8 +58196,37 @@ func (siw *ServerInterfaceWrapper) ListCloudAccounts(w http.ResponseWriter, r *h
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListCloudAccountsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListCloudAccounts(w, r, org)
+		siw.Handler.ListCloudAccounts(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -52003,8 +58433,37 @@ func (siw *ServerInterfaceWrapper) ListClusterSets(w http.ResponseWriter, r *htt
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListClusterSetsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListClusterSets(w, r, org)
+		siw.Handler.ListClusterSets(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -52178,8 +58637,37 @@ func (siw *ServerInterfaceWrapper) ListClusterSetMembers(w http.ResponseWriter, 
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListClusterSetMembersParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListClusterSetMembers(w, r, org, id)
+		siw.Handler.ListClusterSetMembers(w, r, org, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -52204,8 +58692,37 @@ func (siw *ServerInterfaceWrapper) ListClusters(w http.ResponseWriter, r *http.R
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListClustersParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListClusters(w, r, org)
+		siw.Handler.ListClusters(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -52265,8 +58782,37 @@ func (siw *ServerInterfaceWrapper) ListClusterAddons(w http.ResponseWriter, r *h
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListClusterAddonsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListClusterAddons(w, r, org, cluster)
+		siw.Handler.ListClusterAddons(w, r, org, cluster, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -52434,6 +58980,173 @@ func (siw *ServerInterfaceWrapper) GetCluster(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetCluster(w, r, org, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListClusterAccessGrants operation middleware
+func (siw *ServerInterfaceWrapper) ListClusterAccessGrants(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListClusterAccessGrants(w, r, org, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeactivateClusterAccessGrant operation middleware
+func (siw *ServerInterfaceWrapper) DeactivateClusterAccessGrant(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "grantId" -------------
+	var grantId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "grantId", r.PathValue("grantId"), &grantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "grantId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeactivateClusterAccessGrant(w, r, org, id, grantId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AdjustClusterAccessGrant operation middleware
+func (siw *ServerInterfaceWrapper) AdjustClusterAccessGrant(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "grantId" -------------
+	var grantId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "grantId", r.PathValue("grantId"), &grantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "grantId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AdjustClusterAccessGrant(w, r, org, id, grantId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ConfirmClusterAccessGrant operation middleware
+func (siw *ServerInterfaceWrapper) ConfirmClusterAccessGrant(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "id" -------------
+	var id string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "grantId" -------------
+	var grantId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "grantId", r.PathValue("grantId"), &grantId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "grantId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ConfirmClusterAccessGrant(w, r, org, id, grantId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -53246,6 +59959,32 @@ func (siw *ServerInterfaceWrapper) ListDrift(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListDrift(w, r, org, params)
 	}))
@@ -53272,8 +60011,37 @@ func (siw *ServerInterfaceWrapper) ListExemptions(w http.ResponseWriter, r *http
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListExemptionsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListExemptions(w, r, org)
+		siw.Handler.ListExemptions(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -53359,8 +60127,37 @@ func (siw *ServerInterfaceWrapper) ListExtensions(w http.ResponseWriter, r *http
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListExtensionsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListExtensions(w, r, org)
+		siw.Handler.ListExtensions(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -53411,8 +60208,37 @@ func (siw *ServerInterfaceWrapper) ListUiExtensions(w http.ResponseWriter, r *ht
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListUiExtensionsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListUiExtensions(w, r, org)
+		siw.Handler.ListUiExtensions(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -54003,8 +60829,37 @@ func (siw *ServerInterfaceWrapper) ListGitRepos(w http.ResponseWriter, r *http.R
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListGitReposParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListGitRepos(w, r, org)
+		siw.Handler.ListGitRepos(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -54200,6 +61055,1307 @@ func (siw *ServerInterfaceWrapper) EnsureGitRepoWebhook(w http.ResponseWriter, r
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.EnsureGitRepoWebhook(w, r, org, id)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ApplyIAM operation middleware
+func (siw *ServerInterfaceWrapper) ApplyIAM(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ApplyIAM(w, r, org)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// EffectiveIAM operation middleware
+func (siw *ServerInterfaceWrapper) EffectiveIAM(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params EffectiveIAMParams
+
+	// ------------- Optional query parameter "subjectUserId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "subjectUserId", r.URL.Query(), &params.SubjectUserId, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "subjectUserId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "subjectUserId", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "action" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "action", r.URL.Query(), &params.Action, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "action"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "action", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "resourceIrn" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "resourceIrn", r.URL.Query(), &params.ResourceIrn, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "resourceIrn"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "resourceIrn", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "clusterId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "clusterId", r.URL.Query(), &params.ClusterId, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "clusterId"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "clusterId", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "after" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "after", r.URL.Query(), &params.After, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "after"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "after", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.EffectiveIAM(w, r, org, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PlanIAM operation middleware
+func (siw *ServerInterfaceWrapper) PlanIAM(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PlanIAM(w, r, org)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListIAMPolicies operation middleware
+func (siw *ServerInterfaceWrapper) ListIAMPolicies(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListIAMPoliciesParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "after" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "after", r.URL.Query(), &params.After, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "after"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "after", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListIAMPolicies(w, r, org, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteIAMPolicy operation middleware
+func (siw *ServerInterfaceWrapper) DeleteIAMPolicy(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteIAMPolicyParams
+
+	// ------------- Required query parameter "expectedRevision" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, true, "expectedRevision", r.URL.Query(), &params.ExpectedRevision, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "expectedRevision"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "expectedRevision", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = IdempotencyKey
+
+	} else {
+		err := fmt.Errorf("Header parameter Idempotency-Key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Idempotency-Key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteIAMPolicy(w, r, org, name, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetIAMPolicy operation middleware
+func (siw *ServerInterfaceWrapper) GetIAMPolicy(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetIAMPolicy(w, r, org, name)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CloneIAMPolicy operation middleware
+func (siw *ServerInterfaceWrapper) CloneIAMPolicy(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CloneIAMPolicy(w, r, org, name)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListIAMPolicyVersions operation middleware
+func (siw *ServerInterfaceWrapper) ListIAMPolicyVersions(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListIAMPolicyVersionsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "after" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "after", r.URL.Query(), &params.After, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "after"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "after", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListIAMPolicyVersions(w, r, org, name, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetIAMPolicyVersion operation middleware
+func (siw *ServerInterfaceWrapper) GetIAMPolicyVersion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "version" -------------
+	var version int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "version", r.PathValue("version"), &version, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "version", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetIAMPolicyVersion(w, r, org, name, version)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetIAMReconciliation operation middleware
+func (siw *ServerInterfaceWrapper) GetIAMReconciliation(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetIAMReconciliation(w, r, org)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListIAMResourcePolicies operation middleware
+func (siw *ServerInterfaceWrapper) ListIAMResourcePolicies(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListIAMResourcePoliciesParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "after" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "after", r.URL.Query(), &params.After, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "after"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "after", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListIAMResourcePolicies(w, r, org, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteIAMResourcePolicy operation middleware
+func (siw *ServerInterfaceWrapper) DeleteIAMResourcePolicy(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteIAMResourcePolicyParams
+
+	// ------------- Required query parameter "expectedRevision" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, true, "expectedRevision", r.URL.Query(), &params.ExpectedRevision, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "expectedRevision"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "expectedRevision", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = IdempotencyKey
+
+	} else {
+		err := fmt.Errorf("Header parameter Idempotency-Key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Idempotency-Key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteIAMResourcePolicy(w, r, org, name, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetIAMResourcePolicy operation middleware
+func (siw *ServerInterfaceWrapper) GetIAMResourcePolicy(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetIAMResourcePolicy(w, r, org, name)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListIAMResourcePolicyVersions operation middleware
+func (siw *ServerInterfaceWrapper) ListIAMResourcePolicyVersions(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListIAMResourcePolicyVersionsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "after" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "after", r.URL.Query(), &params.After, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "after"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "after", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListIAMResourcePolicyVersions(w, r, org, name, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetIAMResourcePolicyVersion operation middleware
+func (siw *ServerInterfaceWrapper) GetIAMResourcePolicyVersion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "version" -------------
+	var version int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "version", r.PathValue("version"), &version, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "version", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetIAMResourcePolicyVersion(w, r, org, name, version)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListIAMRoleBindings operation middleware
+func (siw *ServerInterfaceWrapper) ListIAMRoleBindings(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListIAMRoleBindingsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "after" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "after", r.URL.Query(), &params.After, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "after"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "after", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListIAMRoleBindings(w, r, org, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetIAMRoleBinding operation middleware
+func (siw *ServerInterfaceWrapper) GetIAMRoleBinding(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetIAMRoleBinding(w, r, org, name)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListIAMRoleBindingVersions operation middleware
+func (siw *ServerInterfaceWrapper) ListIAMRoleBindingVersions(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListIAMRoleBindingVersionsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "after" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "after", r.URL.Query(), &params.After, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "after"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "after", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListIAMRoleBindingVersions(w, r, org, name, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetIAMRoleBindingVersion operation middleware
+func (siw *ServerInterfaceWrapper) GetIAMRoleBindingVersion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "version" -------------
+	var version int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "version", r.PathValue("version"), &version, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "version", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetIAMRoleBindingVersion(w, r, org, name, version)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListIAMRoles operation middleware
+func (siw *ServerInterfaceWrapper) ListIAMRoles(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListIAMRolesParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "after" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "after", r.URL.Query(), &params.After, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "after"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "after", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListIAMRoles(w, r, org, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// DeleteIAMRole operation middleware
+func (siw *ServerInterfaceWrapper) DeleteIAMRole(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params DeleteIAMRoleParams
+
+	// ------------- Required query parameter "expectedRevision" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, true, "expectedRevision", r.URL.Query(), &params.ExpectedRevision, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "expectedRevision"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "expectedRevision", Err: err})
+		}
+		return
+	}
+
+	headers := r.Header
+
+	// ------------- Required header parameter "Idempotency-Key" -------------
+	if valueList, found := headers[http.CanonicalHeaderKey("Idempotency-Key")]; found {
+		var IdempotencyKey string
+		n := len(valueList)
+		if n != 1 {
+			siw.ErrorHandlerFunc(w, r, &TooManyValuesForParamError{ParamName: "Idempotency-Key", Count: n})
+			return
+		}
+
+		err = runtime.BindStyledParameterWithOptions("simple", "Idempotency-Key", valueList[0], &IdempotencyKey, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""})
+		if err != nil {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "Idempotency-Key", Err: err})
+			return
+		}
+
+		params.IdempotencyKey = IdempotencyKey
+
+	} else {
+		err := fmt.Errorf("Header parameter Idempotency-Key is required, but not found")
+		siw.ErrorHandlerFunc(w, r, &RequiredHeaderError{ParamName: "Idempotency-Key", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteIAMRole(w, r, org, name, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetIAMRole operation middleware
+func (siw *ServerInterfaceWrapper) GetIAMRole(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetIAMRole(w, r, org, name)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// CloneIAMRole operation middleware
+func (siw *ServerInterfaceWrapper) CloneIAMRole(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CloneIAMRole(w, r, org, name)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListIAMRoleVersions operation middleware
+func (siw *ServerInterfaceWrapper) ListIAMRoleVersions(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListIAMRoleVersionsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "after" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "after", r.URL.Query(), &params.After, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "after"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "after", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListIAMRoleVersions(w, r, org, name, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetIAMRoleVersion operation middleware
+func (siw *ServerInterfaceWrapper) GetIAMRoleVersion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "name" -------------
+	var name string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "name", r.PathValue("name"), &name, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "name", Err: err})
+		return
+	}
+
+	// ------------- Path parameter "version" -------------
+	var version int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "version", r.PathValue("version"), &version, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "version", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetIAMRoleVersion(w, r, org, name, version)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SimulateIAM operation middleware
+func (siw *ServerInterfaceWrapper) SimulateIAM(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "org" -------------
+	var org string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SimulateIAM(w, r, org)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -54685,6 +62841,32 @@ func (siw *ServerInterfaceWrapper) ListInstances(w http.ResponseWriter, r *http.
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "ownerTeam"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "ownerTeam", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
 		}
 		return
 	}
@@ -55281,6 +63463,19 @@ func (siw *ServerInterfaceWrapper) ListInstanceVerificationRuns(w http.ResponseW
 		return
 	}
 
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListInstanceVerificationRuns(w, r, org, id, params)
 	}))
@@ -55492,8 +63687,8 @@ func (siw *ServerInterfaceWrapper) RemoveOrgMember(w http.ResponseWriter, r *htt
 	handler.ServeHTTP(w, r)
 }
 
-// SetMemberRole operation middleware
-func (siw *ServerInterfaceWrapper) SetMemberRole(w http.ResponseWriter, r *http.Request) {
+// InviteOrganizationMember operation middleware
+func (siw *ServerInterfaceWrapper) InviteOrganizationMember(w http.ResponseWriter, r *http.Request) {
 
 	var err error
 	_ = err
@@ -55517,7 +63712,7 @@ func (siw *ServerInterfaceWrapper) SetMemberRole(w http.ResponseWriter, r *http.
 	}
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.SetMemberRole(w, r, org, subject)
+		siw.Handler.InviteOrganizationMember(w, r, org, subject)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -55542,8 +63737,37 @@ func (siw *ServerInterfaceWrapper) ListNotificationEndpoints(w http.ResponseWrit
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListNotificationEndpointsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListNotificationEndpoints(w, r, org)
+		siw.Handler.ListNotificationEndpoints(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -55719,32 +63943,6 @@ func (siw *ServerInterfaceWrapper) TestNotificationEndpoint(w http.ResponseWrite
 	handler.ServeHTTP(w, r)
 }
 
-// GetPermissionCatalog operation middleware
-func (siw *ServerInterfaceWrapper) GetPermissionCatalog(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "org" -------------
-	var org string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.GetPermissionCatalog(w, r, org)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
 // ListPlatformResources operation middleware
 func (siw *ServerInterfaceWrapper) ListPlatformResources(w http.ResponseWriter, r *http.Request) {
 
@@ -55847,8 +64045,37 @@ func (siw *ServerInterfaceWrapper) ListPolicies(w http.ResponseWriter, r *http.R
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPoliciesParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListPolicies(w, r, org)
+		siw.Handler.ListPolicies(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -56030,8 +64257,37 @@ func (siw *ServerInterfaceWrapper) ListPolicyPacks(w http.ResponseWriter, r *htt
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPolicyPacksParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListPolicyPacks(w, r, org)
+		siw.Handler.ListPolicyPacks(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -56212,8 +64468,37 @@ func (siw *ServerInterfaceWrapper) ListPolicyPackAssignments(w http.ResponseWrit
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListPolicyPackAssignmentsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListPolicyPackAssignments(w, r, org, id)
+		siw.Handler.ListPolicyPackAssignments(w, r, org, id, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -56258,58 +64543,6 @@ func (siw *ServerInterfaceWrapper) UnassignPolicyPack(w http.ResponseWriter, r *
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.UnassignPolicyPack(w, r, org, id, assignmentId)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// GetRBACMatrix operation middleware
-func (siw *ServerInterfaceWrapper) GetRBACMatrix(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "org" -------------
-	var org string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.GetRBACMatrix(w, r, org)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// PutRBACMappings operation middleware
-func (siw *ServerInterfaceWrapper) PutRBACMappings(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "org" -------------
-	var org string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.PutRBACMappings(w, r, org)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -56424,6 +64657,32 @@ func (siw *ServerInterfaceWrapper) ListResourceTargets(w http.ResponseWriter, r 
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "includeUnavailable"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "includeUnavailable", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
 		}
 		return
 	}
@@ -56570,251 +64829,6 @@ func (siw *ServerInterfaceWrapper) UpdateResourceTarget(w http.ResponseWriter, r
 	handler.ServeHTTP(w, r)
 }
 
-// RevokeResourceTargetGrant operation middleware
-func (siw *ServerInterfaceWrapper) RevokeResourceTargetGrant(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "org" -------------
-	var org string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
-		return
-	}
-
-	// ------------- Path parameter "id" -------------
-	var id string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
-		return
-	}
-
-	// ------------- Path parameter "teamId" -------------
-	var teamId string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "teamId", r.PathValue("teamId"), &teamId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "teamId", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.RevokeResourceTargetGrant(w, r, org, id, teamId)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// SetResourceTargetGrant operation middleware
-func (siw *ServerInterfaceWrapper) SetResourceTargetGrant(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "org" -------------
-	var org string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
-		return
-	}
-
-	// ------------- Path parameter "id" -------------
-	var id string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "id", r.PathValue("id"), &id, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "id", Err: err})
-		return
-	}
-
-	// ------------- Path parameter "teamId" -------------
-	var teamId string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "teamId", r.PathValue("teamId"), &teamId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "teamId", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.SetResourceTargetGrant(w, r, org, id, teamId)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// ListRoles operation middleware
-func (siw *ServerInterfaceWrapper) ListRoles(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "org" -------------
-	var org string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListRoles(w, r, org)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// CreateRole operation middleware
-func (siw *ServerInterfaceWrapper) CreateRole(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "org" -------------
-	var org string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.CreateRole(w, r, org)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// DeleteRole operation middleware
-func (siw *ServerInterfaceWrapper) DeleteRole(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "org" -------------
-	var org string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
-		return
-	}
-
-	// ------------- Path parameter "role" -------------
-	var role string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "role", r.PathValue("role"), &role, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "role", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.DeleteRole(w, r, org, role)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// GetRole operation middleware
-func (siw *ServerInterfaceWrapper) GetRole(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "org" -------------
-	var org string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
-		return
-	}
-
-	// ------------- Path parameter "role" -------------
-	var role string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "role", r.PathValue("role"), &role, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "role", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.GetRole(w, r, org, role)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
-// UpdateRole operation middleware
-func (siw *ServerInterfaceWrapper) UpdateRole(w http.ResponseWriter, r *http.Request) {
-
-	var err error
-	_ = err
-
-	// ------------- Path parameter "org" -------------
-	var org string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "org", r.PathValue("org"), &org, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "org", Err: err})
-		return
-	}
-
-	// ------------- Path parameter "role" -------------
-	var role string
-
-	err = runtime.BindStyledParameterWithOptions("simple", "role", r.PathValue("role"), &role, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
-	if err != nil {
-		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "role", Err: err})
-		return
-	}
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.UpdateRole(w, r, org, role)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
-
 // ListRollouts operation middleware
 func (siw *ServerInterfaceWrapper) ListRollouts(w http.ResponseWriter, r *http.Request) {
 
@@ -56830,8 +64844,37 @@ func (siw *ServerInterfaceWrapper) ListRollouts(w http.ResponseWriter, r *http.R
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListRolloutsParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListRollouts(w, r, org)
+		siw.Handler.ListRollouts(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -57082,6 +65125,32 @@ func (siw *ServerInterfaceWrapper) ListRolloutTargets(w http.ResponseWriter, r *
 		return
 	}
 
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListRolloutTargets(w, r, org, id, params)
 	}))
@@ -57213,8 +65282,37 @@ func (siw *ServerInterfaceWrapper) ListSecretStores(w http.ResponseWriter, r *ht
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListSecretStoresParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListSecretStores(w, r, org)
+		siw.Handler.ListSecretStores(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -57657,8 +65755,37 @@ func (siw *ServerInterfaceWrapper) ListTemplates(w http.ResponseWriter, r *http.
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTemplatesParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "offset", r.URL.Query(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "offset"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "offset", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListTemplates(w, r, org)
+		siw.Handler.ListTemplates(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -58016,8 +66143,37 @@ func (siw *ServerInterfaceWrapper) ListVerificationSuites(w http.ResponseWriter,
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListVerificationSuitesParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListVerificationSuites(w, r, org)
+		siw.Handler.ListVerificationSuites(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -58094,8 +66250,37 @@ func (siw *ServerInterfaceWrapper) ListTenantZones(w http.ResponseWriter, r *htt
 		return
 	}
 
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTenantZonesParams
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "cursor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", false, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "cursor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "cursor", Err: err})
+		}
+		return
+	}
+
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.ListTenantZones(w, r, org)
+		siw.Handler.ListTenantZones(w, r, org, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -58495,8 +66680,6 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/readyz", wrapper.GetReady)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/admin/catalog/sources", wrapper.ListCatalogSources)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/admin/catalog/sync", wrapper.SyncCatalog)
-	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/admin/catalog/{item}/visibility", wrapper.SetCatalogVisibility)
-	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/admin/catalog/{source}/{name}/visibility", wrapper.SetSourceCatalogVisibility)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/admin/templates/sources", wrapper.ListTemplateSources)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/admin/templates/sync", wrapper.SyncTemplates)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/approvals/inbox", wrapper.InboxApprovals)
@@ -58532,9 +66715,6 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/bulk/clusters:query", wrapper.BulkQueryClusters)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/bulk/policy:assign", wrapper.BulkAssignPolicy)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/catalog", wrapper.ListCatalog)
-	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/catalog-visibility", wrapper.ListCatalogVisibility)
-	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{org}/catalog-visibility/{item}", wrapper.SetCatalogOrgVisibility)
-	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{org}/catalog-visibility/{source}/{name}", wrapper.SetSourceCatalogOrgVisibility)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/catalog/{item}", wrapper.GetCatalogItem)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{org}/catalog/{item}/pin", wrapper.UnpinCatalogVersion)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{org}/catalog/{item}/pin", wrapper.PinCatalogVersion)
@@ -58560,6 +66740,10 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/clusters/{cluster}/addons/{source}/{name}/adopt", wrapper.AdoptSourceAddon)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{org}/clusters/{id}", wrapper.DeleteCluster)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/clusters/{id}", wrapper.GetCluster)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/clusters/{id}/access-grants", wrapper.ListClusterAccessGrants)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId}", wrapper.DeactivateClusterAccessGrant)
+	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId}", wrapper.AdjustClusterAccessGrant)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/clusters/{id}/access-grants/{grantId}/confirm", wrapper.ConfirmClusterAccessGrant)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/clusters/{id}/access-info", wrapper.GetClusterAccessInfo)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/clusters/{id}/approve", wrapper.ApproveCluster)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/clusters/{id}/capabilities", wrapper.ListCapabilities)
@@ -58609,6 +66793,32 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/git-repos/{id}", wrapper.GetGitRepo)
 	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/api/v1/tenants/{org}/git-repos/{id}", wrapper.UpdateGitRepo)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/git-repos/{id}/webhook", wrapper.EnsureGitRepoWebhook)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/apply", wrapper.ApplyIAM)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/effective", wrapper.EffectiveIAM)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/plan", wrapper.PlanIAM)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/policies", wrapper.ListIAMPolicies)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/policies/{name}", wrapper.DeleteIAMPolicy)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/policies/{name}", wrapper.GetIAMPolicy)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/policies/{name}/clone", wrapper.CloneIAMPolicy)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/policies/{name}/versions", wrapper.ListIAMPolicyVersions)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/policies/{name}/versions/{version}", wrapper.GetIAMPolicyVersion)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/reconciliation", wrapper.GetIAMReconciliation)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/resource-policies", wrapper.ListIAMResourcePolicies)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/resource-policies/{name}", wrapper.DeleteIAMResourcePolicy)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/resource-policies/{name}", wrapper.GetIAMResourcePolicy)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/resource-policies/{name}/versions", wrapper.ListIAMResourcePolicyVersions)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/resource-policies/{name}/versions/{version}", wrapper.GetIAMResourcePolicyVersion)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/role-bindings", wrapper.ListIAMRoleBindings)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/role-bindings/{name}", wrapper.GetIAMRoleBinding)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/role-bindings/{name}/versions", wrapper.ListIAMRoleBindingVersions)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/role-bindings/{name}/versions/{version}", wrapper.GetIAMRoleBindingVersion)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/roles", wrapper.ListIAMRoles)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/roles/{name}", wrapper.DeleteIAMRole)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/roles/{name}", wrapper.GetIAMRole)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/roles/{name}/clone", wrapper.CloneIAMRole)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/roles/{name}/versions", wrapper.ListIAMRoleVersions)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/roles/{name}/versions/{version}", wrapper.GetIAMRoleVersion)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/iam/simulate", wrapper.SimulateIAM)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/identity/clients", wrapper.ListIdentityClients)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/identity/clients", wrapper.CreateIdentityClient)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{org}/identity/clients/{clientId}", wrapper.DisableIdentityClient)
@@ -58644,14 +66854,13 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/instances/{id}/verification/runs/{runId}/retry", wrapper.RetryInstanceVerificationRun)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/members", wrapper.ListOrgMembers)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{org}/members/{subject}", wrapper.RemoveOrgMember)
-	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{org}/members/{subject}", wrapper.SetMemberRole)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{org}/members/{subject}", wrapper.InviteOrganizationMember)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/notification-endpoints", wrapper.ListNotificationEndpoints)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/notification-endpoints", wrapper.CreateNotificationEndpoint)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{org}/notification-endpoints/{id}", wrapper.DeleteNotificationEndpoint)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/notification-endpoints/{id}", wrapper.GetNotificationEndpoint)
 	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{org}/notification-endpoints/{id}", wrapper.UpdateNotificationEndpoint)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/notification-endpoints/{id}/test", wrapper.TestNotificationEndpoint)
-	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/permissions/catalog", wrapper.GetPermissionCatalog)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/platform-resources", wrapper.ListPlatformResources)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/platform-resources/reconcile", wrapper.ReconcilePlatformResources)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/platform-resources/{id}", wrapper.GetPlatformResource)
@@ -58668,21 +66877,12 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/policy-packs/{id}/assign", wrapper.AssignPolicyPack)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/policy-packs/{id}/assignments", wrapper.ListPolicyPackAssignments)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{org}/policy-packs/{id}/assignments/{assignmentId}", wrapper.UnassignPolicyPack)
-	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/rbac", wrapper.GetRBACMatrix)
-	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{org}/rbac/mappings", wrapper.PutRBACMappings)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/resource-target-providers", wrapper.ListResourceTargetProviders)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/resource-targets", wrapper.ListResourceTargets)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/resource-targets", wrapper.RegisterResourceTarget)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{org}/resource-targets/{id}", wrapper.DeleteResourceTarget)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/resource-targets/{id}", wrapper.GetResourceTarget)
 	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/api/v1/tenants/{org}/resource-targets/{id}", wrapper.UpdateResourceTarget)
-	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId}", wrapper.RevokeResourceTargetGrant)
-	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/api/v1/tenants/{org}/resource-targets/{id}/grants/{teamId}", wrapper.SetResourceTargetGrant)
-	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/roles", wrapper.ListRoles)
-	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/roles", wrapper.CreateRole)
-	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/tenants/{org}/roles/{role}", wrapper.DeleteRole)
-	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/roles/{role}", wrapper.GetRole)
-	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/api/v1/tenants/{org}/roles/{role}", wrapper.UpdateRole)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/rollouts", wrapper.ListRollouts)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/tenants/{org}/rollouts", wrapper.CreateRollout)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/tenants/{org}/rollouts/{id}", wrapper.GetRollout)
@@ -58735,487 +66935,514 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

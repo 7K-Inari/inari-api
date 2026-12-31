@@ -37,7 +37,7 @@ func TestClientGetHealth(t *testing.T) {
 
 type fullSurfaceOps interface {
 	ListTenants(http.ResponseWriter, *http.Request)
-	ListClusters(http.ResponseWriter, *http.Request, string)
+	ListClusters(http.ResponseWriter, *http.Request, string, ListClustersParams)
 	ListCatalog(http.ResponseWriter, *http.Request, string, ListCatalogParams)
 	ListInstances(http.ResponseWriter, *http.Request, string, ListInstancesParams)
 	DeployCatalogItem(http.ResponseWriter, *http.Request, string)
@@ -119,10 +119,17 @@ func TestClientListClustersRoundTrip(t *testing.T) {
 		if r.URL.Path != "/api/v1/tenants/acme/clusters" {
 			t.Fatalf("unexpected path: %s", r.URL.Path)
 		}
+		if got := r.URL.Query().Get("limit"); got != "25" {
+			t.Fatalf("limit query = %q, want 25", got)
+		}
+		if got := r.URL.Query().Get("cursor"); got != "next" {
+			t.Fatalf("cursor query = %q, want next", got)
+		}
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"clusters":[{"id":"c1","name":"prod","orgId":"acme","state":"connected","createdAt":"2026-01-01T00:00:00Z","labels":null,"distribution":null}]}`))
 	})
-	resp, err := c.ListClustersWithResponse(context.Background(), "acme")
+	limit, cursor := int64(25), "next"
+	resp, err := c.ListClustersWithResponse(context.Background(), "acme", &ListClustersParams{Limit: &limit, Cursor: &cursor})
 	if err != nil {
 		t.Fatalf("ListClusters: %v", err)
 	}
@@ -158,7 +165,7 @@ func TestClientPathParamsEscaped(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"clusters":[]}`))
 	})
-	if _, err := c.ListClustersWithResponse(context.Background(), "a/b"); err != nil {
+	if _, err := c.ListClustersWithResponse(context.Background(), "a/b", &ListClustersParams{}); err != nil {
 		t.Fatalf("ListClusters: %v", err)
 	}
 	if gotPath != "/api/v1/tenants/a%2Fb/clusters" {
@@ -186,7 +193,7 @@ func TestClientMalformedJSON(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{not json`))
 	})
-	if _, err := c.ListClustersWithResponse(context.Background(), "acme"); err == nil {
+	if _, err := c.ListClustersWithResponse(context.Background(), "acme", &ListClustersParams{}); err == nil {
 		t.Fatal("expected error on malformed JSON, got nil")
 	}
 }
@@ -377,8 +384,10 @@ func TestGeneratedOpenAPISemanticSchemas(t *testing.T) {
 		{name: "ApprovalThreshold", properties: []string{"kind", "gt", "policy"}, required: []string{"kind", "gt", "policy"}},
 		{name: "ApproverGroup", properties: []string{"name", "subjects"}, required: []string{"name", "subjects"}},
 		{name: "AutoApproveRule", properties: []string{"kind", "itemIds"}, required: []string{"kind", "itemIds"}},
-		{name: "ListOrgVisibilityOutputBody", properties: []string{"items"}, required: []string{"items"}},
-		{name: "OrgVisibilityEntry", properties: []string{"itemId", "name", "displayName", "visible", "orgHidden", "platformHidden"}, required: []string{"itemId", "name", "displayName", "visible", "orgHidden", "platformHidden"}},
+		{name: "IAMPolicy", properties: []string{"orgId", "name", "statements"}, required: []string{"orgId", "name", "statements"}},
+		{name: "IAMRole", properties: []string{"orgId", "name", "policyRefs"}, required: []string{"orgId", "name", "policyRefs"}},
+		{name: "IAMRoleBinding", properties: []string{"orgId", "name", "roleRef", "subjects"}, required: []string{"orgId", "name", "roleRef", "subjects"}},
+		{name: "IAMResourcePolicy", properties: []string{"orgId", "name", "statements"}, required: []string{"orgId", "name", "statements"}},
 		// The request schema deliberately rejects missing sdk/hostApi with generic
 		// 422 before ContractPolicy; see docs/extension-contracts.md.
 		{name: "UIContract", properties: []string{"hostApi", "sdk"}, required: []string{"hostApi", "sdk"}},
@@ -424,13 +433,15 @@ func TestGeneratedOpenAPISemanticSchemas(t *testing.T) {
 		t.Errorf("approval PUT config = %+v, want nested ApprovalConfig", config)
 	}
 
-	visibility := requireOpenAPISchema(t, spec, "ListOrgVisibilityOutputBody", nil, nil)
-	rejectOpenAPIProperties(t, visibility, "ListOrgVisibilityOutputBody", "rules")
-	if items := visibility.Properties["items"]; items == nil || items.Value == nil || items.Value.Items == nil || items.Value.Items.Ref != "#/components/schemas/OrgVisibilityEntry" {
-		t.Errorf("visibility items = %+v, want OrgVisibilityEntry array", items)
+	policy := requireOpenAPISchema(t, spec, "IAMPolicy", nil, nil)
+	if statements := policy.Properties["statements"]; statements == nil || statements.Value == nil || statements.Value.Items == nil || statements.Value.Items.Ref != "#/components/schemas/IAMStatement" {
+		t.Errorf("IAM policy statements = %+v, want IAMStatement array", statements)
 	}
-	entry := requireOpenAPISchema(t, spec, "OrgVisibilityEntry", nil, nil)
-	rejectOpenAPIProperties(t, entry, "OrgVisibilityEntry", "itemName", "updatedBy", "updatedAt")
+	for _, legacy := range []string{"ListOrgVisibilityOutputBody", "OrgVisibilityEntry"} {
+		if spec.Components.Schemas[legacy] != nil {
+			t.Errorf("legacy visibility schema %s is still exported", legacy)
+		}
+	}
 }
 
 func TestGeneratedOpenAPIAuditContract(t *testing.T) {

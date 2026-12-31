@@ -191,6 +191,24 @@ export interface AddonView {
   values?: unknown;
 }
 
+export type AdjustClusterAccessGrantInputBodyProfile = typeof AdjustClusterAccessGrantInputBodyProfile[keyof typeof AdjustClusterAccessGrantInputBodyProfile];
+
+
+export const AdjustClusterAccessGrantInputBodyProfile = {
+  admin: 'admin',
+  operator: 'operator',
+  editor: 'editor',
+  viewer: 'viewer',
+} as const;
+
+export interface AdjustClusterAccessGrantInputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  profile: AdjustClusterAccessGrantInputBodyProfile;
+  /** @minimum 1 */
+  revision: number;
+}
+
 /**
  * fleet label query (applicationset mode); empty = all org clusters
  */
@@ -280,6 +298,226 @@ export interface AppIdentity {
   revision: string;
   scaffoldRunId?: string;
   sourceDigest: string;
+}
+
+export interface IAMCapabilitySelector {
+  apiGroup: string;
+  kind: string;
+  version?: string;
+}
+
+export interface IAMResourceSelector {
+  capabilityRef?: IAMCapabilitySelector;
+  category?: string;
+  clusterId?: string;
+  resourceType: string;
+  source?: string;
+  sourceId?: string;
+  trustTier?: string;
+}
+
+export interface IAMStatement {
+  /** @nullable */
+  actions: string[] | null;
+  effect: string;
+  resourceSelector?: IAMResourceSelector;
+  /** @nullable */
+  resources?: string[] | null;
+  sid: string;
+}
+
+export interface IAMPolicy {
+  description?: string;
+  displayName?: string;
+  name: string;
+  orgId: string;
+  /** @nullable */
+  statements: IAMStatement[] | null;
+}
+
+export interface IAMResourcePolicyStatement {
+  action: string;
+  /** @nullable */
+  clusterIds?: string[] | null;
+  effect: string;
+  resourceSelector?: IAMResourceSelector;
+  /** @nullable */
+  resources?: string[] | null;
+  sid: string;
+}
+
+export interface IAMResourcePolicy {
+  description?: string;
+  displayName?: string;
+  name: string;
+  orgId: string;
+  /** @nullable */
+  statements: IAMResourcePolicyStatement[] | null;
+}
+
+export interface IAMSubject {
+  kind: string;
+  name: string;
+}
+
+export interface IAMRoleBinding {
+  description?: string;
+  displayName?: string;
+  name: string;
+  orgId: string;
+  roleRef: string;
+  /** @nullable */
+  subjects: IAMSubject[] | null;
+}
+
+export interface IAMRole {
+  description?: string;
+  displayName?: string;
+  name: string;
+  orgId: string;
+  /** @nullable */
+  policyRefs: string[] | null;
+}
+
+export interface IAMBundle {
+  /** @nullable */
+  policies?: IAMPolicy[] | null;
+  /** @nullable */
+  resourcePolicies?: IAMResourcePolicy[] | null;
+  /** @nullable */
+  roleBindings?: IAMRoleBinding[] | null;
+  /** @nullable */
+  roles?: IAMRole[] | null;
+}
+
+export interface IAMDocumentRef {
+  kind: string;
+  name: string;
+}
+
+export interface IAMDependency {
+  policy: string;
+  policyVersion: number;
+  role: string;
+  roleBinding: string;
+  roleBindingVersion: number;
+  roleVersion: number;
+  /** @nullable */
+  subjects: string[] | null;
+}
+
+export interface IAMDependencyImpact {
+  /** @nullable */
+  after?: IAMDependency[] | null;
+  /** @nullable */
+  before?: IAMDependency[] | null;
+  document: IAMDocumentRef;
+}
+
+export interface IAMDocumentChange {
+  contentHash?: string;
+  document: IAMDocumentRef;
+  operation: string;
+  ownership?: string;
+  previousContentHash?: string;
+  previousVersion?: number;
+  version?: number;
+}
+
+export interface IAMGuardrailResult {
+  allowed: boolean;
+  /** @nullable */
+  retainedAdministrators?: string[] | null;
+}
+
+export interface AuthzTuple {
+  Object: string;
+  Relation: string;
+  User: string;
+}
+
+export interface IAMPublicationProvenance {
+  action: string;
+  effect: string;
+  resourcePolicy: string;
+  resourcePolicyVersion: number;
+  sid: string;
+}
+
+export interface IAMPublicationLayerDecision {
+  /** @nullable */
+  allows?: IAMPublicationProvenance[] | null;
+  /** @nullable */
+  denies?: IAMPublicationProvenance[] | null;
+}
+
+export interface AuthzResourceRef {
+  ID: string;
+  Kind: string;
+  OrgID: string;
+}
+
+export interface IAMPublicationDecision {
+  edge?: AuthzTuple;
+  organization: IAMPublicationLayerDecision;
+  ownership: string;
+  parent: AuthzResourceRef;
+  platform: IAMPublicationLayerDecision;
+  published: boolean;
+  resource: AuthzResourceRef;
+}
+
+export interface IAMPublicationChange {
+  after?: IAMPublicationDecision;
+  before?: IAMPublicationDecision;
+  operation: string;
+  parent: AuthzResourceRef;
+  resource: AuthzResourceRef;
+}
+
+export interface IAMRelationshipDiffSummary {
+  grant: number;
+  grantHash: string;
+  retract: number;
+  retractHash: string;
+}
+
+export type IAMPlanSourceGenerations = {[key: string]: string};
+
+export interface IAMPlan {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  approvalRequired: boolean;
+  baseDocumentHash: string;
+  bundle: IAMBundle;
+  /** @nullable */
+  deletes?: IAMDocumentRef[] | null;
+  /** @nullable */
+  dependencyImpact?: IAMDependencyImpact[] | null;
+  /** @nullable */
+  documentChanges: IAMDocumentChange[] | null;
+  documentHash: string;
+  expectedPolicySetRevision: number;
+  guardrail: IAMGuardrailResult;
+  orgId: string;
+  planHash: string;
+  /** @nullable */
+  publicationChanges?: IAMPublicationChange[] | null;
+  publicationHash: string;
+  relationships: IAMRelationshipDiffSummary;
+  resourceHash: string;
+  selectorHash: string;
+  sourceGenerationHash: string;
+  sourceGenerations?: IAMPlanSourceGenerations;
+  /** @nullable */
+  warnings?: string[] | null;
+}
+
+export interface ApplyInputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  idempotencyKey: string;
+  plan: IAMPlan;
 }
 
 export interface ApproverGroup {
@@ -581,6 +819,13 @@ export interface ClaimMappingInput {
   groups?: string;
 }
 
+export interface CloneIAMInputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  expectedRevision?: number;
+  name: string;
+}
+
 export type ClusterLabels = {[key: string]: string};
 
 export interface Cluster {
@@ -599,6 +844,42 @@ export interface Cluster {
   oidcIssuerUrl?: string;
   orgId: string;
   state: string;
+}
+
+export interface ClusterAccessGrantInputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @minimum 1 */
+  revision: number;
+}
+
+export interface IAMClusterAccessGrant {
+  clusterId: string;
+  confirmedAt?: string;
+  confirmedBy?: string;
+  createdAt: string;
+  deactivatedAt?: string;
+  id: string;
+  orgId: string;
+  profile: string;
+  proposedBy?: string;
+  revision: number;
+  state: string;
+  teamId: string;
+  updatedAt: string;
+}
+
+export interface ClusterAccessGrantListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  grants: IAMClusterAccessGrant[] | null;
+}
+
+export interface ClusterAccessGrantOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  grant: IAMClusterAccessGrant;
 }
 
 export interface ClusterOutputBody {
@@ -989,27 +1270,6 @@ export interface CreatePolicyInputBody {
   target: string;
 }
 
-export interface CreateRoleInputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @maxLength 500 */
-  description?: string;
-  /** @maxLength 200 */
-  displayName?: string;
-  /**
-     * DNS-1123 role name (ClusterRole suffix tenant-<slug>-<name>)
-     * @minLength 1
-     * @maxLength 63
-     * @pattern ^[a-z0-9][a-z0-9-]*$
-     */
-  name: string;
-  /**
-     * Permission-catalog slugs (GET permissions/catalog)
-     * @nullable
-     */
-  permissions: string[] | null;
-}
-
 export interface RolloutStageGate {
   type: string;
   waitSeconds?: number;
@@ -1090,8 +1350,6 @@ export interface CreateTeamInputBody {
      * @pattern ^[a-z0-9][a-z0-9-]*$
      */
   name: string;
-  /** Org role the team grants (roles.id or built-in role name; default viewer) */
-  roleId?: string;
 }
 
 export interface CreateTenantInputBody {
@@ -1637,38 +1895,6 @@ export interface GetPlanOutputBody {
   plan: Plan;
 }
 
-export interface RbacGroup {
-  memberCount: number;
-  path: string;
-  team: string;
-}
-
-export interface RbacMapping {
-  clusterRole: string;
-  groupPath: string;
-}
-
-export interface RbacClusterRole {
-  description: string;
-  kind: string;
-  name: string;
-}
-
-export interface RbacMatrix {
-  /** @nullable */
-  groups: RbacGroup[] | null;
-  /** @nullable */
-  mappings: RbacMapping[] | null;
-  /** @nullable */
-  roles: RbacClusterRole[] | null;
-}
-
-export interface GetRBACMatrixOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  rbac: RbacMatrix;
-}
-
 export interface GetRunOutputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
@@ -1815,25 +2041,280 @@ export interface Grant {
   updatedAt: string;
 }
 
-export type GrantInputBodyRelation = typeof GrantInputBodyRelation[keyof typeof GrantInputBodyRelation];
-
-
-export const GrantInputBodyRelation = {
-  view: 'view',
-  use: 'use',
-  provision: 'provision',
-} as const;
-
-export interface GrantInputBody {
+export interface IAMApplyOutcome {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
-  relation: GrantInputBodyRelation;
+  planHash: string;
+  projectionState: string;
+  revision: number;
 }
 
-export interface GrantOutputBody {
+export interface IAMStatementProvenance {
+  action: string;
+  effect: string;
+  policy: string;
+  policyVersion: number;
+  resourceIrn: string;
+  role: string;
+  roleBinding: string;
+  roleBindingVersion: number;
+  roleVersion: number;
+  selectionHash: string;
+  sid: string;
+}
+
+export interface IAMRelationshipProvenance {
+  chain: IAMStatementProvenance;
+  relationship: AuthzTuple;
+  subject: string;
+}
+
+export interface IAMExplanation {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
-  grant: Grant;
+  allowed: boolean;
+  documentHash: string;
+  /** @nullable */
+  identityAllows?: IAMRelationshipProvenance[] | null;
+  /** @nullable */
+  identityDenies?: IAMRelationshipProvenance[] | null;
+  publicationHash: string;
+  /** @nullable */
+  publications?: IAMPublicationDecision[] | null;
+  reason: string;
+  selectorHash: string;
+}
+
+export interface IAMEffectiveEntry {
+  action: string;
+  clusterId?: string;
+  explanation: IAMExplanation;
+  publicationRequired?: boolean;
+  resourceIrn: string;
+  subjectUserId: string;
+  wholeType?: boolean;
+}
+
+export interface IAMEffectivePage {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  entries: IAMEffectiveEntry[] | null;
+  nextCursor?: string;
+}
+
+export interface IAMPlanRequest {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  bundle: IAMBundle;
+  /** @nullable */
+  deletes?: IAMDocumentRef[] | null;
+  expectedRevision?: number;
+  orgId: string;
+}
+
+export interface IAMStoredPolicy {
+  activeVersion: number;
+  contentHash: string;
+  createdAt: string;
+  defaultDefinitionVersion?: number;
+  deletedAt?: string;
+  id: string;
+  origin: string;
+  policy: IAMPolicy;
+  resolutionHash?: string;
+  updatedAt: string;
+}
+
+export type IAMVersionMetadataSourceGenerations = {[key: string]: string};
+
+export interface IAMVersionMetadata {
+  actor?: string;
+  contentHash: string;
+  createdAt: string;
+  rawFormat?: string;
+  resolutionHash?: string;
+  source?: string;
+  sourceGenerations?: IAMVersionMetadataSourceGenerations;
+  version: number;
+}
+
+export interface IAMVersionPage {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  versions: IAMVersionMetadata[] | null;
+}
+
+export interface IAMPolicyDetail {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  dependencies?: IAMDependency[] | null;
+  policy: IAMStoredPolicy;
+  versions: IAMVersionPage;
+}
+
+export interface IAMPolicyPage {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  policies: IAMStoredPolicy[] | null;
+}
+
+export interface IAMProjectionStatus {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  appliedDocumentHash?: string;
+  appliedPolicyRevision: number;
+  appliedPublicationHash?: string;
+  appliedSelectorHash?: string;
+  createdAt: string;
+  desiredDocumentHash?: string;
+  desiredPolicyRevision: number;
+  desiredPublicationHash?: string;
+  desiredSelectorHash?: string;
+  lastAttemptAt?: string;
+  lastError?: string;
+  lastSuccessAt?: string;
+  orgId: string;
+  retryCount: number;
+  state: string;
+  updatedAt: string;
+}
+
+export interface IAMStoredResourcePolicy {
+  activeVersion: number;
+  contentHash: string;
+  createdAt: string;
+  defaultDefinitionVersion?: number;
+  deletedAt?: string;
+  id: string;
+  origin: string;
+  ownership: string;
+  policy: IAMResourcePolicy;
+  resolutionHash?: string;
+  updatedAt: string;
+}
+
+export interface IAMResourcePolicyDetail {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  policy: IAMStoredResourcePolicy;
+  /** @nullable */
+  publications?: IAMPublicationDecision[] | null;
+  versions: IAMVersionPage;
+}
+
+export interface IAMResourcePolicyPage {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  resourcePolicies: IAMStoredResourcePolicy[] | null;
+}
+
+export interface IAMStoredRoleBinding {
+  active: boolean;
+  activeVersion: number;
+  binding: IAMRoleBinding;
+  contentHash: string;
+  createdAt: string;
+  defaultDefinitionVersion?: number;
+  deletedAt?: string;
+  id: string;
+  origin: string;
+  updatedAt: string;
+}
+
+export interface IAMRoleBindingDetail {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  binding: IAMStoredRoleBinding;
+  versions: IAMVersionPage;
+}
+
+export interface IAMRoleBindingPage {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  roleBindings: IAMStoredRoleBinding[] | null;
+}
+
+export interface IAMStoredRole {
+  activeVersion: number;
+  contentHash: string;
+  createdAt: string;
+  defaultDefinitionVersion?: number;
+  deletedAt?: string;
+  id: string;
+  origin: string;
+  role: IAMRole;
+  updatedAt: string;
+}
+
+export interface IAMRoleDetail {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  dependencies?: IAMDependency[] | null;
+  role: IAMStoredRole;
+  versions: IAMVersionPage;
+}
+
+export interface IAMRolePage {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  roles: IAMStoredRole[] | null;
+}
+
+export interface IAMSimulationRequest {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  action: string;
+  clusterId?: string;
+  orgId: string;
+  proposed?: IAMPlan;
+  resourceIrn: string;
+  subjectUserId?: string;
+}
+
+export interface IAMStoredPolicyVersion {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  metadata: IAMVersionMetadata;
+  origin: string;
+  policy: IAMPolicy;
+}
+
+export interface IAMStoredResourcePolicyVersion {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  metadata: IAMVersionMetadata;
+  origin: string;
+  ownership: string;
+  policy: IAMResourcePolicy;
+}
+
+export interface IAMStoredRoleBindingVersion {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  binding: IAMRoleBinding;
+  metadata: IAMVersionMetadata;
+  origin: string;
+}
+
+export interface IAMStoredRoleVersion {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  metadata: IAMVersionMetadata;
+  origin: string;
+  role: IAMRole;
 }
 
 export interface IdentityClientOutputBody {
@@ -1902,12 +2383,6 @@ export interface InstanceOutputBody {
   observability: InstanceObservability;
 }
 
-export interface Item {
-  clusterId?: string;
-  /** @minLength 1 */
-  orgId: string;
-}
-
 export interface ItemView {
   approvalPolicy: string;
   capabilityRef?: CapabilityRef;
@@ -1935,20 +2410,6 @@ export interface ItemOutputBody {
   item: ItemView;
 }
 
-export interface ListAccountsOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  accounts: CloudAccount[] | null;
-}
-
-export interface ListAddonsOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  addons: AddonView[] | null;
-}
-
 export interface ListBrokeredIdPsOutputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
@@ -1961,35 +2422,6 @@ export interface ListCapabilitiesOutputBody {
   readonly $schema?: string;
   /** @nullable */
   capabilities: Capability[] | null;
-}
-
-export interface ListCatalogOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  items: ItemView[] | null;
-  total: number;
-}
-
-export interface ListChannelsOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  channels: AgentChannel[] | null;
-}
-
-export interface ListClusterSetsOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  clusterSets: ClusterSet[] | null;
-}
-
-export interface ListClustersOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  clusters: Cluster[] | null;
 }
 
 export interface ProviderInfo {
@@ -2007,26 +2439,12 @@ export interface ListConnectionsOutputBody {
   providers: ProviderInfo[] | null;
 }
 
-export interface ListDriftOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  driftEvents: DriftEvent[] | null;
-}
-
 export interface ListEventsOutputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
   /** @nullable */
   events: AuditEvent[] | null;
   nextCursor?: string;
-}
-
-export interface ListExemptionsOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  exemptions: Exemption[] | null;
 }
 
 export interface ListFlagsOutputBody {
@@ -2059,7 +2477,6 @@ export interface ListIdentityScopesOutputBody {
 export interface MemberView {
   displayName: string;
   email: string;
-  role: string;
   userId: string;
 }
 
@@ -2074,8 +2491,6 @@ export interface OrgMemberView {
   displayName: string;
   email: string;
   /** @nullable */
-  roles: string[] | null;
-  /** @nullable */
   teams: string[] | null;
   userId: string;
 }
@@ -2087,158 +2502,11 @@ export interface ListOrgMembersOutputBody {
   members: OrgMemberView[] | null;
 }
 
-export interface OrgVisibilityEntry {
-  displayName: string;
-  itemId: string;
-  name: string;
-  orgHidden: boolean;
-  platformHidden: boolean;
-  visible: boolean;
-}
-
-export interface ListOrgVisibilityOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  items: OrgVisibilityEntry[] | null;
-}
-
 export interface ListOutputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
   /** @nullable */
-  approvals: ApprovalRequest[] | null;
-}
-
-export interface ListOutputBody1 {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  instances: InstanceView[] | null;
-}
-
-export interface ListOutputBody2 {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
   resources: ResourceView[] | null;
-}
-
-export interface TenantGitRepo {
-  baseBranch: string;
-  commitPolicy: string;
-  createdAt: string;
-  githubApp?: GitHubAppConfig;
-  id: string;
-  isDefault: boolean;
-  name: string;
-  orgId: string;
-  provider: string;
-  repo: string;
-  scope: string;
-  teamId?: string;
-  updatedAt: string;
-  webhookUrl?: string;
-}
-
-export interface ListOutputBody3 {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  repos: TenantGitRepo[] | null;
-}
-
-export interface Readiness {
-  observedAt?: string;
-  /** @nullable */
-  reasons?: string[] | null;
-  state: string;
-}
-
-export interface Target {
-  binding: Binding;
-  /** @nullable */
-  capabilities: string[] | null;
-  config: unknown;
-  createdAt: string;
-  /** @nullable */
-  effectiveActions?: string[] | null;
-  enabled: boolean;
-  /** @nullable */
-  grants?: Grant[] | null;
-  id: string;
-  isDefault: boolean;
-  name: string;
-  orgId: string;
-  readiness: Readiness;
-  resourceRef: TargetResourceRef;
-  revision: number;
-  updatedAt: string;
-}
-
-export interface ListOutputBody4 {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  targets: Target[] | null;
-}
-
-export interface ListOutputBody5 {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  endpoints: NotificationEndpoint[] | null;
-}
-
-export interface SecretStore {
-  createdAt: string;
-  id: string;
-  name: string;
-  orgId: string;
-  provider: SecretStoreProvider;
-  scope: string;
-  targets: SecretStoreTargets;
-  updatedAt: string;
-}
-
-export interface ListOutputBody6 {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  stores: SecretStore[] | null;
-}
-
-export interface ListOutputBody7 {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  extensions: Extension[] | null;
-}
-
-export interface ListPackAssignmentsOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  assignments: PolicyAssignment[] | null;
-}
-
-export interface PolicyPack {
-  createdAt: string;
-  engine: string;
-  id: string;
-  manifests: unknown;
-  name: string;
-  ociRef?: string;
-  orgId?: string;
-  parameters?: unknown;
-  version: string;
-}
-
-export interface ListPacksOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  packs: PolicyPack[] | null;
 }
 
 export interface PlatformAdminView {
@@ -2254,118 +2522,20 @@ export interface ListPlatformAdminsOutputBody {
   admins: PlatformAdminView[] | null;
 }
 
-export interface Policy {
-  createdAt: string;
-  enabled: boolean;
-  engine: string;
-  id: string;
-  name: string;
-  orgId?: string;
-  source: string;
-  target: string;
-  updatedAt: string;
-  version: number;
-}
-
-export interface ListPoliciesOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  policies: Policy[] | null;
-}
-
-export interface Role {
-  builtin: boolean;
-  createdAt: string;
-  description: string;
-  displayName: string;
-  id: string;
-  name: string;
-  orgId: string;
-  /** @nullable */
-  permissions: string[] | null;
-  updatedAt: string;
-}
-
-export interface ListRolesOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  roles: Role[] | null;
-}
-
-export interface RolloutGateContext {
-  approvalId?: string;
-  enteredAt: string;
-  gate: string;
-  type: string;
-  waitSeconds?: number;
-}
-
-export interface Rollout {
-  createdAt: string;
-  createdBy: string;
-  currentStage: number;
-  desiredVersion: string;
-  gateContext?: RolloutGateContext;
-  id: string;
-  kind: string;
-  name: string;
-  orgId: string;
-  /** @nullable */
-  stages: RolloutStage[] | null;
-  state: string;
-  targetRef: string;
-  updatedAt: string;
-}
-
-export interface ListRolloutsOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  rollouts: Rollout[] | null;
-}
-
-export interface Team {
+export interface TeamView {
   createdAt: string;
   displayName: string;
   id: string;
   keycloakGroupPath: string;
   name: string;
   orgId: string;
-  roleId: string;
-  roleName: string;
 }
 
 export interface ListTeamsOutputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
   /** @nullable */
-  teams: Team[] | null;
-}
-
-export interface TemplateSummary {
-  artifactDigest?: string;
-  description: string;
-  displayName: string;
-  id: string;
-  kind?: string;
-  name: string;
-  packageVersion?: string;
-  sourceId?: string;
-  sourceState?: string;
-  /** @nullable */
-  tags?: string[] | null;
-  trustTier?: string;
-  unsigned?: boolean;
-  version: string;
-}
-
-export interface ListTemplatesOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  templates: TemplateSummary[] | null;
+  teams: TeamView[] | null;
 }
 
 export interface Organization {
@@ -2398,33 +2568,6 @@ export interface ListTokensOutputBody {
   readonly $schema?: string;
   /** @nullable */
   tokens: RegistrationToken[] | null;
-}
-
-export interface UiExtensionRemote {
-  contracts?: Contracts;
-  description?: string;
-  enabled: boolean;
-  name: string;
-  remoteEntryUrl: string;
-  requiredPermission?: string;
-  /** @nullable */
-  slots: UiSlotDescriptor[] | null;
-  title?: string;
-  version: string;
-}
-
-export interface ListUiOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  extensions: UiExtensionRemote[] | null;
-}
-
-export interface ListZonesOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  zones: TenantZone[] | null;
 }
 
 export interface MembersOutputBody {
@@ -2473,31 +2616,22 @@ export interface NotificationDelivery {
   status: string;
 }
 
-export interface OrgVisibilityInputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** false hides the item for this org; true shows it (subject to platform rules) */
-  visible: boolean;
+export interface PolicyPack {
+  createdAt: string;
+  engine: string;
+  id: string;
+  manifests: unknown;
+  name: string;
+  ociRef?: string;
+  orgId?: string;
+  parameters?: unknown;
+  version: string;
 }
 
 export interface PackOutputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
   pack: PolicyPack;
-}
-
-export interface Permission {
-  description: string;
-  domain: string;
-  name: string;
-  slug: string;
-}
-
-export interface PermissionCatalogOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  permissions: Permission[] | null;
 }
 
 export interface PinInputBody {
@@ -2517,6 +2651,19 @@ export interface PlanRequest {
   operation: string;
   planFingerprint?: string;
   source?: Source;
+}
+
+export interface Policy {
+  createdAt: string;
+  enabled: boolean;
+  engine: string;
+  id: string;
+  name: string;
+  orgId?: string;
+  source: string;
+  target: string;
+  updatedAt: string;
+  version: number;
 }
 
 export interface PolicyBinding {
@@ -2704,6 +2851,34 @@ export interface PolicyPreview {
   wouldCreate?: string[] | null;
 }
 
+export interface Readiness {
+  observedAt?: string;
+  /** @nullable */
+  reasons?: string[] | null;
+  state: string;
+}
+
+export interface Target {
+  binding: Binding;
+  /** @nullable */
+  capabilities: string[] | null;
+  config: unknown;
+  createdAt: string;
+  /** @nullable */
+  effectiveActions?: string[] | null;
+  enabled: boolean;
+  /** @nullable */
+  grants?: Grant[] | null;
+  id: string;
+  isDefault: boolean;
+  name: string;
+  orgId: string;
+  readiness: Readiness;
+  resourceRef: TargetResourceRef;
+  revision: number;
+  updatedAt: string;
+}
+
 export interface ProviderDescriptor {
   /** @nullable */
   actions: string[] | null;
@@ -2810,41 +2985,11 @@ export interface PutClientScopesInputBody {
 export interface PutMemberInputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
-  /** Org role to grant (roles.id or built-in role name) */
-  roleId: string;
-}
-
-export interface TeamRoleMapping {
-  roleId: string;
-  team: string;
-}
-
-export interface PutRBACMappingsInputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
   /**
-     * Declarative team→roleId set; applied atomically
+     * Optional active teams to add without replacing existing memberships
      * @nullable
      */
-  mappings: TeamRoleMapping[] | null;
-}
-
-export interface TeamRoleChange {
-  name: string;
-  /** @nullable */
-  newPermissions: string[] | null;
-  newRoleId: string;
-  /** @nullable */
-  oldPermissions: string[] | null;
-  oldRoleId: string;
-  teamId: string;
-}
-
-export interface PutRBACMappingsOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  changes: TeamRoleChange[] | null;
+  teams?: string[] | null;
 }
 
 export interface RebindBaselineInputBody {
@@ -2976,6 +3121,23 @@ export const RepoOutputBodyWebhookStatus = {
   disabled: 'disabled',
 } as const;
 
+export interface TenantGitRepo {
+  baseBranch: string;
+  commitPolicy: string;
+  createdAt: string;
+  githubApp?: GitHubAppConfig;
+  id: string;
+  isDefault: boolean;
+  name: string;
+  orgId: string;
+  provider: string;
+  repo: string;
+  scope: string;
+  teamId?: string;
+  updatedAt: string;
+  webhookUrl?: string;
+}
+
 export interface RepoOutputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
@@ -3052,21 +3214,6 @@ export interface RetryRunOutputBody {
   run: RunView;
 }
 
-export interface RoleOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  role: Role;
-}
-
-export interface RolePatch {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  description?: string;
-  displayName?: string;
-  name?: string;
-  permissions?: string[];
-}
-
 export interface RollbackInputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
@@ -3079,6 +3226,31 @@ export interface RollbackInputBody1 {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
   toVersion: string;
+}
+
+export interface RolloutGateContext {
+  approvalId?: string;
+  enteredAt: string;
+  gate: string;
+  type: string;
+  waitSeconds?: number;
+}
+
+export interface Rollout {
+  createdAt: string;
+  createdBy: string;
+  currentStage: number;
+  desiredVersion: string;
+  gateContext?: RolloutGateContext;
+  id: string;
+  kind: string;
+  name: string;
+  orgId: string;
+  /** @nullable */
+  stages: RolloutStage[] | null;
+  state: string;
+  targetRef: string;
+  updatedAt: string;
 }
 
 export interface RolloutOutputBody {
@@ -3161,18 +3333,22 @@ export interface RunInputBody {
   idempotencyKey: string;
 }
 
-export interface RunListOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  runs: Run[] | null;
-}
-
 export interface RunOutputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
   preview?: PolicyPreview;
   run?: Run;
+}
+
+export interface SecretStore {
+  createdAt: string;
+  id: string;
+  name: string;
+  orgId: string;
+  provider: SecretStoreProvider;
+  scope: string;
+  targets: SecretStoreTargets;
+  updatedAt: string;
 }
 
 export interface SecretStoreCondition {
@@ -3194,6 +3370,246 @@ export interface SelfPermissionsOutputBody {
   readonly $schema?: string;
   /** @nullable */
   permissions: string[] | null;
+}
+
+export interface SemanticAccountListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  accounts: CloudAccount[] | null;
+  nextCursor?: string;
+}
+
+export interface SemanticAddonListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  addons: AddonView[] | null;
+  nextCursor?: string;
+}
+
+export interface SemanticApprovalListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  approvals: ApprovalRequest[] | null;
+  nextCursor?: string;
+}
+
+export interface SemanticAssignmentListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  assignments: PolicyAssignment[] | null;
+  nextCursor?: string;
+}
+
+export interface SemanticChannelListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  channels: AgentChannel[] | null;
+  nextCursor?: string;
+}
+
+export interface SemanticClusterListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  clusters: Cluster[] | null;
+  nextCursor?: string;
+}
+
+export interface SemanticDriftListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  driftEvents: DriftEvent[] | null;
+  nextCursor?: string;
+}
+
+export interface SemanticExemptionListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  exemptions: Exemption[] | null;
+  nextCursor?: string;
+}
+
+export interface SemanticExtensionListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  extensions: Extension[] | null;
+  nextCursor?: string;
+}
+
+export interface SemanticGitRepoListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  repos: TenantGitRepo[] | null;
+}
+
+export interface SemanticListCatalogOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  items: ItemView[] | null;
+  narrowed?: boolean;
+  nextOffset?: number;
+}
+
+export interface SemanticListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  instances: InstanceView[] | null;
+  nextCursor?: string;
+}
+
+export interface SemanticListOutputBody1 {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  targets: Target[] | null;
+}
+
+export interface TemplateSummary {
+  artifactDigest?: string;
+  description: string;
+  displayName: string;
+  id: string;
+  kind?: string;
+  name: string;
+  packageVersion?: string;
+  sourceId?: string;
+  sourceState?: string;
+  /** @nullable */
+  tags?: string[] | null;
+  trustTier?: string;
+  unsigned?: boolean;
+  version: string;
+}
+
+export interface SemanticListTemplatesOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  narrowed?: boolean;
+  nextOffset?: number;
+  /** @nullable */
+  templates: TemplateSummary[] | null;
+}
+
+export interface SemanticMembersOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  clusters: Cluster[] | null;
+  nextCursor?: string;
+}
+
+export interface SemanticNotificationListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  endpoints: NotificationEndpoint[] | null;
+  nextCursor?: string;
+}
+
+export interface SemanticPackListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  packs: PolicyPack[] | null;
+}
+
+export interface SemanticPolicyListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  policies: Policy[] | null;
+}
+
+export interface SemanticRolloutListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  rollouts: Rollout[] | null;
+}
+
+export interface SemanticRunListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  runs: Run[] | null;
+}
+
+export interface SemanticSecretStoreListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  stores: SecretStore[] | null;
+}
+
+export interface SemanticSetListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  clusterSets: ClusterSet[] | null;
+  nextCursor?: string;
+}
+
+export interface SemanticSuiteListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  suites: SuiteRelease[] | null;
+}
+
+export interface SemanticTargetsOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  targets: RolloutTarget[] | null;
+}
+
+export interface UiExtensionRemote {
+  contracts?: Contracts;
+  description?: string;
+  enabled: boolean;
+  name: string;
+  remoteEntryUrl: string;
+  requiredPermission?: string;
+  /** @nullable */
+  slots: UiSlotDescriptor[] | null;
+  title?: string;
+  version: string;
+}
+
+export interface SemanticUIListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  /** @nullable */
+  extensions: UiExtensionRemote[] | null;
+  nextCursor?: string;
+}
+
+export interface SemanticZoneListOutputBody {
+  /** A URL to the JSON Schema for this object. */
+  readonly $schema?: string;
+  nextCursor?: string;
+  /** @nullable */
+  zones: TenantZone[] | null;
 }
 
 export interface SessionInputBody {
@@ -3305,25 +3721,11 @@ export interface SourceListOutputBody {
   sources: TrustedSourceStatus[] | null;
 }
 
-export interface SourceOrgVisibilityInputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** false hides the item for this org; true shows it (subject to platform rules) */
-  visible: boolean;
-}
-
 export interface SourcePinInputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
   /** @minLength 1 */
   version: string;
-}
-
-export interface SourceVisibilityInputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  rules: Item[] | null;
 }
 
 export interface StatusOutputBody {
@@ -3353,13 +3755,6 @@ export interface SuiteAdmissionInput {
   sourceId: string;
 }
 
-export interface SuiteListOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  suites: SuiteRelease[] | null;
-}
-
 export interface SuitePreview {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
@@ -3384,17 +3779,10 @@ export interface TargetOutputBody {
   target: Target;
 }
 
-export interface TargetsOutputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  targets: RolloutTarget[] | null;
-}
-
 export interface TeamOutputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
-  team: Team;
+  team: TeamView;
 }
 
 export interface TenantOutputBody {
@@ -3403,7 +3791,7 @@ export interface TenantOutputBody {
   deletion?: TenantDeletion;
   organization: Organization;
   /** @nullable */
-  teams: Team[] | null;
+  teams: TeamView[] | null;
 }
 
 export interface TestOutputBody {
@@ -3580,13 +3968,6 @@ export interface VerificationView {
   runs?: Run[] | null;
 }
 
-export interface VisibilityInputBody {
-  /** A URL to the JSON Schema for this object. */
-  readonly $schema?: string;
-  /** @nullable */
-  rules: Item[] | null;
-}
-
 export interface WebhookOutputBody {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
@@ -3594,20 +3975,31 @@ export interface WebhookOutputBody {
   provisioned: boolean;
 }
 
-export type SetSourceCatalogVisibilityParams = {
-  cluster?: string;
-};
-
 export type InboxApprovalsParams = {
   /** Max items to return (default 50, max 200) */
   limit?: number;
 };
 
+export type ListAgentChannelsParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
+};
+
 export type ListApprovalsParams = {
-  /** Filter by state (pending|approved|rejected|cancelled|expired) */
   state?: string;
-  /** Pass 'me' for the caller's own requests (inbox filter) */
   requester?: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
 };
 
 export type ListAuditEventsParams = {
@@ -3648,7 +4040,7 @@ export type ExportAuditEventsParams = {
 export type ListCatalogParams = {
   /** Cluster ID; intersects discovered capabilities */
   cluster?: string;
-  /** Free-text search over name, display name, and description */
+  /** Free-text search */
   q?: string;
   /** Filter by item kind */
   source?: ListCatalogSource;
@@ -3656,19 +4048,20 @@ export type ListCatalogParams = {
   sourceId?: string;
   /** Filter by source trust tier */
   trustTier?: ListCatalogTrustTier;
-  /** Filter by package category (discovered projections have no category) */
+  /** Filter by package category */
   category?: string;
-  /** Sort order (whitelisted server-side) */
+  /** Sort order */
   sort?: ListCatalogSort;
   /**
-   * Page size; 0 returns all matches
-   * @minimum 0
-   * @maximum 200
+   * Candidate page size
+   * @minimum 1
+   * @maximum 100
    */
   limit?: number;
   /**
-   * Page offset into the filtered, sorted result
+   * Candidate page offset
    * @minimum 0
+   * @maximum 10000
    */
   offset?: number;
 };
@@ -3680,7 +4073,6 @@ export const ListCatalogSource = {
   curated: 'curated',
   discovered: 'discovered',
   platform: 'platform',
-  template: 'template',
 } as const;
 
 export type ListCatalogTrustTier = typeof ListCatalogTrustTier[keyof typeof ListCatalogTrustTier];
@@ -3702,10 +4094,6 @@ export const ListCatalogSort = {
   oldest: 'oldest',
 } as const;
 
-export type SetSourceCatalogOrgVisibilityParams = {
-  cluster?: string;
-};
-
 export type GetCatalogItemParams = {
   cluster?: string;
 };
@@ -3726,9 +4114,59 @@ export type PinSourceCatalogVersionParams = {
   cluster?: string;
 };
 
+export type ListCloudAccountsParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
+};
+
 export type RenderCloudAccountProviderConfigParams = {
   /** Cluster to render the ProviderConfig for */
   clusterId: string;
+};
+
+export type ListClusterSetsParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
+};
+
+export type ListClusterSetMembersParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
+};
+
+export type ListClustersParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
+};
+
+export type ListClusterAddonsParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
 };
 
 export type GetClusterKubeconfigParams = {
@@ -3759,11 +4197,58 @@ export const GetClusterKubeconfigGrantType = {
 export type ListDriftParams = {
   clusterId?: string;
   status?: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
+};
+
+export type ListExemptionsParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
+};
+
+export type ListExtensionsParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
+};
+
+export type ListUiExtensionsParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
 };
 
 export type GitConnectionCallbackParams = {
   code?: string;
   state?: string;
+};
+
+export type ListGitReposParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
 };
 
 export type UnregisterGitRepoParams = {
@@ -3780,11 +4265,118 @@ export const UnregisterGitRepoMode = {
   teardown: 'teardown',
 } as const;
 
+export type EffectiveIAMParams = {
+  subjectUserId?: string;
+  action?: string;
+  resourceIrn?: string;
+  clusterId?: string;
+  /**
+   * @minimum 0
+   * @maximum 200
+   */
+  limit?: number;
+  after?: string;
+};
+
+export type ListIAMPoliciesParams = {
+  /**
+   * @minimum 0
+   * @maximum 200
+   */
+  limit?: number;
+  after?: string;
+};
+
+export type DeleteIAMPolicyParams = {
+  /** @minimum 1 */
+  expectedRevision: number;
+};
+
+export type ListIAMPolicyVersionsParams = {
+  /**
+   * @minimum 0
+   * @maximum 200
+   */
+  limit?: number;
+  after?: string;
+};
+
+export type ListIAMResourcePoliciesParams = {
+  /**
+   * @minimum 0
+   * @maximum 200
+   */
+  limit?: number;
+  after?: string;
+};
+
+export type DeleteIAMResourcePolicyParams = {
+  /** @minimum 1 */
+  expectedRevision: number;
+};
+
+export type ListIAMResourcePolicyVersionsParams = {
+  /**
+   * @minimum 0
+   * @maximum 200
+   */
+  limit?: number;
+  after?: string;
+};
+
+export type ListIAMRoleBindingsParams = {
+  /**
+   * @minimum 0
+   * @maximum 200
+   */
+  limit?: number;
+  after?: string;
+};
+
+export type ListIAMRoleBindingVersionsParams = {
+  /**
+   * @minimum 0
+   * @maximum 200
+   */
+  limit?: number;
+  after?: string;
+};
+
+export type ListIAMRolesParams = {
+  /**
+   * @minimum 0
+   * @maximum 200
+   */
+  limit?: number;
+  after?: string;
+};
+
+export type DeleteIAMRoleParams = {
+  /** @minimum 1 */
+  expectedRevision: number;
+};
+
+export type ListIAMRoleVersionsParams = {
+  /**
+   * @minimum 0
+   * @maximum 200
+   */
+  limit?: number;
+  after?: string;
+};
+
 export type ListInstancesParams = {
   cluster?: string;
   item?: string;
   health?: string;
   ownerTeam?: string;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
 };
 
 export type InstanceDiffParams = {
@@ -3798,6 +4390,8 @@ export type ListInstanceVerificationRunsParams = {
    * @maximum 200
    */
   limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
 };
 
 export type ListOrgMembersParams = {
@@ -3808,9 +4402,49 @@ export type ListOrgMembersParams = {
   q?: string;
 };
 
+export type ListNotificationEndpointsParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
+};
+
+export type ListPoliciesParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
+};
+
+export type ListPolicyPacksParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
+};
+
 export type DeletePolicyPackParams = {
   /** cascade-unassign active assignments before deleting */
   force?: boolean;
+};
+
+export type ListPolicyPackAssignmentsParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
 };
 
 export type ListResourceTargetsParams = {
@@ -3819,6 +4453,13 @@ export type ListResourceTargetsParams = {
   resourceKind?: string;
   resourceId?: string;
   includeUnavailable?: boolean;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
 };
 
 export type ListResourceTargetsAction = typeof ListResourceTargetsAction[keyof typeof ListResourceTargetsAction];
@@ -3830,8 +4471,35 @@ export const ListResourceTargetsAction = {
   provision: 'provision',
 } as const;
 
+export type ListRolloutsParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
+};
+
 export type ListRolloutTargetsParams = {
   stage?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
+};
+
+export type ListSecretStoresParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
 };
 
 export type ListMembersParams = {
@@ -3840,6 +4508,41 @@ export type ListMembersParams = {
    * @maxLength 200
    */
   q?: string;
+};
+
+export type ListTemplatesParams = {
+  /**
+   * Candidate page size
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /**
+   * Candidate page offset
+   * @minimum 0
+   * @maximum 10000
+   */
+  offset?: number;
+};
+
+export type ListVerificationSuitesParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
+};
+
+export type ListTenantZonesParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @maxLength 2048 */
+  cursor?: string;
 };
 
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
@@ -3996,7 +4699,7 @@ export const getListCatalogSourcesUrl = () => {
 }
 
 /**
- * @summary List catalog source health and last-good snapshots (platform engineer)
+ * @summary List catalog source health
  */
 export const listCatalogSources = async ( options?: RequestInit): Promise<listCatalogSourcesResponse> => {
 
@@ -4046,7 +4749,7 @@ export const getSyncCatalogUrl = () => {
 }
 
 /**
- * @summary Sync trusted catalog sources independently (platform engineer)
+ * @summary Sync trusted catalog sources
  */
 export const syncCatalog = async ( options?: RequestInit): Promise<syncCatalogResponse> => {
 
@@ -4064,155 +4767,6 @@ export const syncCatalog = async ( options?: RequestInit): Promise<syncCatalogRe
 
   const data: syncCatalogResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as syncCatalogResponse
-}
-
-
-
-export type setCatalogVisibilityResponse204 = {
-  data: void
-  status: 204
-}
-
-export type setCatalogVisibilityResponse401 = {
-  data: ErrorModel
-  status: 401
-}
-
-export type setCatalogVisibilityResponse403 = {
-  data: ErrorModel
-  status: 403
-}
-
-export type setCatalogVisibilityResponse404 = {
-  data: ErrorModel
-  status: 404
-}
-
-export type setCatalogVisibilityResponse422 = {
-  data: ErrorModel
-  status: 422
-}
-
-export type setCatalogVisibilityResponse500 = {
-  data: ErrorModel
-  status: 500
-}
-
-export type setCatalogVisibilityResponseSuccess = (setCatalogVisibilityResponse204) & {
-  headers: Headers;
-};
-export type setCatalogVisibilityResponseError = (setCatalogVisibilityResponse401 | setCatalogVisibilityResponse403 | setCatalogVisibilityResponse404 | setCatalogVisibilityResponse422 | setCatalogVisibilityResponse500) & {
-  headers: Headers;
-};
-
-export type setCatalogVisibilityResponse = (setCatalogVisibilityResponseSuccess | setCatalogVisibilityResponseError)
-
-export const getSetCatalogVisibilityUrl = (item: string,) => {
-
-
-
-
-  return `/api/v1/admin/catalog/${item}/visibility`
-}
-
-/**
- * @summary Set per-tenant/cluster visibility rules (platform engineer)
- */
-export const setCatalogVisibility = async (item: string,
-    visibilityInputBody: NonReadonly<VisibilityInputBody>, options?: RequestInit): Promise<setCatalogVisibilityResponse> => {
-
-  const res = await fetch(getSetCatalogVisibilityUrl(item),
-  {
-    ...options,
-    ...jsonRequestOptions('PUT', visibilityInputBody, options?.headers)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: setCatalogVisibilityResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as setCatalogVisibilityResponse
-}
-
-
-
-export type setSourceCatalogVisibilityResponse204 = {
-  data: void
-  status: 204
-}
-
-export type setSourceCatalogVisibilityResponse401 = {
-  data: ErrorModel
-  status: 401
-}
-
-export type setSourceCatalogVisibilityResponse403 = {
-  data: ErrorModel
-  status: 403
-}
-
-export type setSourceCatalogVisibilityResponse404 = {
-  data: ErrorModel
-  status: 404
-}
-
-export type setSourceCatalogVisibilityResponse422 = {
-  data: ErrorModel
-  status: 422
-}
-
-export type setSourceCatalogVisibilityResponse500 = {
-  data: ErrorModel
-  status: 500
-}
-
-export type setSourceCatalogVisibilityResponseSuccess = (setSourceCatalogVisibilityResponse204) & {
-  headers: Headers;
-};
-export type setSourceCatalogVisibilityResponseError = (setSourceCatalogVisibilityResponse401 | setSourceCatalogVisibilityResponse403 | setSourceCatalogVisibilityResponse404 | setSourceCatalogVisibilityResponse422 | setSourceCatalogVisibilityResponse500) & {
-  headers: Headers;
-};
-
-export type setSourceCatalogVisibilityResponse = (setSourceCatalogVisibilityResponseSuccess | setSourceCatalogVisibilityResponseError)
-
-export const getSetSourceCatalogVisibilityUrl = (source: string,
-    name: string,
-    params?: SetSourceCatalogVisibilityParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/admin/catalog/${source}/${name}/visibility?${stringifiedParams}` : `/api/v1/admin/catalog/${source}/${name}/visibility`
-}
-
-/**
- * @summary Set visibility for a source-qualified item (platform engineer)
- */
-export const setSourceCatalogVisibility = async (source: string,
-    name: string,
-    sourceVisibilityInputBody: NonReadonly<SourceVisibilityInputBody>,
-    params?: SetSourceCatalogVisibilityParams, options?: RequestInit): Promise<setSourceCatalogVisibilityResponse> => {
-
-  const res = await fetch(getSetSourceCatalogVisibilityUrl(source,name,params),
-  {
-    ...options,
-    ...jsonRequestOptions('PUT', sourceVisibilityInputBody, options?.headers)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: setSourceCatalogVisibilityResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as setSourceCatalogVisibilityResponse
 }
 
 
@@ -4245,7 +4799,7 @@ export const getListTemplateSourcesUrl = () => {
 }
 
 /**
- * @summary List template source health and last-good snapshots (platform engineer)
+ * @summary List template source health
  */
 export const listTemplateSources = async ( options?: RequestInit): Promise<listTemplateSourcesResponse> => {
 
@@ -4295,7 +4849,7 @@ export const getSyncTemplatesUrl = () => {
 }
 
 /**
- * @summary Sync trusted template sources independently (platform engineer)
+ * @summary Sync trusted template sources
  */
 export const syncTemplates = async ( options?: RequestInit): Promise<syncTemplatesResponse> => {
 
@@ -5280,7 +5834,7 @@ export const enableAddonPrune = async (org: string,
 
 
 export type listAgentChannelsResponse200 = {
-  data: ListChannelsOutputBody
+  data: SemanticChannelListOutputBody
   status: 200
 }
 
@@ -5298,20 +5852,29 @@ export type listAgentChannelsResponseError = (listAgentChannelsResponseDefault) 
 
 export type listAgentChannelsResponse = (listAgentChannelsResponseSuccess | listAgentChannelsResponseError)
 
-export const getListAgentChannelsUrl = (org: string,) => {
+export const getListAgentChannelsUrl = (org: string,
+    params?: ListAgentChannelsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/agent-channels`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/agent-channels?${stringifiedParams}` : `/api/v1/tenants/${org}/agent-channels`
 }
 
 /**
  * @summary List agent channel pins
  */
-export const listAgentChannels = async (org: string, options?: RequestInit): Promise<listAgentChannelsResponse> => {
+export const listAgentChannels = async (org: string,
+    params?: ListAgentChannelsParams, options?: RequestInit): Promise<listAgentChannelsResponse> => {
 
-  const res = await fetch(getListAgentChannelsUrl(org),
+  const res = await fetch(getListAgentChannelsUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -5429,7 +5992,7 @@ export const updateApprovalConfig = async (org: string,
 
 
 export type listApprovalsResponse200 = {
-  data: ListOutputBody
+  data: SemanticApprovalListOutputBody
   status: 200
 }
 
@@ -6191,7 +6754,7 @@ export const bulkAssignPolicy = async (org: string,
 
 
 export type listCatalogResponse200 = {
-  data: ListCatalogOutputBody
+  data: SemanticListCatalogOutputBody
   status: 200
 }
 
@@ -6226,7 +6789,7 @@ export const getListCatalogUrl = (org: string,
 }
 
 /**
- * @summary List catalog items visible to the tenant (optionally per cluster)
+ * @summary List semantically authorized catalog items
  */
 export const listCatalog = async (org: string,
     params?: ListCatalogParams, options?: RequestInit): Promise<listCatalogResponse> => {
@@ -6245,169 +6808,6 @@ export const listCatalog = async (org: string,
 
   const data: listCatalogResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as listCatalogResponse
-}
-
-
-
-export type listCatalogVisibilityResponse200 = {
-  data: ListOrgVisibilityOutputBody
-  status: 200
-}
-
-export type listCatalogVisibilityResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type listCatalogVisibilityResponseSuccess = (listCatalogVisibilityResponse200) & {
-  headers: Headers;
-};
-export type listCatalogVisibilityResponseError = (listCatalogVisibilityResponseDefault) & {
-  headers: Headers;
-};
-
-export type listCatalogVisibilityResponse = (listCatalogVisibilityResponseSuccess | listCatalogVisibilityResponseError)
-
-export const getListCatalogVisibilityUrl = (org: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/catalog-visibility`
-}
-
-/**
- * @summary List effective catalog visibility for the tenant (platform rule AND org overlay)
- */
-export const listCatalogVisibility = async (org: string, options?: RequestInit): Promise<listCatalogVisibilityResponse> => {
-
-  const res = await fetch(getListCatalogVisibilityUrl(org),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listCatalogVisibilityResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listCatalogVisibilityResponse
-}
-
-
-
-export type setCatalogOrgVisibilityResponse204 = {
-  data: void
-  status: 204
-}
-
-export type setCatalogOrgVisibilityResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 204>
-}
-
-export type setCatalogOrgVisibilityResponseSuccess = (setCatalogOrgVisibilityResponse204) & {
-  headers: Headers;
-};
-export type setCatalogOrgVisibilityResponseError = (setCatalogOrgVisibilityResponseDefault) & {
-  headers: Headers;
-};
-
-export type setCatalogOrgVisibilityResponse = (setCatalogOrgVisibilityResponseSuccess | setCatalogOrgVisibilityResponseError)
-
-export const getSetCatalogOrgVisibilityUrl = (org: string,
-    item: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/catalog-visibility/${item}`
-}
-
-/**
- * @summary Set the org-level visibility overlay for one catalog item (org admin)
- */
-export const setCatalogOrgVisibility = async (org: string,
-    item: string,
-    orgVisibilityInputBody: NonReadonly<OrgVisibilityInputBody>, options?: RequestInit): Promise<setCatalogOrgVisibilityResponse> => {
-
-  const res = await fetch(getSetCatalogOrgVisibilityUrl(org,item),
-  {
-    ...options,
-    ...jsonRequestOptions('PUT', orgVisibilityInputBody, options?.headers)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: setCatalogOrgVisibilityResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as setCatalogOrgVisibilityResponse
-}
-
-
-
-export type setSourceCatalogOrgVisibilityResponse204 = {
-  data: void
-  status: 204
-}
-
-export type setSourceCatalogOrgVisibilityResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 204>
-}
-
-export type setSourceCatalogOrgVisibilityResponseSuccess = (setSourceCatalogOrgVisibilityResponse204) & {
-  headers: Headers;
-};
-export type setSourceCatalogOrgVisibilityResponseError = (setSourceCatalogOrgVisibilityResponseDefault) & {
-  headers: Headers;
-};
-
-export type setSourceCatalogOrgVisibilityResponse = (setSourceCatalogOrgVisibilityResponseSuccess | setSourceCatalogOrgVisibilityResponseError)
-
-export const getSetSourceCatalogOrgVisibilityUrl = (org: string,
-    source: string,
-    name: string,
-    params?: SetSourceCatalogOrgVisibilityParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/catalog-visibility/${source}/${name}?${stringifiedParams}` : `/api/v1/tenants/${org}/catalog-visibility/${source}/${name}`
-}
-
-/**
- * @summary Set org visibility for a source-qualified item
- */
-export const setSourceCatalogOrgVisibility = async (org: string,
-    source: string,
-    name: string,
-    sourceOrgVisibilityInputBody: NonReadonly<SourceOrgVisibilityInputBody>,
-    params?: SetSourceCatalogOrgVisibilityParams, options?: RequestInit): Promise<setSourceCatalogOrgVisibilityResponse> => {
-
-  const res = await fetch(getSetSourceCatalogOrgVisibilityUrl(org,source,name,params),
-  {
-    ...options,
-    ...jsonRequestOptions('PUT', sourceOrgVisibilityInputBody, options?.headers)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: setSourceCatalogOrgVisibilityResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as setSourceCatalogOrgVisibilityResponse
 }
 
 
@@ -6449,7 +6849,7 @@ export const getGetCatalogItemUrl = (org: string,
 }
 
 /**
- * @summary Get a catalog item with schema, UI hints, and versions
+ * @summary Get a semantically authorized catalog item
  */
 export const getCatalogItem = async (org: string,
     item: string,
@@ -6510,7 +6910,7 @@ export const getUnpinCatalogVersionUrl = (org: string,
 }
 
 /**
- * @summary Remove the tenant's version pin
+ * @summary Remove an authorized catalog version pin
  */
 export const unpinCatalogVersion = async (org: string,
     item: string,
@@ -6563,7 +6963,7 @@ export const getPinCatalogVersionUrl = (org: string,
 }
 
 /**
- * @summary Pin the tenant to a catalog item version
+ * @summary Pin an authorized catalog item version
  */
 export const pinCatalogVersion = async (org: string,
     item: string,
@@ -6774,7 +7174,7 @@ export const pinSourceCatalogVersion = async (org: string,
 
 
 export type listCloudAccountsResponse200 = {
-  data: ListAccountsOutputBody
+  data: SemanticAccountListOutputBody
   status: 200
 }
 
@@ -6792,20 +7192,29 @@ export type listCloudAccountsResponseError = (listCloudAccountsResponseDefault) 
 
 export type listCloudAccountsResponse = (listCloudAccountsResponseSuccess | listCloudAccountsResponseError)
 
-export const getListCloudAccountsUrl = (org: string,) => {
+export const getListCloudAccountsUrl = (org: string,
+    params?: ListCloudAccountsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/cloud-accounts`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/cloud-accounts?${stringifiedParams}` : `/api/v1/tenants/${org}/cloud-accounts`
 }
 
 /**
  * @summary List cloud accounts of a tenant
  */
-export const listCloudAccounts = async (org: string, options?: RequestInit): Promise<listCloudAccountsResponse> => {
+export const listCloudAccounts = async (org: string,
+    params?: ListCloudAccountsParams, options?: RequestInit): Promise<listCloudAccountsResponse> => {
 
-  const res = await fetch(getListCloudAccountsUrl(org),
+  const res = await fetch(getListCloudAccountsUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -7090,7 +7499,7 @@ export const validateCloudAccount = async (org: string,
 
 
 export type listClusterSetsResponse200 = {
-  data: ListClusterSetsOutputBody
+  data: SemanticSetListOutputBody
   status: 200
 }
 
@@ -7108,20 +7517,29 @@ export type listClusterSetsResponseError = (listClusterSetsResponseDefault) & {
 
 export type listClusterSetsResponse = (listClusterSetsResponseSuccess | listClusterSetsResponseError)
 
-export const getListClusterSetsUrl = (org: string,) => {
+export const getListClusterSetsUrl = (org: string,
+    params?: ListClusterSetsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/cluster-sets`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/cluster-sets?${stringifiedParams}` : `/api/v1/tenants/${org}/cluster-sets`
 }
 
 /**
  * @summary List cluster sets
  */
-export const listClusterSets = async (org: string, options?: RequestInit): Promise<listClusterSetsResponse> => {
+export const listClusterSets = async (org: string,
+    params?: ListClusterSetsParams, options?: RequestInit): Promise<listClusterSetsResponse> => {
 
-  const res = await fetch(getListClusterSetsUrl(org),
+  const res = await fetch(getListClusterSetsUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -7371,7 +7789,7 @@ export const setAgentChannel = async (org: string,
 
 
 export type listClusterSetMembersResponse200 = {
-  data: MembersOutputBody
+  data: SemanticMembersOutputBody
   status: 200
 }
 
@@ -7390,21 +7808,30 @@ export type listClusterSetMembersResponseError = (listClusterSetMembersResponseD
 export type listClusterSetMembersResponse = (listClusterSetMembersResponseSuccess | listClusterSetMembersResponseError)
 
 export const getListClusterSetMembersUrl = (org: string,
-    id: string,) => {
+    id: string,
+    params?: ListClusterSetMembersParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/cluster-sets/${id}/members`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/cluster-sets/${id}/members?${stringifiedParams}` : `/api/v1/tenants/${org}/cluster-sets/${id}/members`
 }
 
 /**
  * @summary Resolve cluster set members
  */
 export const listClusterSetMembers = async (org: string,
-    id: string, options?: RequestInit): Promise<listClusterSetMembersResponse> => {
+    id: string,
+    params?: ListClusterSetMembersParams, options?: RequestInit): Promise<listClusterSetMembersResponse> => {
 
-  const res = await fetch(getListClusterSetMembersUrl(org,id),
+  const res = await fetch(getListClusterSetMembersUrl(org,id,params),
   {
     ...options,
     method: 'GET'
@@ -7423,7 +7850,7 @@ export const listClusterSetMembers = async (org: string,
 
 
 export type listClustersResponse200 = {
-  data: ListClustersOutputBody
+  data: SemanticClusterListOutputBody
   status: 200
 }
 
@@ -7441,20 +7868,29 @@ export type listClustersResponseError = (listClustersResponseDefault) & {
 
 export type listClustersResponse = (listClustersResponseSuccess | listClustersResponseError)
 
-export const getListClustersUrl = (org: string,) => {
+export const getListClustersUrl = (org: string,
+    params?: ListClustersParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/clusters`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/clusters?${stringifiedParams}` : `/api/v1/tenants/${org}/clusters`
 }
 
 /**
  * @summary List clusters of a tenant with connection health
  */
-export const listClusters = async (org: string, options?: RequestInit): Promise<listClustersResponse> => {
+export const listClusters = async (org: string,
+    params?: ListClustersParams, options?: RequestInit): Promise<listClustersResponse> => {
 
-  const res = await fetch(getListClustersUrl(org),
+  const res = await fetch(getListClustersUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -7522,7 +7958,7 @@ export const createCluster = async (org: string,
 
 
 export type listClusterAddonsResponse200 = {
-  data: ListAddonsOutputBody
+  data: SemanticAddonListOutputBody
   status: 200
 }
 
@@ -7541,21 +7977,30 @@ export type listClusterAddonsResponseError = (listClusterAddonsResponseDefault) 
 export type listClusterAddonsResponse = (listClusterAddonsResponseSuccess | listClusterAddonsResponseError)
 
 export const getListClusterAddonsUrl = (org: string,
-    cluster: string,) => {
+    cluster: string,
+    params?: ListClusterAddonsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/clusters/${cluster}/addons`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/clusters/${cluster}/addons?${stringifiedParams}` : `/api/v1/tenants/${org}/clusters/${cluster}/addons`
 }
 
 /**
  * @summary List discovered + managed addons for a cluster (team-filtered, with available versions)
  */
 export const listClusterAddons = async (org: string,
-    cluster: string, options?: RequestInit): Promise<listClusterAddonsResponse> => {
+    cluster: string,
+    params?: ListClusterAddonsParams, options?: RequestInit): Promise<listClusterAddonsResponse> => {
 
-  const res = await fetch(getListClusterAddonsUrl(org,cluster),
+  const res = await fetch(getListClusterAddonsUrl(org,cluster,params),
   {
     ...options,
     method: 'GET'
@@ -7781,6 +8226,217 @@ export const getCluster = async (org: string,
 
   const data: getClusterResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as getClusterResponse
+}
+
+
+
+export type listClusterAccessGrantsResponse200 = {
+  data: ClusterAccessGrantListOutputBody
+  status: 200
+}
+
+export type listClusterAccessGrantsResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type listClusterAccessGrantsResponseSuccess = (listClusterAccessGrantsResponse200) & {
+  headers: Headers;
+};
+export type listClusterAccessGrantsResponseError = (listClusterAccessGrantsResponseDefault) & {
+  headers: Headers;
+};
+
+export type listClusterAccessGrantsResponse = (listClusterAccessGrantsResponseSuccess | listClusterAccessGrantsResponseError)
+
+export const getListClusterAccessGrantsUrl = (org: string,
+    id: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/clusters/${id}/access-grants`
+}
+
+/**
+ * @summary Review native ClusterAccessGrants
+ */
+export const listClusterAccessGrants = async (org: string,
+    id: string, options?: RequestInit): Promise<listClusterAccessGrantsResponse> => {
+
+  const res = await fetch(getListClusterAccessGrantsUrl(org,id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listClusterAccessGrantsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listClusterAccessGrantsResponse
+}
+
+
+
+export type deactivateClusterAccessGrantResponse200 = {
+  data: ClusterAccessGrantOutputBody
+  status: 200
+}
+
+export type deactivateClusterAccessGrantResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type deactivateClusterAccessGrantResponseSuccess = (deactivateClusterAccessGrantResponse200) & {
+  headers: Headers;
+};
+export type deactivateClusterAccessGrantResponseError = (deactivateClusterAccessGrantResponseDefault) & {
+  headers: Headers;
+};
+
+export type deactivateClusterAccessGrantResponse = (deactivateClusterAccessGrantResponseSuccess | deactivateClusterAccessGrantResponseError)
+
+export const getDeactivateClusterAccessGrantUrl = (org: string,
+    id: string,
+    grantId: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/clusters/${id}/access-grants/${grantId}`
+}
+
+/**
+ * @summary Deactivate a ClusterAccessGrant
+ */
+export const deactivateClusterAccessGrant = async (org: string,
+    id: string,
+    grantId: string,
+    clusterAccessGrantInputBody: NonReadonly<ClusterAccessGrantInputBody>, options?: RequestInit): Promise<deactivateClusterAccessGrantResponse> => {
+
+  const res = await fetch(getDeactivateClusterAccessGrantUrl(org,id,grantId),
+  {
+    ...options,
+    ...jsonRequestOptions('DELETE', clusterAccessGrantInputBody, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: deactivateClusterAccessGrantResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deactivateClusterAccessGrantResponse
+}
+
+
+
+export type adjustClusterAccessGrantResponse200 = {
+  data: ClusterAccessGrantOutputBody
+  status: 200
+}
+
+export type adjustClusterAccessGrantResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type adjustClusterAccessGrantResponseSuccess = (adjustClusterAccessGrantResponse200) & {
+  headers: Headers;
+};
+export type adjustClusterAccessGrantResponseError = (adjustClusterAccessGrantResponseDefault) & {
+  headers: Headers;
+};
+
+export type adjustClusterAccessGrantResponse = (adjustClusterAccessGrantResponseSuccess | adjustClusterAccessGrantResponseError)
+
+export const getAdjustClusterAccessGrantUrl = (org: string,
+    id: string,
+    grantId: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/clusters/${id}/access-grants/${grantId}`
+}
+
+/**
+ * @summary Adjust a proposed ClusterAccessGrant
+ */
+export const adjustClusterAccessGrant = async (org: string,
+    id: string,
+    grantId: string,
+    adjustClusterAccessGrantInputBody: NonReadonly<AdjustClusterAccessGrantInputBody>, options?: RequestInit): Promise<adjustClusterAccessGrantResponse> => {
+
+  const res = await fetch(getAdjustClusterAccessGrantUrl(org,id,grantId),
+  {
+    ...options,
+    ...jsonRequestOptions('PATCH', adjustClusterAccessGrantInputBody, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: adjustClusterAccessGrantResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as adjustClusterAccessGrantResponse
+}
+
+
+
+export type confirmClusterAccessGrantResponse200 = {
+  data: ClusterAccessGrantOutputBody
+  status: 200
+}
+
+export type confirmClusterAccessGrantResponseDefault = {
+  data: ErrorModel
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type confirmClusterAccessGrantResponseSuccess = (confirmClusterAccessGrantResponse200) & {
+  headers: Headers;
+};
+export type confirmClusterAccessGrantResponseError = (confirmClusterAccessGrantResponseDefault) & {
+  headers: Headers;
+};
+
+export type confirmClusterAccessGrantResponse = (confirmClusterAccessGrantResponseSuccess | confirmClusterAccessGrantResponseError)
+
+export const getConfirmClusterAccessGrantUrl = (org: string,
+    id: string,
+    grantId: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/clusters/${id}/access-grants/${grantId}/confirm`
+}
+
+/**
+ * @summary Confirm a reviewed ClusterAccessGrant
+ */
+export const confirmClusterAccessGrant = async (org: string,
+    id: string,
+    grantId: string,
+    clusterAccessGrantInputBody: NonReadonly<ClusterAccessGrantInputBody>, options?: RequestInit): Promise<confirmClusterAccessGrantResponse> => {
+
+  const res = await fetch(getConfirmClusterAccessGrantUrl(org,id,grantId),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', clusterAccessGrantInputBody, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: confirmClusterAccessGrantResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as confirmClusterAccessGrantResponse
 }
 
 
@@ -8877,7 +9533,7 @@ export const deployCatalogItem = async (org: string,
 
 
 export type listDriftResponse200 = {
-  data: ListDriftOutputBody
+  data: SemanticDriftListOutputBody
   status: 200
 }
 
@@ -8936,7 +9592,7 @@ export const listDrift = async (org: string,
 
 
 export type listExemptionsResponse200 = {
-  data: ListExemptionsOutputBody
+  data: SemanticExemptionListOutputBody
   status: 200
 }
 
@@ -8954,20 +9610,29 @@ export type listExemptionsResponseError = (listExemptionsResponseDefault) & {
 
 export type listExemptionsResponse = (listExemptionsResponseSuccess | listExemptionsResponseError)
 
-export const getListExemptionsUrl = (org: string,) => {
+export const getListExemptionsUrl = (org: string,
+    params?: ListExemptionsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/exemptions`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/exemptions?${stringifiedParams}` : `/api/v1/tenants/${org}/exemptions`
 }
 
 /**
  * @summary List exemptions
  */
-export const listExemptions = async (org: string, options?: RequestInit): Promise<listExemptionsResponse> => {
+export const listExemptions = async (org: string,
+    params?: ListExemptionsParams, options?: RequestInit): Promise<listExemptionsResponse> => {
 
-  const res = await fetch(getListExemptionsUrl(org),
+  const res = await fetch(getListExemptionsUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -9063,7 +9728,7 @@ export const getDecideExemptionUrl = (org: string,
 }
 
 /**
- * @summary Approve or reject a pending exemption (platform_engineer only, v1 gate)
+ * @summary Approve or reject a pending exemption
  */
 export const decideExemption = async (org: string,
     id: string,
@@ -9086,7 +9751,7 @@ export const decideExemption = async (org: string,
 
 
 export type listExtensionsResponse200 = {
-  data: ListOutputBody7
+  data: SemanticExtensionListOutputBody
   status: 200
 }
 
@@ -9104,20 +9769,29 @@ export type listExtensionsResponseError = (listExtensionsResponseDefault) & {
 
 export type listExtensionsResponse = (listExtensionsResponseSuccess | listExtensionsResponseError)
 
-export const getListExtensionsUrl = (org: string,) => {
+export const getListExtensionsUrl = (org: string,
+    params?: ListExtensionsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/extensions`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/extensions?${stringifiedParams}` : `/api/v1/tenants/${org}/extensions`
 }
 
 /**
  * @summary List extensions
  */
-export const listExtensions = async (org: string, options?: RequestInit): Promise<listExtensionsResponse> => {
+export const listExtensions = async (org: string,
+    params?: ListExtensionsParams, options?: RequestInit): Promise<listExtensionsResponse> => {
 
-  const res = await fetch(getListExtensionsUrl(org),
+  const res = await fetch(getListExtensionsUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -9185,7 +9859,7 @@ export const registerExtension = async (org: string,
 
 
 export type listUiExtensionsResponse200 = {
-  data: ListUiOutputBody
+  data: SemanticUIListOutputBody
   status: 200
 }
 
@@ -9203,20 +9877,29 @@ export type listUiExtensionsResponseError = (listUiExtensionsResponseDefault) & 
 
 export type listUiExtensionsResponse = (listUiExtensionsResponseSuccess | listUiExtensionsResponseError)
 
-export const getListUiExtensionsUrl = (org: string,) => {
+export const getListUiExtensionsUrl = (org: string,
+    params?: ListUiExtensionsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/extensions/ui`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/extensions/ui?${stringifiedParams}` : `/api/v1/tenants/${org}/extensions/ui`
 }
 
 /**
  * @summary List UI extensions (Module Federation remotes)
  */
-export const listUiExtensions = async (org: string, options?: RequestInit): Promise<listUiExtensionsResponse> => {
+export const listUiExtensions = async (org: string,
+    params?: ListUiExtensionsParams, options?: RequestInit): Promise<listUiExtensionsResponse> => {
 
-  const res = await fetch(getListUiExtensionsUrl(org),
+  const res = await fetch(getListUiExtensionsUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -9468,7 +10151,7 @@ export const getRotateExtensionIdentityUrl = (org: string,
 }
 
 /**
- * @summary Rotate the extension's gateway identity secret (returned once; also lazily provisions identity for pre-ADR-0008 rows)
+ * @summary Rotate the extension's gateway identity secret
  */
 export const rotateExtensionIdentity = async (org: string,
     id: string, options?: RequestInit): Promise<rotateExtensionIdentityResponse> => {
@@ -9520,7 +10203,7 @@ export const getDeleteExtensionSessionUrl = (org: string,
 }
 
 /**
- * @summary Drop the calling user's third-party session (logout/re-auth)
+ * @summary Drop the calling user's third-party session
  */
 export const deleteExtensionSession = async (org: string,
     id: string, options?: RequestInit): Promise<deleteExtensionSessionResponse> => {
@@ -9572,7 +10255,7 @@ export const getPutExtensionSessionUrl = (org: string,
 }
 
 /**
- * @summary Store bootstrapped third-party session material for the calling user (oidc-sso-session)
+ * @summary Store bootstrapped third-party session material for the calling user
  */
 export const putExtensionSession = async (org: string,
     id: string,
@@ -10012,7 +10695,7 @@ export const gitConnectionCallback = async (org: string,
 
 
 export type listGitReposResponse200 = {
-  data: ListOutputBody3
+  data: SemanticGitRepoListOutputBody
   status: 200
 }
 
@@ -10030,20 +10713,29 @@ export type listGitReposResponseError = (listGitReposResponseDefault) & {
 
 export type listGitReposResponse = (listGitReposResponseSuccess | listGitReposResponseError)
 
-export const getListGitReposUrl = (org: string,) => {
+export const getListGitReposUrl = (org: string,
+    params?: ListGitReposParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/git-repos`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/git-repos?${stringifiedParams}` : `/api/v1/tenants/${org}/git-repos`
 }
 
 /**
  * @summary List the org's registered GitOps repos (team-filtered)
  */
-export const listGitRepos = async (org: string, options?: RequestInit): Promise<listGitReposResponse> => {
+export const listGitRepos = async (org: string,
+    params?: ListGitReposParams, options?: RequestInit): Promise<listGitReposResponse> => {
 
-  const res = await fetch(getListGitReposUrl(org),
+  const res = await fetch(getListGitReposUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -10322,6 +11014,2231 @@ export const ensureGitRepoWebhook = async (org: string,
 
   const data: ensureGitRepoWebhookResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as ensureGitRepoWebhookResponse
+}
+
+
+
+export type applyIAMResponse200 = {
+  data: IAMApplyOutcome
+  status: 200
+}
+
+export type applyIAMResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type applyIAMResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type applyIAMResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type applyIAMResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type applyIAMResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type applyIAMResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type applyIAMResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type applyIAMResponseSuccess = (applyIAMResponse200) & {
+  headers: Headers;
+};
+export type applyIAMResponseError = (applyIAMResponse400 | applyIAMResponse401 | applyIAMResponse403 | applyIAMResponse404 | applyIAMResponse409 | applyIAMResponse422 | applyIAMResponse500) & {
+  headers: Headers;
+};
+
+export type applyIAMResponse = (applyIAMResponseSuccess | applyIAMResponseError)
+
+export const getApplyIAMUrl = (org: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/iam/apply`
+}
+
+/**
+ * @summary applyIAM
+ */
+export const applyIAM = async (org: string,
+    applyInputBody: NonReadonly<ApplyInputBody>, options?: RequestInit): Promise<applyIAMResponse> => {
+
+  const res = await fetch(getApplyIAMUrl(org),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', applyInputBody, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: applyIAMResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as applyIAMResponse
+}
+
+
+
+export type effectiveIAMResponse200 = {
+  data: IAMEffectivePage
+  status: 200
+}
+
+export type effectiveIAMResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type effectiveIAMResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type effectiveIAMResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type effectiveIAMResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type effectiveIAMResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type effectiveIAMResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type effectiveIAMResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type effectiveIAMResponseSuccess = (effectiveIAMResponse200) & {
+  headers: Headers;
+};
+export type effectiveIAMResponseError = (effectiveIAMResponse400 | effectiveIAMResponse401 | effectiveIAMResponse403 | effectiveIAMResponse404 | effectiveIAMResponse409 | effectiveIAMResponse422 | effectiveIAMResponse500) & {
+  headers: Headers;
+};
+
+export type effectiveIAMResponse = (effectiveIAMResponseSuccess | effectiveIAMResponseError)
+
+export const getEffectiveIAMUrl = (org: string,
+    params?: EffectiveIAMParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/iam/effective?${stringifiedParams}` : `/api/v1/tenants/${org}/iam/effective`
+}
+
+/**
+ * @summary effectiveIAM
+ */
+export const effectiveIAM = async (org: string,
+    params?: EffectiveIAMParams, options?: RequestInit): Promise<effectiveIAMResponse> => {
+
+  const res = await fetch(getEffectiveIAMUrl(org,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: effectiveIAMResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as effectiveIAMResponse
+}
+
+
+
+export type planIAMResponse200 = {
+  data: IAMPlan
+  status: 200
+}
+
+export type planIAMResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type planIAMResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type planIAMResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type planIAMResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type planIAMResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type planIAMResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type planIAMResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type planIAMResponseSuccess = (planIAMResponse200) & {
+  headers: Headers;
+};
+export type planIAMResponseError = (planIAMResponse400 | planIAMResponse401 | planIAMResponse403 | planIAMResponse404 | planIAMResponse409 | planIAMResponse422 | planIAMResponse500) & {
+  headers: Headers;
+};
+
+export type planIAMResponse = (planIAMResponseSuccess | planIAMResponseError)
+
+export const getPlanIAMUrl = (org: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/iam/plan`
+}
+
+/**
+ * @summary planIAM
+ */
+export const planIAM = async (org: string,
+    iAMPlanRequest: NonReadonly<IAMPlanRequest>, options?: RequestInit): Promise<planIAMResponse> => {
+
+  const res = await fetch(getPlanIAMUrl(org),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', iAMPlanRequest, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: planIAMResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as planIAMResponse
+}
+
+
+
+export type listIAMPoliciesResponse200 = {
+  data: IAMPolicyPage
+  status: 200
+}
+
+export type listIAMPoliciesResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type listIAMPoliciesResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type listIAMPoliciesResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type listIAMPoliciesResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type listIAMPoliciesResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type listIAMPoliciesResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type listIAMPoliciesResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type listIAMPoliciesResponseSuccess = (listIAMPoliciesResponse200) & {
+  headers: Headers;
+};
+export type listIAMPoliciesResponseError = (listIAMPoliciesResponse400 | listIAMPoliciesResponse401 | listIAMPoliciesResponse403 | listIAMPoliciesResponse404 | listIAMPoliciesResponse409 | listIAMPoliciesResponse422 | listIAMPoliciesResponse500) & {
+  headers: Headers;
+};
+
+export type listIAMPoliciesResponse = (listIAMPoliciesResponseSuccess | listIAMPoliciesResponseError)
+
+export const getListIAMPoliciesUrl = (org: string,
+    params?: ListIAMPoliciesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/iam/policies?${stringifiedParams}` : `/api/v1/tenants/${org}/iam/policies`
+}
+
+/**
+ * @summary listIAMPolicies
+ */
+export const listIAMPolicies = async (org: string,
+    params?: ListIAMPoliciesParams, options?: RequestInit): Promise<listIAMPoliciesResponse> => {
+
+  const res = await fetch(getListIAMPoliciesUrl(org,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listIAMPoliciesResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listIAMPoliciesResponse
+}
+
+
+
+export type deleteIAMPolicyResponse200 = {
+  data: IAMApplyOutcome
+  status: 200
+}
+
+export type deleteIAMPolicyResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type deleteIAMPolicyResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type deleteIAMPolicyResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type deleteIAMPolicyResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type deleteIAMPolicyResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type deleteIAMPolicyResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type deleteIAMPolicyResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type deleteIAMPolicyResponseSuccess = (deleteIAMPolicyResponse200) & {
+  headers: Headers;
+};
+export type deleteIAMPolicyResponseError = (deleteIAMPolicyResponse400 | deleteIAMPolicyResponse401 | deleteIAMPolicyResponse403 | deleteIAMPolicyResponse404 | deleteIAMPolicyResponse409 | deleteIAMPolicyResponse422 | deleteIAMPolicyResponse500) & {
+  headers: Headers;
+};
+
+export type deleteIAMPolicyResponse = (deleteIAMPolicyResponseSuccess | deleteIAMPolicyResponseError)
+
+export const getDeleteIAMPolicyUrl = (org: string,
+    name: string,
+    params: DeleteIAMPolicyParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/iam/policies/${name}?${stringifiedParams}` : `/api/v1/tenants/${org}/iam/policies/${name}`
+}
+
+/**
+ * @summary deleteIAMPolicy
+ */
+export const deleteIAMPolicy = async (org: string,
+    name: string,
+    params: DeleteIAMPolicyParams, options?: RequestInit): Promise<deleteIAMPolicyResponse> => {
+
+  const res = await fetch(getDeleteIAMPolicyUrl(org,name,params),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: deleteIAMPolicyResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deleteIAMPolicyResponse
+}
+
+
+
+export type getIAMPolicyResponse200 = {
+  data: IAMPolicyDetail
+  status: 200
+}
+
+export type getIAMPolicyResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type getIAMPolicyResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type getIAMPolicyResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type getIAMPolicyResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type getIAMPolicyResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type getIAMPolicyResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type getIAMPolicyResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type getIAMPolicyResponseSuccess = (getIAMPolicyResponse200) & {
+  headers: Headers;
+};
+export type getIAMPolicyResponseError = (getIAMPolicyResponse400 | getIAMPolicyResponse401 | getIAMPolicyResponse403 | getIAMPolicyResponse404 | getIAMPolicyResponse409 | getIAMPolicyResponse422 | getIAMPolicyResponse500) & {
+  headers: Headers;
+};
+
+export type getIAMPolicyResponse = (getIAMPolicyResponseSuccess | getIAMPolicyResponseError)
+
+export const getGetIAMPolicyUrl = (org: string,
+    name: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/iam/policies/${name}`
+}
+
+/**
+ * @summary getIAMPolicy
+ */
+export const getIAMPolicy = async (org: string,
+    name: string, options?: RequestInit): Promise<getIAMPolicyResponse> => {
+
+  const res = await fetch(getGetIAMPolicyUrl(org,name),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getIAMPolicyResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getIAMPolicyResponse
+}
+
+
+
+export type cloneIAMPolicyResponse200 = {
+  data: IAMPlan
+  status: 200
+}
+
+export type cloneIAMPolicyResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type cloneIAMPolicyResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type cloneIAMPolicyResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type cloneIAMPolicyResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type cloneIAMPolicyResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type cloneIAMPolicyResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type cloneIAMPolicyResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type cloneIAMPolicyResponseSuccess = (cloneIAMPolicyResponse200) & {
+  headers: Headers;
+};
+export type cloneIAMPolicyResponseError = (cloneIAMPolicyResponse400 | cloneIAMPolicyResponse401 | cloneIAMPolicyResponse403 | cloneIAMPolicyResponse404 | cloneIAMPolicyResponse409 | cloneIAMPolicyResponse422 | cloneIAMPolicyResponse500) & {
+  headers: Headers;
+};
+
+export type cloneIAMPolicyResponse = (cloneIAMPolicyResponseSuccess | cloneIAMPolicyResponseError)
+
+export const getCloneIAMPolicyUrl = (org: string,
+    name: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/iam/policies/${name}/clone`
+}
+
+/**
+ * @summary cloneIAMPolicy
+ */
+export const cloneIAMPolicy = async (org: string,
+    name: string,
+    cloneIAMInputBody: NonReadonly<CloneIAMInputBody>, options?: RequestInit): Promise<cloneIAMPolicyResponse> => {
+
+  const res = await fetch(getCloneIAMPolicyUrl(org,name),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', cloneIAMInputBody, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: cloneIAMPolicyResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as cloneIAMPolicyResponse
+}
+
+
+
+export type listIAMPolicyVersionsResponse200 = {
+  data: IAMVersionPage
+  status: 200
+}
+
+export type listIAMPolicyVersionsResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type listIAMPolicyVersionsResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type listIAMPolicyVersionsResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type listIAMPolicyVersionsResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type listIAMPolicyVersionsResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type listIAMPolicyVersionsResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type listIAMPolicyVersionsResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type listIAMPolicyVersionsResponseSuccess = (listIAMPolicyVersionsResponse200) & {
+  headers: Headers;
+};
+export type listIAMPolicyVersionsResponseError = (listIAMPolicyVersionsResponse400 | listIAMPolicyVersionsResponse401 | listIAMPolicyVersionsResponse403 | listIAMPolicyVersionsResponse404 | listIAMPolicyVersionsResponse409 | listIAMPolicyVersionsResponse422 | listIAMPolicyVersionsResponse500) & {
+  headers: Headers;
+};
+
+export type listIAMPolicyVersionsResponse = (listIAMPolicyVersionsResponseSuccess | listIAMPolicyVersionsResponseError)
+
+export const getListIAMPolicyVersionsUrl = (org: string,
+    name: string,
+    params?: ListIAMPolicyVersionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/iam/policies/${name}/versions?${stringifiedParams}` : `/api/v1/tenants/${org}/iam/policies/${name}/versions`
+}
+
+/**
+ * @summary listIAMPolicyVersions
+ */
+export const listIAMPolicyVersions = async (org: string,
+    name: string,
+    params?: ListIAMPolicyVersionsParams, options?: RequestInit): Promise<listIAMPolicyVersionsResponse> => {
+
+  const res = await fetch(getListIAMPolicyVersionsUrl(org,name,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listIAMPolicyVersionsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listIAMPolicyVersionsResponse
+}
+
+
+
+export type getIAMPolicyVersionResponse200 = {
+  data: IAMStoredPolicyVersion
+  status: 200
+}
+
+export type getIAMPolicyVersionResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type getIAMPolicyVersionResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type getIAMPolicyVersionResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type getIAMPolicyVersionResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type getIAMPolicyVersionResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type getIAMPolicyVersionResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type getIAMPolicyVersionResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type getIAMPolicyVersionResponseSuccess = (getIAMPolicyVersionResponse200) & {
+  headers: Headers;
+};
+export type getIAMPolicyVersionResponseError = (getIAMPolicyVersionResponse400 | getIAMPolicyVersionResponse401 | getIAMPolicyVersionResponse403 | getIAMPolicyVersionResponse404 | getIAMPolicyVersionResponse409 | getIAMPolicyVersionResponse422 | getIAMPolicyVersionResponse500) & {
+  headers: Headers;
+};
+
+export type getIAMPolicyVersionResponse = (getIAMPolicyVersionResponseSuccess | getIAMPolicyVersionResponseError)
+
+export const getGetIAMPolicyVersionUrl = (org: string,
+    name: string,
+    version: number,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/iam/policies/${name}/versions/${version}`
+}
+
+/**
+ * @summary getIAMPolicyVersion
+ */
+export const getIAMPolicyVersion = async (org: string,
+    name: string,
+    version: number, options?: RequestInit): Promise<getIAMPolicyVersionResponse> => {
+
+  const res = await fetch(getGetIAMPolicyVersionUrl(org,name,version),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getIAMPolicyVersionResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getIAMPolicyVersionResponse
+}
+
+
+
+export type getIAMReconciliationResponse200 = {
+  data: IAMProjectionStatus
+  status: 200
+}
+
+export type getIAMReconciliationResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type getIAMReconciliationResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type getIAMReconciliationResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type getIAMReconciliationResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type getIAMReconciliationResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type getIAMReconciliationResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type getIAMReconciliationResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type getIAMReconciliationResponseSuccess = (getIAMReconciliationResponse200) & {
+  headers: Headers;
+};
+export type getIAMReconciliationResponseError = (getIAMReconciliationResponse400 | getIAMReconciliationResponse401 | getIAMReconciliationResponse403 | getIAMReconciliationResponse404 | getIAMReconciliationResponse409 | getIAMReconciliationResponse422 | getIAMReconciliationResponse500) & {
+  headers: Headers;
+};
+
+export type getIAMReconciliationResponse = (getIAMReconciliationResponseSuccess | getIAMReconciliationResponseError)
+
+export const getGetIAMReconciliationUrl = (org: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/iam/reconciliation`
+}
+
+/**
+ * @summary getIAMReconciliation
+ */
+export const getIAMReconciliation = async (org: string, options?: RequestInit): Promise<getIAMReconciliationResponse> => {
+
+  const res = await fetch(getGetIAMReconciliationUrl(org),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getIAMReconciliationResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getIAMReconciliationResponse
+}
+
+
+
+export type listIAMResourcePoliciesResponse200 = {
+  data: IAMResourcePolicyPage
+  status: 200
+}
+
+export type listIAMResourcePoliciesResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type listIAMResourcePoliciesResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type listIAMResourcePoliciesResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type listIAMResourcePoliciesResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type listIAMResourcePoliciesResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type listIAMResourcePoliciesResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type listIAMResourcePoliciesResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type listIAMResourcePoliciesResponseSuccess = (listIAMResourcePoliciesResponse200) & {
+  headers: Headers;
+};
+export type listIAMResourcePoliciesResponseError = (listIAMResourcePoliciesResponse400 | listIAMResourcePoliciesResponse401 | listIAMResourcePoliciesResponse403 | listIAMResourcePoliciesResponse404 | listIAMResourcePoliciesResponse409 | listIAMResourcePoliciesResponse422 | listIAMResourcePoliciesResponse500) & {
+  headers: Headers;
+};
+
+export type listIAMResourcePoliciesResponse = (listIAMResourcePoliciesResponseSuccess | listIAMResourcePoliciesResponseError)
+
+export const getListIAMResourcePoliciesUrl = (org: string,
+    params?: ListIAMResourcePoliciesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/iam/resource-policies?${stringifiedParams}` : `/api/v1/tenants/${org}/iam/resource-policies`
+}
+
+/**
+ * @summary listIAMResourcePolicies
+ */
+export const listIAMResourcePolicies = async (org: string,
+    params?: ListIAMResourcePoliciesParams, options?: RequestInit): Promise<listIAMResourcePoliciesResponse> => {
+
+  const res = await fetch(getListIAMResourcePoliciesUrl(org,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listIAMResourcePoliciesResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listIAMResourcePoliciesResponse
+}
+
+
+
+export type deleteIAMResourcePolicyResponse200 = {
+  data: IAMApplyOutcome
+  status: 200
+}
+
+export type deleteIAMResourcePolicyResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type deleteIAMResourcePolicyResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type deleteIAMResourcePolicyResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type deleteIAMResourcePolicyResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type deleteIAMResourcePolicyResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type deleteIAMResourcePolicyResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type deleteIAMResourcePolicyResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type deleteIAMResourcePolicyResponseSuccess = (deleteIAMResourcePolicyResponse200) & {
+  headers: Headers;
+};
+export type deleteIAMResourcePolicyResponseError = (deleteIAMResourcePolicyResponse400 | deleteIAMResourcePolicyResponse401 | deleteIAMResourcePolicyResponse403 | deleteIAMResourcePolicyResponse404 | deleteIAMResourcePolicyResponse409 | deleteIAMResourcePolicyResponse422 | deleteIAMResourcePolicyResponse500) & {
+  headers: Headers;
+};
+
+export type deleteIAMResourcePolicyResponse = (deleteIAMResourcePolicyResponseSuccess | deleteIAMResourcePolicyResponseError)
+
+export const getDeleteIAMResourcePolicyUrl = (org: string,
+    name: string,
+    params: DeleteIAMResourcePolicyParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/iam/resource-policies/${name}?${stringifiedParams}` : `/api/v1/tenants/${org}/iam/resource-policies/${name}`
+}
+
+/**
+ * @summary deleteIAMResourcePolicy
+ */
+export const deleteIAMResourcePolicy = async (org: string,
+    name: string,
+    params: DeleteIAMResourcePolicyParams, options?: RequestInit): Promise<deleteIAMResourcePolicyResponse> => {
+
+  const res = await fetch(getDeleteIAMResourcePolicyUrl(org,name,params),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: deleteIAMResourcePolicyResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deleteIAMResourcePolicyResponse
+}
+
+
+
+export type getIAMResourcePolicyResponse200 = {
+  data: IAMResourcePolicyDetail
+  status: 200
+}
+
+export type getIAMResourcePolicyResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type getIAMResourcePolicyResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type getIAMResourcePolicyResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type getIAMResourcePolicyResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type getIAMResourcePolicyResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type getIAMResourcePolicyResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type getIAMResourcePolicyResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type getIAMResourcePolicyResponseSuccess = (getIAMResourcePolicyResponse200) & {
+  headers: Headers;
+};
+export type getIAMResourcePolicyResponseError = (getIAMResourcePolicyResponse400 | getIAMResourcePolicyResponse401 | getIAMResourcePolicyResponse403 | getIAMResourcePolicyResponse404 | getIAMResourcePolicyResponse409 | getIAMResourcePolicyResponse422 | getIAMResourcePolicyResponse500) & {
+  headers: Headers;
+};
+
+export type getIAMResourcePolicyResponse = (getIAMResourcePolicyResponseSuccess | getIAMResourcePolicyResponseError)
+
+export const getGetIAMResourcePolicyUrl = (org: string,
+    name: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/iam/resource-policies/${name}`
+}
+
+/**
+ * @summary getIAMResourcePolicy
+ */
+export const getIAMResourcePolicy = async (org: string,
+    name: string, options?: RequestInit): Promise<getIAMResourcePolicyResponse> => {
+
+  const res = await fetch(getGetIAMResourcePolicyUrl(org,name),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getIAMResourcePolicyResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getIAMResourcePolicyResponse
+}
+
+
+
+export type listIAMResourcePolicyVersionsResponse200 = {
+  data: IAMVersionPage
+  status: 200
+}
+
+export type listIAMResourcePolicyVersionsResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type listIAMResourcePolicyVersionsResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type listIAMResourcePolicyVersionsResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type listIAMResourcePolicyVersionsResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type listIAMResourcePolicyVersionsResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type listIAMResourcePolicyVersionsResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type listIAMResourcePolicyVersionsResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type listIAMResourcePolicyVersionsResponseSuccess = (listIAMResourcePolicyVersionsResponse200) & {
+  headers: Headers;
+};
+export type listIAMResourcePolicyVersionsResponseError = (listIAMResourcePolicyVersionsResponse400 | listIAMResourcePolicyVersionsResponse401 | listIAMResourcePolicyVersionsResponse403 | listIAMResourcePolicyVersionsResponse404 | listIAMResourcePolicyVersionsResponse409 | listIAMResourcePolicyVersionsResponse422 | listIAMResourcePolicyVersionsResponse500) & {
+  headers: Headers;
+};
+
+export type listIAMResourcePolicyVersionsResponse = (listIAMResourcePolicyVersionsResponseSuccess | listIAMResourcePolicyVersionsResponseError)
+
+export const getListIAMResourcePolicyVersionsUrl = (org: string,
+    name: string,
+    params?: ListIAMResourcePolicyVersionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/iam/resource-policies/${name}/versions?${stringifiedParams}` : `/api/v1/tenants/${org}/iam/resource-policies/${name}/versions`
+}
+
+/**
+ * @summary listIAMResourcePolicyVersions
+ */
+export const listIAMResourcePolicyVersions = async (org: string,
+    name: string,
+    params?: ListIAMResourcePolicyVersionsParams, options?: RequestInit): Promise<listIAMResourcePolicyVersionsResponse> => {
+
+  const res = await fetch(getListIAMResourcePolicyVersionsUrl(org,name,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listIAMResourcePolicyVersionsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listIAMResourcePolicyVersionsResponse
+}
+
+
+
+export type getIAMResourcePolicyVersionResponse200 = {
+  data: IAMStoredResourcePolicyVersion
+  status: 200
+}
+
+export type getIAMResourcePolicyVersionResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type getIAMResourcePolicyVersionResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type getIAMResourcePolicyVersionResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type getIAMResourcePolicyVersionResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type getIAMResourcePolicyVersionResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type getIAMResourcePolicyVersionResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type getIAMResourcePolicyVersionResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type getIAMResourcePolicyVersionResponseSuccess = (getIAMResourcePolicyVersionResponse200) & {
+  headers: Headers;
+};
+export type getIAMResourcePolicyVersionResponseError = (getIAMResourcePolicyVersionResponse400 | getIAMResourcePolicyVersionResponse401 | getIAMResourcePolicyVersionResponse403 | getIAMResourcePolicyVersionResponse404 | getIAMResourcePolicyVersionResponse409 | getIAMResourcePolicyVersionResponse422 | getIAMResourcePolicyVersionResponse500) & {
+  headers: Headers;
+};
+
+export type getIAMResourcePolicyVersionResponse = (getIAMResourcePolicyVersionResponseSuccess | getIAMResourcePolicyVersionResponseError)
+
+export const getGetIAMResourcePolicyVersionUrl = (org: string,
+    name: string,
+    version: number,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/iam/resource-policies/${name}/versions/${version}`
+}
+
+/**
+ * @summary getIAMResourcePolicyVersion
+ */
+export const getIAMResourcePolicyVersion = async (org: string,
+    name: string,
+    version: number, options?: RequestInit): Promise<getIAMResourcePolicyVersionResponse> => {
+
+  const res = await fetch(getGetIAMResourcePolicyVersionUrl(org,name,version),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getIAMResourcePolicyVersionResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getIAMResourcePolicyVersionResponse
+}
+
+
+
+export type listIAMRoleBindingsResponse200 = {
+  data: IAMRoleBindingPage
+  status: 200
+}
+
+export type listIAMRoleBindingsResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type listIAMRoleBindingsResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type listIAMRoleBindingsResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type listIAMRoleBindingsResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type listIAMRoleBindingsResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type listIAMRoleBindingsResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type listIAMRoleBindingsResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type listIAMRoleBindingsResponseSuccess = (listIAMRoleBindingsResponse200) & {
+  headers: Headers;
+};
+export type listIAMRoleBindingsResponseError = (listIAMRoleBindingsResponse400 | listIAMRoleBindingsResponse401 | listIAMRoleBindingsResponse403 | listIAMRoleBindingsResponse404 | listIAMRoleBindingsResponse409 | listIAMRoleBindingsResponse422 | listIAMRoleBindingsResponse500) & {
+  headers: Headers;
+};
+
+export type listIAMRoleBindingsResponse = (listIAMRoleBindingsResponseSuccess | listIAMRoleBindingsResponseError)
+
+export const getListIAMRoleBindingsUrl = (org: string,
+    params?: ListIAMRoleBindingsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/iam/role-bindings?${stringifiedParams}` : `/api/v1/tenants/${org}/iam/role-bindings`
+}
+
+/**
+ * @summary listIAMRoleBindings
+ */
+export const listIAMRoleBindings = async (org: string,
+    params?: ListIAMRoleBindingsParams, options?: RequestInit): Promise<listIAMRoleBindingsResponse> => {
+
+  const res = await fetch(getListIAMRoleBindingsUrl(org,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listIAMRoleBindingsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listIAMRoleBindingsResponse
+}
+
+
+
+export type getIAMRoleBindingResponse200 = {
+  data: IAMRoleBindingDetail
+  status: 200
+}
+
+export type getIAMRoleBindingResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type getIAMRoleBindingResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type getIAMRoleBindingResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type getIAMRoleBindingResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type getIAMRoleBindingResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type getIAMRoleBindingResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type getIAMRoleBindingResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type getIAMRoleBindingResponseSuccess = (getIAMRoleBindingResponse200) & {
+  headers: Headers;
+};
+export type getIAMRoleBindingResponseError = (getIAMRoleBindingResponse400 | getIAMRoleBindingResponse401 | getIAMRoleBindingResponse403 | getIAMRoleBindingResponse404 | getIAMRoleBindingResponse409 | getIAMRoleBindingResponse422 | getIAMRoleBindingResponse500) & {
+  headers: Headers;
+};
+
+export type getIAMRoleBindingResponse = (getIAMRoleBindingResponseSuccess | getIAMRoleBindingResponseError)
+
+export const getGetIAMRoleBindingUrl = (org: string,
+    name: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/iam/role-bindings/${name}`
+}
+
+/**
+ * @summary getIAMRoleBinding
+ */
+export const getIAMRoleBinding = async (org: string,
+    name: string, options?: RequestInit): Promise<getIAMRoleBindingResponse> => {
+
+  const res = await fetch(getGetIAMRoleBindingUrl(org,name),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getIAMRoleBindingResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getIAMRoleBindingResponse
+}
+
+
+
+export type listIAMRoleBindingVersionsResponse200 = {
+  data: IAMVersionPage
+  status: 200
+}
+
+export type listIAMRoleBindingVersionsResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type listIAMRoleBindingVersionsResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type listIAMRoleBindingVersionsResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type listIAMRoleBindingVersionsResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type listIAMRoleBindingVersionsResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type listIAMRoleBindingVersionsResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type listIAMRoleBindingVersionsResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type listIAMRoleBindingVersionsResponseSuccess = (listIAMRoleBindingVersionsResponse200) & {
+  headers: Headers;
+};
+export type listIAMRoleBindingVersionsResponseError = (listIAMRoleBindingVersionsResponse400 | listIAMRoleBindingVersionsResponse401 | listIAMRoleBindingVersionsResponse403 | listIAMRoleBindingVersionsResponse404 | listIAMRoleBindingVersionsResponse409 | listIAMRoleBindingVersionsResponse422 | listIAMRoleBindingVersionsResponse500) & {
+  headers: Headers;
+};
+
+export type listIAMRoleBindingVersionsResponse = (listIAMRoleBindingVersionsResponseSuccess | listIAMRoleBindingVersionsResponseError)
+
+export const getListIAMRoleBindingVersionsUrl = (org: string,
+    name: string,
+    params?: ListIAMRoleBindingVersionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/iam/role-bindings/${name}/versions?${stringifiedParams}` : `/api/v1/tenants/${org}/iam/role-bindings/${name}/versions`
+}
+
+/**
+ * @summary listIAMRoleBindingVersions
+ */
+export const listIAMRoleBindingVersions = async (org: string,
+    name: string,
+    params?: ListIAMRoleBindingVersionsParams, options?: RequestInit): Promise<listIAMRoleBindingVersionsResponse> => {
+
+  const res = await fetch(getListIAMRoleBindingVersionsUrl(org,name,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listIAMRoleBindingVersionsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listIAMRoleBindingVersionsResponse
+}
+
+
+
+export type getIAMRoleBindingVersionResponse200 = {
+  data: IAMStoredRoleBindingVersion
+  status: 200
+}
+
+export type getIAMRoleBindingVersionResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type getIAMRoleBindingVersionResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type getIAMRoleBindingVersionResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type getIAMRoleBindingVersionResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type getIAMRoleBindingVersionResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type getIAMRoleBindingVersionResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type getIAMRoleBindingVersionResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type getIAMRoleBindingVersionResponseSuccess = (getIAMRoleBindingVersionResponse200) & {
+  headers: Headers;
+};
+export type getIAMRoleBindingVersionResponseError = (getIAMRoleBindingVersionResponse400 | getIAMRoleBindingVersionResponse401 | getIAMRoleBindingVersionResponse403 | getIAMRoleBindingVersionResponse404 | getIAMRoleBindingVersionResponse409 | getIAMRoleBindingVersionResponse422 | getIAMRoleBindingVersionResponse500) & {
+  headers: Headers;
+};
+
+export type getIAMRoleBindingVersionResponse = (getIAMRoleBindingVersionResponseSuccess | getIAMRoleBindingVersionResponseError)
+
+export const getGetIAMRoleBindingVersionUrl = (org: string,
+    name: string,
+    version: number,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/iam/role-bindings/${name}/versions/${version}`
+}
+
+/**
+ * @summary getIAMRoleBindingVersion
+ */
+export const getIAMRoleBindingVersion = async (org: string,
+    name: string,
+    version: number, options?: RequestInit): Promise<getIAMRoleBindingVersionResponse> => {
+
+  const res = await fetch(getGetIAMRoleBindingVersionUrl(org,name,version),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getIAMRoleBindingVersionResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getIAMRoleBindingVersionResponse
+}
+
+
+
+export type listIAMRolesResponse200 = {
+  data: IAMRolePage
+  status: 200
+}
+
+export type listIAMRolesResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type listIAMRolesResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type listIAMRolesResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type listIAMRolesResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type listIAMRolesResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type listIAMRolesResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type listIAMRolesResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type listIAMRolesResponseSuccess = (listIAMRolesResponse200) & {
+  headers: Headers;
+};
+export type listIAMRolesResponseError = (listIAMRolesResponse400 | listIAMRolesResponse401 | listIAMRolesResponse403 | listIAMRolesResponse404 | listIAMRolesResponse409 | listIAMRolesResponse422 | listIAMRolesResponse500) & {
+  headers: Headers;
+};
+
+export type listIAMRolesResponse = (listIAMRolesResponseSuccess | listIAMRolesResponseError)
+
+export const getListIAMRolesUrl = (org: string,
+    params?: ListIAMRolesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/iam/roles?${stringifiedParams}` : `/api/v1/tenants/${org}/iam/roles`
+}
+
+/**
+ * @summary listIAMRoles
+ */
+export const listIAMRoles = async (org: string,
+    params?: ListIAMRolesParams, options?: RequestInit): Promise<listIAMRolesResponse> => {
+
+  const res = await fetch(getListIAMRolesUrl(org,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listIAMRolesResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listIAMRolesResponse
+}
+
+
+
+export type deleteIAMRoleResponse200 = {
+  data: IAMApplyOutcome
+  status: 200
+}
+
+export type deleteIAMRoleResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type deleteIAMRoleResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type deleteIAMRoleResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type deleteIAMRoleResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type deleteIAMRoleResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type deleteIAMRoleResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type deleteIAMRoleResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type deleteIAMRoleResponseSuccess = (deleteIAMRoleResponse200) & {
+  headers: Headers;
+};
+export type deleteIAMRoleResponseError = (deleteIAMRoleResponse400 | deleteIAMRoleResponse401 | deleteIAMRoleResponse403 | deleteIAMRoleResponse404 | deleteIAMRoleResponse409 | deleteIAMRoleResponse422 | deleteIAMRoleResponse500) & {
+  headers: Headers;
+};
+
+export type deleteIAMRoleResponse = (deleteIAMRoleResponseSuccess | deleteIAMRoleResponseError)
+
+export const getDeleteIAMRoleUrl = (org: string,
+    name: string,
+    params: DeleteIAMRoleParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/iam/roles/${name}?${stringifiedParams}` : `/api/v1/tenants/${org}/iam/roles/${name}`
+}
+
+/**
+ * @summary deleteIAMRole
+ */
+export const deleteIAMRole = async (org: string,
+    name: string,
+    params: DeleteIAMRoleParams, options?: RequestInit): Promise<deleteIAMRoleResponse> => {
+
+  const res = await fetch(getDeleteIAMRoleUrl(org,name,params),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: deleteIAMRoleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as deleteIAMRoleResponse
+}
+
+
+
+export type getIAMRoleResponse200 = {
+  data: IAMRoleDetail
+  status: 200
+}
+
+export type getIAMRoleResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type getIAMRoleResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type getIAMRoleResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type getIAMRoleResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type getIAMRoleResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type getIAMRoleResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type getIAMRoleResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type getIAMRoleResponseSuccess = (getIAMRoleResponse200) & {
+  headers: Headers;
+};
+export type getIAMRoleResponseError = (getIAMRoleResponse400 | getIAMRoleResponse401 | getIAMRoleResponse403 | getIAMRoleResponse404 | getIAMRoleResponse409 | getIAMRoleResponse422 | getIAMRoleResponse500) & {
+  headers: Headers;
+};
+
+export type getIAMRoleResponse = (getIAMRoleResponseSuccess | getIAMRoleResponseError)
+
+export const getGetIAMRoleUrl = (org: string,
+    name: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/iam/roles/${name}`
+}
+
+/**
+ * @summary getIAMRole
+ */
+export const getIAMRole = async (org: string,
+    name: string, options?: RequestInit): Promise<getIAMRoleResponse> => {
+
+  const res = await fetch(getGetIAMRoleUrl(org,name),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getIAMRoleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getIAMRoleResponse
+}
+
+
+
+export type cloneIAMRoleResponse200 = {
+  data: IAMPlan
+  status: 200
+}
+
+export type cloneIAMRoleResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type cloneIAMRoleResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type cloneIAMRoleResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type cloneIAMRoleResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type cloneIAMRoleResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type cloneIAMRoleResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type cloneIAMRoleResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type cloneIAMRoleResponseSuccess = (cloneIAMRoleResponse200) & {
+  headers: Headers;
+};
+export type cloneIAMRoleResponseError = (cloneIAMRoleResponse400 | cloneIAMRoleResponse401 | cloneIAMRoleResponse403 | cloneIAMRoleResponse404 | cloneIAMRoleResponse409 | cloneIAMRoleResponse422 | cloneIAMRoleResponse500) & {
+  headers: Headers;
+};
+
+export type cloneIAMRoleResponse = (cloneIAMRoleResponseSuccess | cloneIAMRoleResponseError)
+
+export const getCloneIAMRoleUrl = (org: string,
+    name: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/iam/roles/${name}/clone`
+}
+
+/**
+ * @summary cloneIAMRole
+ */
+export const cloneIAMRole = async (org: string,
+    name: string,
+    cloneIAMInputBody: NonReadonly<CloneIAMInputBody>, options?: RequestInit): Promise<cloneIAMRoleResponse> => {
+
+  const res = await fetch(getCloneIAMRoleUrl(org,name),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', cloneIAMInputBody, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: cloneIAMRoleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as cloneIAMRoleResponse
+}
+
+
+
+export type listIAMRoleVersionsResponse200 = {
+  data: IAMVersionPage
+  status: 200
+}
+
+export type listIAMRoleVersionsResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type listIAMRoleVersionsResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type listIAMRoleVersionsResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type listIAMRoleVersionsResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type listIAMRoleVersionsResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type listIAMRoleVersionsResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type listIAMRoleVersionsResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type listIAMRoleVersionsResponseSuccess = (listIAMRoleVersionsResponse200) & {
+  headers: Headers;
+};
+export type listIAMRoleVersionsResponseError = (listIAMRoleVersionsResponse400 | listIAMRoleVersionsResponse401 | listIAMRoleVersionsResponse403 | listIAMRoleVersionsResponse404 | listIAMRoleVersionsResponse409 | listIAMRoleVersionsResponse422 | listIAMRoleVersionsResponse500) & {
+  headers: Headers;
+};
+
+export type listIAMRoleVersionsResponse = (listIAMRoleVersionsResponseSuccess | listIAMRoleVersionsResponseError)
+
+export const getListIAMRoleVersionsUrl = (org: string,
+    name: string,
+    params?: ListIAMRoleVersionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/iam/roles/${name}/versions?${stringifiedParams}` : `/api/v1/tenants/${org}/iam/roles/${name}/versions`
+}
+
+/**
+ * @summary listIAMRoleVersions
+ */
+export const listIAMRoleVersions = async (org: string,
+    name: string,
+    params?: ListIAMRoleVersionsParams, options?: RequestInit): Promise<listIAMRoleVersionsResponse> => {
+
+  const res = await fetch(getListIAMRoleVersionsUrl(org,name,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listIAMRoleVersionsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as listIAMRoleVersionsResponse
+}
+
+
+
+export type getIAMRoleVersionResponse200 = {
+  data: IAMStoredRoleVersion
+  status: 200
+}
+
+export type getIAMRoleVersionResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type getIAMRoleVersionResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type getIAMRoleVersionResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type getIAMRoleVersionResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type getIAMRoleVersionResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type getIAMRoleVersionResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type getIAMRoleVersionResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type getIAMRoleVersionResponseSuccess = (getIAMRoleVersionResponse200) & {
+  headers: Headers;
+};
+export type getIAMRoleVersionResponseError = (getIAMRoleVersionResponse400 | getIAMRoleVersionResponse401 | getIAMRoleVersionResponse403 | getIAMRoleVersionResponse404 | getIAMRoleVersionResponse409 | getIAMRoleVersionResponse422 | getIAMRoleVersionResponse500) & {
+  headers: Headers;
+};
+
+export type getIAMRoleVersionResponse = (getIAMRoleVersionResponseSuccess | getIAMRoleVersionResponseError)
+
+export const getGetIAMRoleVersionUrl = (org: string,
+    name: string,
+    version: number,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/iam/roles/${name}/versions/${version}`
+}
+
+/**
+ * @summary getIAMRoleVersion
+ */
+export const getIAMRoleVersion = async (org: string,
+    name: string,
+    version: number, options?: RequestInit): Promise<getIAMRoleVersionResponse> => {
+
+  const res = await fetch(getGetIAMRoleVersionUrl(org,name,version),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getIAMRoleVersionResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as getIAMRoleVersionResponse
+}
+
+
+
+export type simulateIAMResponse200 = {
+  data: IAMExplanation
+  status: 200
+}
+
+export type simulateIAMResponse400 = {
+  data: ErrorModel
+  status: 400
+}
+
+export type simulateIAMResponse401 = {
+  data: ErrorModel
+  status: 401
+}
+
+export type simulateIAMResponse403 = {
+  data: ErrorModel
+  status: 403
+}
+
+export type simulateIAMResponse404 = {
+  data: ErrorModel
+  status: 404
+}
+
+export type simulateIAMResponse409 = {
+  data: ErrorModel
+  status: 409
+}
+
+export type simulateIAMResponse422 = {
+  data: ErrorModel
+  status: 422
+}
+
+export type simulateIAMResponse500 = {
+  data: ErrorModel
+  status: 500
+}
+
+export type simulateIAMResponseSuccess = (simulateIAMResponse200) & {
+  headers: Headers;
+};
+export type simulateIAMResponseError = (simulateIAMResponse400 | simulateIAMResponse401 | simulateIAMResponse403 | simulateIAMResponse404 | simulateIAMResponse409 | simulateIAMResponse422 | simulateIAMResponse500) & {
+  headers: Headers;
+};
+
+export type simulateIAMResponse = (simulateIAMResponseSuccess | simulateIAMResponseError)
+
+export const getSimulateIAMUrl = (org: string,) => {
+
+
+
+
+  return `/api/v1/tenants/${org}/iam/simulate`
+}
+
+/**
+ * @summary simulateIAM
+ */
+export const simulateIAM = async (org: string,
+    iAMSimulationRequest: NonReadonly<IAMSimulationRequest>, options?: RequestInit): Promise<simulateIAMResponse> => {
+
+  const res = await fetch(getSimulateIAMUrl(org),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', iAMSimulationRequest, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: simulateIAMResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as simulateIAMResponse
 }
 
 
@@ -11048,7 +13965,7 @@ export const listIdentityScopes = async (org: string, options?: RequestInit): Pr
 
 
 export type listInstancesResponse200 = {
-  data: ListOutputBody1
+  data: SemanticListOutputBody
   status: 200
 }
 
@@ -11888,7 +14805,7 @@ export const previewInstanceVerification = async (org: string,
 
 
 export type listInstanceVerificationRunsResponse200 = {
-  data: RunListOutputBody
+  data: SemanticRunListOutputBody
   status: 200
 }
 
@@ -12143,7 +15060,7 @@ export const getListOrgMembersUrl = (org: string,
 }
 
 /**
- * @summary Org-wide member view (highest role + teams)
+ * @summary Pure organization membership and teams
  */
 export const listOrgMembers = async (org: string,
     params?: ListOrgMembersParams, options?: RequestInit): Promise<listOrgMembersResponse> => {
@@ -12218,26 +15135,26 @@ export const removeOrgMember = async (org: string,
 
 
 
-export type setMemberRoleResponse204 = {
+export type inviteOrganizationMemberResponse204 = {
   data: void
   status: 204
 }
 
-export type setMemberRoleResponseDefault = {
+export type inviteOrganizationMemberResponseDefault = {
   data: ErrorModel
   status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type setMemberRoleResponseSuccess = (setMemberRoleResponse204) & {
+export type inviteOrganizationMemberResponseSuccess = (inviteOrganizationMemberResponse204) & {
   headers: Headers;
 };
-export type setMemberRoleResponseError = (setMemberRoleResponseDefault) & {
+export type inviteOrganizationMemberResponseError = (inviteOrganizationMemberResponseDefault) & {
   headers: Headers;
 };
 
-export type setMemberRoleResponse = (setMemberRoleResponseSuccess | setMemberRoleResponseError)
+export type inviteOrganizationMemberResponse = (inviteOrganizationMemberResponseSuccess | inviteOrganizationMemberResponseError)
 
-export const getSetMemberRoleUrl = (org: string,
+export const getInviteOrganizationMemberUrl = (org: string,
     subject: string,) => {
 
 
@@ -12247,13 +15164,13 @@ export const getSetMemberRoleUrl = (org: string,
 }
 
 /**
- * @summary Set a user's org role (org admin only)
+ * @summary Invite an organization member and optionally add teams
  */
-export const setMemberRole = async (org: string,
+export const inviteOrganizationMember = async (org: string,
     subject: string,
-    putMemberInputBody: NonReadonly<PutMemberInputBody>, options?: RequestInit): Promise<setMemberRoleResponse> => {
+    putMemberInputBody: NonReadonly<PutMemberInputBody>, options?: RequestInit): Promise<inviteOrganizationMemberResponse> => {
 
-  const res = await fetch(getSetMemberRoleUrl(org,subject),
+  const res = await fetch(getInviteOrganizationMemberUrl(org,subject),
   {
     ...options,
     ...jsonRequestOptions('PUT', putMemberInputBody, options?.headers)
@@ -12263,14 +15180,14 @@ export const setMemberRole = async (org: string,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: setMemberRoleResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as setMemberRoleResponse
+  const data: inviteOrganizationMemberResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as inviteOrganizationMemberResponse
 }
 
 
 
 export type listNotificationEndpointsResponse200 = {
-  data: ListOutputBody5
+  data: SemanticNotificationListOutputBody
   status: 200
 }
 
@@ -12288,20 +15205,29 @@ export type listNotificationEndpointsResponseError = (listNotificationEndpointsR
 
 export type listNotificationEndpointsResponse = (listNotificationEndpointsResponseSuccess | listNotificationEndpointsResponseError)
 
-export const getListNotificationEndpointsUrl = (org: string,) => {
+export const getListNotificationEndpointsUrl = (org: string,
+    params?: ListNotificationEndpointsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/notification-endpoints`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/notification-endpoints?${stringifiedParams}` : `/api/v1/tenants/${org}/notification-endpoints`
 }
 
 /**
  * @summary List notification endpoints
  */
-export const listNotificationEndpoints = async (org: string, options?: RequestInit): Promise<listNotificationEndpointsResponse> => {
+export const listNotificationEndpoints = async (org: string,
+    params?: ListNotificationEndpointsParams, options?: RequestInit): Promise<listNotificationEndpointsResponse> => {
 
-  const res = await fetch(getListNotificationEndpointsUrl(org),
+  const res = await fetch(getListNotificationEndpointsUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -12575,58 +15501,8 @@ export const testNotificationEndpoint = async (org: string,
 
 
 
-export type getPermissionCatalogResponse200 = {
-  data: PermissionCatalogOutputBody
-  status: 200
-}
-
-export type getPermissionCatalogResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type getPermissionCatalogResponseSuccess = (getPermissionCatalogResponse200) & {
-  headers: Headers;
-};
-export type getPermissionCatalogResponseError = (getPermissionCatalogResponseDefault) & {
-  headers: Headers;
-};
-
-export type getPermissionCatalogResponse = (getPermissionCatalogResponseSuccess | getPermissionCatalogResponseError)
-
-export const getGetPermissionCatalogUrl = (org: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/permissions/catalog`
-}
-
-/**
- * @summary Static permission catalog for the role editor
- */
-export const getPermissionCatalog = async (org: string, options?: RequestInit): Promise<getPermissionCatalogResponse> => {
-
-  const res = await fetch(getGetPermissionCatalogUrl(org),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getPermissionCatalogResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getPermissionCatalogResponse
-}
-
-
-
 export type listPlatformResourcesResponse200 = {
-  data: ListOutputBody2
+  data: ListOutputBody
   status: 200
 }
 
@@ -12778,7 +15654,7 @@ export const getPlatformResource = async (org: string,
 
 
 export type listPoliciesResponse200 = {
-  data: ListPoliciesOutputBody
+  data: SemanticPolicyListOutputBody
   status: 200
 }
 
@@ -12796,20 +15672,29 @@ export type listPoliciesResponseError = (listPoliciesResponseDefault) & {
 
 export type listPoliciesResponse = (listPoliciesResponseSuccess | listPoliciesResponseError)
 
-export const getListPoliciesUrl = (org: string,) => {
+export const getListPoliciesUrl = (org: string,
+    params?: ListPoliciesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/policies`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/policies?${stringifiedParams}` : `/api/v1/tenants/${org}/policies`
 }
 
 /**
  * @summary List policies (org + platform-global)
  */
-export const listPolicies = async (org: string, options?: RequestInit): Promise<listPoliciesResponse> => {
+export const listPolicies = async (org: string,
+    params?: ListPoliciesParams, options?: RequestInit): Promise<listPoliciesResponse> => {
 
-  const res = await fetch(getListPoliciesUrl(org),
+  const res = await fetch(getListPoliciesUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -13058,7 +15943,7 @@ export const getUpdatePolicyUrl = (org: string,
 }
 
 /**
- * @summary Update a policy (bumps version; exemptions bind the stable ID, so renames/edits keep them valid)
+ * @summary Update a policy
  */
 export const updatePolicy = async (org: string,
     id: string,
@@ -13081,7 +15966,7 @@ export const updatePolicy = async (org: string,
 
 
 export type listPolicyPacksResponse200 = {
-  data: ListPacksOutputBody
+  data: SemanticPackListOutputBody
   status: 200
 }
 
@@ -13099,20 +15984,29 @@ export type listPolicyPacksResponseError = (listPolicyPacksResponseDefault) & {
 
 export type listPolicyPacksResponse = (listPolicyPacksResponseSuccess | listPolicyPacksResponseError)
 
-export const getListPolicyPacksUrl = (org: string,) => {
+export const getListPolicyPacksUrl = (org: string,
+    params?: ListPolicyPacksParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/policy-packs`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/policy-packs?${stringifiedParams}` : `/api/v1/tenants/${org}/policy-packs`
 }
 
 /**
  * @summary List policy packs (org + platform-global)
  */
-export const listPolicyPacks = async (org: string, options?: RequestInit): Promise<listPolicyPacksResponse> => {
+export const listPolicyPacks = async (org: string,
+    params?: ListPolicyPacksParams, options?: RequestInit): Promise<listPolicyPacksResponse> => {
 
-  const res = await fetch(getListPolicyPacksUrl(org),
+  const res = await fetch(getListPolicyPacksUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -13216,7 +16110,7 @@ export const getDeletePolicyPackUrl = (org: string,
 }
 
 /**
- * @summary Delete a policy pack (409 while assigned unless force=true)
+ * @summary Delete a policy pack
  */
 export const deletePolicyPack = async (org: string,
     id: string,
@@ -13344,7 +16238,7 @@ export const assignPolicyPack = async (org: string,
 
 
 export type listPolicyPackAssignmentsResponse200 = {
-  data: ListPackAssignmentsOutputBody
+  data: SemanticAssignmentListOutputBody
   status: 200
 }
 
@@ -13363,21 +16257,30 @@ export type listPolicyPackAssignmentsResponseError = (listPolicyPackAssignmentsR
 export type listPolicyPackAssignmentsResponse = (listPolicyPackAssignmentsResponseSuccess | listPolicyPackAssignmentsResponseError)
 
 export const getListPolicyPackAssignmentsUrl = (org: string,
-    id: string,) => {
+    id: string,
+    params?: ListPolicyPackAssignmentsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/policy-packs/${id}/assignments`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/policy-packs/${id}/assignments?${stringifiedParams}` : `/api/v1/tenants/${org}/policy-packs/${id}/assignments`
 }
 
 /**
  * @summary List a policy pack's assignments
  */
 export const listPolicyPackAssignments = async (org: string,
-    id: string, options?: RequestInit): Promise<listPolicyPackAssignmentsResponse> => {
+    id: string,
+    params?: ListPolicyPackAssignmentsParams, options?: RequestInit): Promise<listPolicyPackAssignmentsResponse> => {
 
-  const res = await fetch(getListPolicyPackAssignmentsUrl(org,id),
+  const res = await fetch(getListPolicyPackAssignmentsUrl(org,id,params),
   {
     ...options,
     method: 'GET'
@@ -13449,105 +16352,6 @@ export const unassignPolicyPack = async (org: string,
 
 
 
-export type getRBACMatrixResponse200 = {
-  data: GetRBACMatrixOutputBody
-  status: 200
-}
-
-export type getRBACMatrixResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type getRBACMatrixResponseSuccess = (getRBACMatrixResponse200) & {
-  headers: Headers;
-};
-export type getRBACMatrixResponseError = (getRBACMatrixResponseDefault) & {
-  headers: Headers;
-};
-
-export type getRBACMatrixResponse = (getRBACMatrixResponseSuccess | getRBACMatrixResponseError)
-
-export const getGetRBACMatrixUrl = (org: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/rbac`
-}
-
-/**
- * @summary RBAC matrix: tenant Keycloak groups × cluster roles with current mappings
- */
-export const getRBACMatrix = async (org: string, options?: RequestInit): Promise<getRBACMatrixResponse> => {
-
-  const res = await fetch(getGetRBACMatrixUrl(org),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getRBACMatrixResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getRBACMatrixResponse
-}
-
-
-
-export type putRBACMappingsResponse200 = {
-  data: PutRBACMappingsOutputBody
-  status: 200
-}
-
-export type putRBACMappingsResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type putRBACMappingsResponseSuccess = (putRBACMappingsResponse200) & {
-  headers: Headers;
-};
-export type putRBACMappingsResponseError = (putRBACMappingsResponseDefault) & {
-  headers: Headers;
-};
-
-export type putRBACMappingsResponse = (putRBACMappingsResponseSuccess | putRBACMappingsResponseError)
-
-export const getPutRBACMappingsUrl = (org: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/rbac/mappings`
-}
-
-/**
- * @summary Declarative bulk set of team→role mappings, applied atomically (tenant.rbac.manage)
- */
-export const putRBACMappings = async (org: string,
-    putRBACMappingsInputBody: NonReadonly<PutRBACMappingsInputBody>, options?: RequestInit): Promise<putRBACMappingsResponse> => {
-
-  const res = await fetch(getPutRBACMappingsUrl(org),
-  {
-    ...options,
-    ...jsonRequestOptions('PUT', putRBACMappingsInputBody, options?.headers)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: putRBACMappingsResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as putRBACMappingsResponse
-}
-
-
-
 export type listResourceTargetProvidersResponse200 = {
   data: ProvidersOutputBody
   status: 200
@@ -13599,7 +16403,7 @@ export const listResourceTargetProviders = async (org: string, options?: Request
 
 
 export type listResourceTargetsResponse200 = {
-  data: ListOutputBody4
+  data: SemanticListOutputBody1
   status: 200
 }
 
@@ -13861,369 +16665,8 @@ export const updateResourceTarget = async (org: string,
 
 
 
-export type revokeResourceTargetGrantResponse200 = {
-  data: DeleteOutputBody
-  status: 200
-}
-
-export type revokeResourceTargetGrantResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type revokeResourceTargetGrantResponseSuccess = (revokeResourceTargetGrantResponse200) & {
-  headers: Headers;
-};
-export type revokeResourceTargetGrantResponseError = (revokeResourceTargetGrantResponseDefault) & {
-  headers: Headers;
-};
-
-export type revokeResourceTargetGrantResponse = (revokeResourceTargetGrantResponseSuccess | revokeResourceTargetGrantResponseError)
-
-export const getRevokeResourceTargetGrantUrl = (org: string,
-    id: string,
-    teamId: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/resource-targets/${id}/grants/${teamId}`
-}
-
-/**
- * @summary Revoke a team's target grant
- */
-export const revokeResourceTargetGrant = async (org: string,
-    id: string,
-    teamId: string, options?: RequestInit): Promise<revokeResourceTargetGrantResponse> => {
-
-  const res = await fetch(getRevokeResourceTargetGrantUrl(org,id,teamId),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: revokeResourceTargetGrantResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as revokeResourceTargetGrantResponse
-}
-
-
-
-export type setResourceTargetGrantResponse200 = {
-  data: GrantOutputBody
-  status: 200
-}
-
-export type setResourceTargetGrantResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type setResourceTargetGrantResponseSuccess = (setResourceTargetGrantResponse200) & {
-  headers: Headers;
-};
-export type setResourceTargetGrantResponseError = (setResourceTargetGrantResponseDefault) & {
-  headers: Headers;
-};
-
-export type setResourceTargetGrantResponse = (setResourceTargetGrantResponseSuccess | setResourceTargetGrantResponseError)
-
-export const getSetResourceTargetGrantUrl = (org: string,
-    id: string,
-    teamId: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/resource-targets/${id}/grants/${teamId}`
-}
-
-/**
- * @summary Set a team's view, use, or provision grant
- */
-export const setResourceTargetGrant = async (org: string,
-    id: string,
-    teamId: string,
-    grantInputBody: NonReadonly<GrantInputBody>, options?: RequestInit): Promise<setResourceTargetGrantResponse> => {
-
-  const res = await fetch(getSetResourceTargetGrantUrl(org,id,teamId),
-  {
-    ...options,
-    ...jsonRequestOptions('PUT', grantInputBody, options?.headers)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: setResourceTargetGrantResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as setResourceTargetGrantResponse
-}
-
-
-
-export type listRolesResponse200 = {
-  data: ListRolesOutputBody
-  status: 200
-}
-
-export type listRolesResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type listRolesResponseSuccess = (listRolesResponse200) & {
-  headers: Headers;
-};
-export type listRolesResponseError = (listRolesResponseDefault) & {
-  headers: Headers;
-};
-
-export type listRolesResponse = (listRolesResponseSuccess | listRolesResponseError)
-
-export const getListRolesUrl = (org: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/roles`
-}
-
-/**
- * @summary List org roles (built-in and custom)
- */
-export const listRoles = async (org: string, options?: RequestInit): Promise<listRolesResponse> => {
-
-  const res = await fetch(getListRolesUrl(org),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: listRolesResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as listRolesResponse
-}
-
-
-
-export type createRoleResponse200 = {
-  data: RoleOutputBody
-  status: 200
-}
-
-export type createRoleResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type createRoleResponseSuccess = (createRoleResponse200) & {
-  headers: Headers;
-};
-export type createRoleResponseError = (createRoleResponseDefault) & {
-  headers: Headers;
-};
-
-export type createRoleResponse = (createRoleResponseSuccess | createRoleResponseError)
-
-export const getCreateRoleUrl = (org: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/roles`
-}
-
-/**
- * @summary Create a custom org role (tenant.rbac.manage)
- */
-export const createRole = async (org: string,
-    createRoleInputBody: NonReadonly<CreateRoleInputBody>, options?: RequestInit): Promise<createRoleResponse> => {
-
-  const res = await fetch(getCreateRoleUrl(org),
-  {
-    ...options,
-    ...jsonRequestOptions('POST', createRoleInputBody, options?.headers)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: createRoleResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as createRoleResponse
-}
-
-
-
-export type deleteRoleResponse204 = {
-  data: void
-  status: 204
-}
-
-export type deleteRoleResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 204>
-}
-
-export type deleteRoleResponseSuccess = (deleteRoleResponse204) & {
-  headers: Headers;
-};
-export type deleteRoleResponseError = (deleteRoleResponseDefault) & {
-  headers: Headers;
-};
-
-export type deleteRoleResponse = (deleteRoleResponseSuccess | deleteRoleResponseError)
-
-export const getDeleteRoleUrl = (org: string,
-    role: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/roles/${role}`
-}
-
-/**
- * @summary Delete a custom role (tenant.rbac.manage; built-ins are never deletable)
- */
-export const deleteRole = async (org: string,
-    role: string, options?: RequestInit): Promise<deleteRoleResponse> => {
-
-  const res = await fetch(getDeleteRoleUrl(org,role),
-  {
-    ...options,
-    method: 'DELETE'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: deleteRoleResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as deleteRoleResponse
-}
-
-
-
-export type getRoleResponse200 = {
-  data: RoleOutputBody
-  status: 200
-}
-
-export type getRoleResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type getRoleResponseSuccess = (getRoleResponse200) & {
-  headers: Headers;
-};
-export type getRoleResponseError = (getRoleResponseDefault) & {
-  headers: Headers;
-};
-
-export type getRoleResponse = (getRoleResponseSuccess | getRoleResponseError)
-
-export const getGetRoleUrl = (org: string,
-    role: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/roles/${role}`
-}
-
-/**
- * @summary Get one org role by name or ID
- */
-export const getRole = async (org: string,
-    role: string, options?: RequestInit): Promise<getRoleResponse> => {
-
-  const res = await fetch(getGetRoleUrl(org,role),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: getRoleResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as getRoleResponse
-}
-
-
-
-export type updateRoleResponse200 = {
-  data: RoleOutputBody
-  status: 200
-}
-
-export type updateRoleResponseDefault = {
-  data: ErrorModel
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type updateRoleResponseSuccess = (updateRoleResponse200) & {
-  headers: Headers;
-};
-export type updateRoleResponseError = (updateRoleResponseDefault) & {
-  headers: Headers;
-};
-
-export type updateRoleResponse = (updateRoleResponseSuccess | updateRoleResponseError)
-
-export const getUpdateRoleUrl = (org: string,
-    role: string,) => {
-
-
-
-
-  return `/api/v1/tenants/${org}/roles/${role}`
-}
-
-/**
- * @summary Edit a role (tenant.rbac.manage; built-in names are immutable; the tenant.admin guardrail applies)
- */
-export const updateRole = async (org: string,
-    role: string,
-    rolePatch: NonReadonly<RolePatch>, options?: RequestInit): Promise<updateRoleResponse> => {
-
-  const res = await fetch(getUpdateRoleUrl(org,role),
-  {
-    ...options,
-    ...jsonRequestOptions('PATCH', rolePatch, options?.headers)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: updateRoleResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as updateRoleResponse
-}
-
-
-
 export type listRolloutsResponse200 = {
-  data: ListRolloutsOutputBody
+  data: SemanticRolloutListOutputBody
   status: 200
 }
 
@@ -14241,20 +16684,29 @@ export type listRolloutsResponseError = (listRolloutsResponseDefault) & {
 
 export type listRolloutsResponse = (listRolloutsResponseSuccess | listRolloutsResponseError)
 
-export const getListRolloutsUrl = (org: string,) => {
+export const getListRolloutsUrl = (org: string,
+    params?: ListRolloutsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/rollouts`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/rollouts?${stringifiedParams}` : `/api/v1/tenants/${org}/rollouts`
 }
 
 /**
  * @summary List rollouts
  */
-export const listRollouts = async (org: string, options?: RequestInit): Promise<listRolloutsResponse> => {
+export const listRollouts = async (org: string,
+    params?: ListRolloutsParams, options?: RequestInit): Promise<listRolloutsResponse> => {
 
-  const res = await fetch(getListRolloutsUrl(org),
+  const res = await fetch(getListRolloutsUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -14581,7 +17033,7 @@ export const stopRollout = async (org: string,
 
 
 export type listRolloutTargetsResponse200 = {
-  data: TargetsOutputBody
+  data: SemanticTargetsOutputBody
   status: 200
 }
 
@@ -14670,7 +17122,7 @@ export const getGetScaffoldRunUrl = (org: string,
 }
 
 /**
- * @summary Get a scaffold run with per-phase step states and outputs (UI polls this)
+ * @summary Get an authorized scaffold run
  */
 export const getScaffoldRun = async (org: string,
     runId: string, options?: RequestInit): Promise<getScaffoldRunResponse> => {
@@ -14722,7 +17174,7 @@ export const getCancelScaffoldRunUrl = (org: string,
 }
 
 /**
- * @summary Cooperatively cancel a scaffold run (retains already-created outputs)
+ * @summary Cancel an authorized scaffold run
  */
 export const cancelScaffoldRun = async (org: string,
     runId: string, options?: RequestInit): Promise<cancelScaffoldRunResponse> => {
@@ -14774,7 +17226,7 @@ export const getRetryScaffoldRunUrl = (org: string,
 }
 
 /**
- * @summary Resume a failed scaffold run from its first non-completed step
+ * @summary Retry an authorized failed scaffold run
  */
 export const retryScaffoldRun = async (org: string,
     runId: string, options?: RequestInit): Promise<retryScaffoldRunResponse> => {
@@ -14798,7 +17250,7 @@ export const retryScaffoldRun = async (org: string,
 
 
 export type listSecretStoresResponse200 = {
-  data: ListOutputBody6
+  data: SemanticSecretStoreListOutputBody
   status: 200
 }
 
@@ -14816,20 +17268,29 @@ export type listSecretStoresResponseError = (listSecretStoresResponseDefault) & 
 
 export type listSecretStoresResponse = (listSecretStoresResponseSuccess | listSecretStoresResponseError)
 
-export const getListSecretStoresUrl = (org: string,) => {
+export const getListSecretStoresUrl = (org: string,
+    params?: ListSecretStoresParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/secret-stores`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/secret-stores?${stringifiedParams}` : `/api/v1/tenants/${org}/secret-stores`
 }
 
 /**
  * @summary List secret stores (own cluster-scoped plus platform stores)
  */
-export const listSecretStores = async (org: string, options?: RequestInit): Promise<listSecretStoresResponse> => {
+export const listSecretStores = async (org: string,
+    params?: ListSecretStoresParams, options?: RequestInit): Promise<listSecretStoresResponse> => {
 
-  const res = await fetch(getListSecretStoresUrl(org),
+  const res = await fetch(getListSecretStoresUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -15181,7 +17642,7 @@ export const getCreateTeamUrl = (org: string,) => {
 }
 
 /**
- * @summary Create a team granting an org role (org admin only)
+ * @summary Create a pure organization team (org admin only)
  */
 export const createTeam = async (org: string,
     createTeamInputBody: NonReadonly<CreateTeamInputBody>, options?: RequestInit): Promise<createTeamResponse> => {
@@ -15472,7 +17933,7 @@ export const removeMember = async (org: string,
 
 
 export type listTemplatesResponse200 = {
-  data: ListTemplatesOutputBody
+  data: SemanticListTemplatesOutputBody
   status: 200
 }
 
@@ -15490,20 +17951,29 @@ export type listTemplatesResponseError = (listTemplatesResponseDefault) & {
 
 export type listTemplatesResponse = (listTemplatesResponseSuccess | listTemplatesResponseError)
 
-export const getListTemplatesUrl = (org: string,) => {
+export const getListTemplatesUrl = (org: string,
+    params?: ListTemplatesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/templates`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/templates?${stringifiedParams}` : `/api/v1/tenants/${org}/templates`
 }
 
 /**
- * @summary List software templates visible to the tenant at their effective versions
+ * @summary List semantically authorized software templates
  */
-export const listTemplates = async (org: string, options?: RequestInit): Promise<listTemplatesResponse> => {
+export const listTemplates = async (org: string,
+    params?: ListTemplatesParams, options?: RequestInit): Promise<listTemplatesResponse> => {
 
-  const res = await fetch(getListTemplatesUrl(org),
+  const res = await fetch(getListTemplatesUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -15550,7 +18020,7 @@ export const getGetTemplateUrl = (org: string,
 }
 
 /**
- * @summary Get a template with its values schema and optional uiSchema
+ * @summary Get an authorized software template
  */
 export const getTemplate = async (org: string,
     name: string, options?: RequestInit): Promise<getTemplateResponse> => {
@@ -15602,7 +18072,7 @@ export const getCreateScaffoldRunUrl = (org: string,
 }
 
 /**
- * @summary Create a scaffold run (idempotent: identical resubmits return the existing run)
+ * @summary Create a scaffold run from an authorized template
  */
 export const createScaffoldRun = async (org: string,
     name: string,
@@ -15989,7 +18459,7 @@ export const revokeVerificationGrant = async (org: string,
 
 
 export type listVerificationSuitesResponse200 = {
-  data: SuiteListOutputBody
+  data: SemanticSuiteListOutputBody
   status: 200
 }
 
@@ -16007,20 +18477,29 @@ export type listVerificationSuitesResponseError = (listVerificationSuitesRespons
 
 export type listVerificationSuitesResponse = (listVerificationSuitesResponseSuccess | listVerificationSuitesResponseError)
 
-export const getListVerificationSuitesUrl = (org: string,) => {
+export const getListVerificationSuitesUrl = (org: string,
+    params?: ListVerificationSuitesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/verification-suites`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/verification-suites?${stringifiedParams}` : `/api/v1/tenants/${org}/verification-suites`
 }
 
 /**
  * @summary List admitted suite releases
  */
-export const listVerificationSuites = async (org: string, options?: RequestInit): Promise<listVerificationSuitesResponse> => {
+export const listVerificationSuites = async (org: string,
+    params?: ListVerificationSuitesParams, options?: RequestInit): Promise<listVerificationSuitesResponse> => {
 
-  const res = await fetch(getListVerificationSuitesUrl(org),
+  const res = await fetch(getListVerificationSuitesUrl(org,params),
   {
     ...options,
     method: 'GET'
@@ -16137,7 +18616,7 @@ export const previewVerificationSuite = async (org: string,
 
 
 export type listTenantZonesResponse200 = {
-  data: ListZonesOutputBody
+  data: SemanticZoneListOutputBody
   status: 200
 }
 
@@ -16155,20 +18634,29 @@ export type listTenantZonesResponseError = (listTenantZonesResponseDefault) & {
 
 export type listTenantZonesResponse = (listTenantZonesResponseSuccess | listTenantZonesResponseError)
 
-export const getListTenantZonesUrl = (org: string,) => {
+export const getListTenantZonesUrl = (org: string,
+    params?: ListTenantZonesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/tenants/${org}/zones`
+  return stringifiedParams.length > 0 ? `/api/v1/tenants/${org}/zones?${stringifiedParams}` : `/api/v1/tenants/${org}/zones`
 }
 
 /**
  * @summary List tenant zones owned by this org
  */
-export const listTenantZones = async (org: string, options?: RequestInit): Promise<listTenantZonesResponse> => {
+export const listTenantZones = async (org: string,
+    params?: ListTenantZonesParams, options?: RequestInit): Promise<listTenantZonesResponse> => {
 
-  const res = await fetch(getListTenantZonesUrl(org),
+  const res = await fetch(getListTenantZonesUrl(org,params),
   {
     ...options,
     method: 'GET'
