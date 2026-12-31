@@ -545,6 +545,7 @@ export interface ApprovalConfig {
   /** @nullable */
   autoApprove?: AutoApproveRule[] | null;
   defaultPolicy: string;
+  iamFourEyes?: boolean;
   /** @nullable */
   thresholds?: ApprovalThreshold[] | null;
 }
@@ -2044,6 +2045,7 @@ export interface Grant {
 export interface IAMApplyOutcome {
   /** A URL to the JSON Schema for this object. */
   readonly $schema?: string;
+  approvalId?: string;
   planHash: string;
   projectionState: string;
   revision: number;

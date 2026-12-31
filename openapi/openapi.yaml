@@ -300,6 +300,8 @@ components:
           nullable: true
         defaultPolicy:
           type: string
+        iamFourEyes:
+          type: boolean
         thresholds:
           items:
             $ref: "#/components/schemas/ApprovalThreshold"
@@ -2795,6 +2797,8 @@ components:
           readOnly: true
           type: string
           example: https://example.com/schemas/IAMApplyOutcome.json
+        approvalId:
+          type: string
         planHash:
           type: string
         projectionState:
