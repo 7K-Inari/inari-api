@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.10.0](https://github.com/7K-Inari/inari-api/compare/v0.9.0...v0.10.0) (2026-12-31)
+
+
+### Features
+
+* **contract:** add resource-oriented IAM clients ([1ad5b4b](https://github.com/7K-Inari/inari-api/commit/1ad5b4b70d1f8cbd26d1b0497c09ff535a1bc833))
+* **contract:** add resource-oriented IAM clients ([4a80c3d](https://github.com/7K-Inari/inari-api/commit/4a80c3de7f9533e4583b9f8635cb57d034e76d78))
+* **contract:** add telemetry metric and SLO catalogs ([#115](https://github.com/7K-Inari/inari-api/issues/115)) ([861db28](https://github.com/7K-Inari/inari-api/commit/861db28e9e6404c0d41bc8ea211e96ce79e39b98))
+* expose IAM four-eyes approval contract ([5c9dd74](https://github.com/7K-Inari/inari-api/commit/5c9dd74c31b067120104311bb42f1c4edfd22894))
+* expose IAM four-eyes approval contract ([f66e466](https://github.com/7K-Inari/inari-api/commit/f66e466a5d07467d03a892de63b39412ea959580))
+
 ## [0.9.0](https://github.com/7K-Inari/inari-api/compare/v0.8.0...v0.9.0) (2026-12-23)
 
 
